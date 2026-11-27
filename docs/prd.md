@@ -1,4 +1,4 @@
-# PRD — Sistema Web para Gestão de Locadoras de Veículos
+# PRD — Vértice
 
 - **Status:** Validado para TDD.
 - **Data:** 2026-11-09.
@@ -7,9 +7,11 @@
 
 **Revisão de produto — 25/11/2026:** política exclusiva de fotos dos veículos aprovada pelo solicitante e revisão deste PRD confirmada via `question`. O contexto acima descreve a preparação original; esta revisão ocorre na branch `feat/fase-5-fotos-privadas`, preservando o trabalho existente. Aprovação documental não comprova implementação ou testes da política.
 
+**Revisão de identidade — 27/11/2026:** o título e o resumo passam a nomear o produto Vértice. O texto que descreve a locadora como o negócio do administrador permanece. Esta revisão ocorre na branch `feat/fase-6-refino-visual`. Aprovação documental não comprova implementação da interface.
+
 ## 1. Resumo executivo
 
-Disponibilizar um sistema web administrativo para cadastrar a frota, clientes e condutores, configurar cobranças, registrar locações e concluir devoluções com cálculo discriminado. A v1 deve reduzir inconsistências operacionais e tornar verificáveis disponibilidade, documentação e valores cobrados.
+Vértice é o produto desta v1: um sistema web administrativo para a empresa locadora cadastrar a frota, clientes e condutores, configurar cobranças, registrar locações e concluir devoluções com cálculo discriminado. A locadora permanece o negócio administrado pelo administrador. A v1 deve reduzir inconsistências operacionais e tornar verificáveis disponibilidade, documentação e valores cobrados.
 
 As especificações detalhadas deste documento correspondem à v1.
 
@@ -29,6 +31,7 @@ A entrevista com o solicitante esclareceu as regras de cálculo e operação. N�
 | Caução | Garantia de R$ 1.000 separada do custo, não parcela de receita nem entrada abatida, conforme RN-09. |
 | Condutores | Cadastro e edição com preservação de dados durante aluguel aberto, conforme RF-09. |
 | Fotos removidas | Inacessibilidade imediata pela API; retenção privada mínima de 30 dias corridos desde a remoção/substituição, nunca desde a ativação; exclusão física posterior apenas oportunista e segura, conforme RF-06/19. |
+| Identidade na interface | O produto exibido chama-se Vértice. A locadora permanece o negócio do administrador. Essa identidade não renomeia namespaces, rotas, contratos nem entidades. |
 
 ## 3. Objetivos e métricas de sucesso
 
