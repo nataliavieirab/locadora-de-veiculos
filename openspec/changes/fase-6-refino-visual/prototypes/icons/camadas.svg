@@ -1,5 +1,6 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16.6004" height="16.6" viewBox="0 0 16.6004 16.6" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Group">
-<path id="Vector" d="M0.8002 8.3L8.3002 11.6333L15.8002 8.3M0.8002 12.4667L8.3002 15.8L15.8002 12.4667M0.8002 4.13333L8.3002 0.8L15.8002 4.13333L8.3002 7.46667L0.8002 4.13333Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="#B8CABD"/>
-</g>
+<!-- Lucide Icons, ISC; Feather-derived icons, MIT. See LICENSE-lucide.txt. Source: 44bfe3f3ba0ec3667e1d282aa639e9f1c9bfb975. -->
+<svg xmlns="http://www.w3.org/2000/svg" class="lucide lucide-layers" width="16.6004" height="16.6" viewBox="0 0 24 24" fill="none" stroke="#B8CABD" stroke-width="2.3132" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+  <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+  <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
 </svg>
