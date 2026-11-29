@@ -13,6 +13,13 @@ A interface SHALL apresentar Vértice e Gestão de locadoras, com cores, tipogra
 - **WHEN** o administrador percorre autenticação e rotas autenticadas
 - **THEN** encontra a identidade Vértice e controles com a mesma linguagem visual, sem alteração das regras de negócio
 
+#### Scenario: Reconhecer a identidade na aba do navegador
+- **WHEN** a aplicação é aberta na autenticação ou em uma rota autenticada
+- **THEN** o título global do documento SHALL ser `Vértice`, substituindo `Locadora`, sem serviço novo ou renomeação de contratos técnicos
+- **AND** SHALL declarar favicon local `favicon-vertice.svg`, de tipo `image/svg+xml`, distribuído pelo frontend em `app/` a partir do recurso homônimo de `docs/referencias-visuais/figma-vertice/`
+- **AND** SHALL utilizar os bytes da nova fonte de 34 × 34 fornecida para o bloco 8, conforme hash no design, preservando seu fundo incorporado e dimensões nativas, sem recoloração ou redesenho; evidências do recurso anterior não comprovam esta substituição
+- **AND** o SVG SHALL carregar sem dependência externa, scripts ou referência ao diretório de documentação em runtime; a inspeção SHALL distinguir carregamento do recurso de renderização efetivamente observada na aba e declarar limitações de navegador/cache
+
 ### Requirement: F6-IN-02 — Shell administrativo
 Toda rota autenticada SHALL usar o mesmo shell Vértice com sidebar, Header fixo compacto e breadcrumbs. A conta SHALL substituir chip isolado e conta no rodapé por avatar de iniciais, username e dropdown Sair da conta; Administrador fica no dropdown e na identificação acessível, conforme F6-IN-09. A data SHALL ser atual em America/Sao_Paulo, sem consulta remota. A identidade MUST permanecer apenas em memória, descartada com a sessão.
 
@@ -29,8 +36,15 @@ Toda rota autenticada SHALL usar o mesmo shell Vértice com sidebar, Header fixo
 - **AND** o cálculo SHALL ser local, sem criar endpoint, campo ou consulta e sem usar o fuso do dispositivo
 
 #### Scenario: Encerrar acesso
-- **WHEN** o administrador aciona Sair da conta
+- **WHEN** o administrador aciona Sair da conta sem gate existente de saída ativo
 - **THEN** o logout existente é executado, a identidade local é descartada e eventual revogação remota não confirmada mantém o aviso existente
+
+#### Scenario: Preservar operação protegida antes do logout
+- **WHEN** o administrador tenta Sair da conta durante envio, confirmação ou resultado incerto que já bloqueie a saída da tela
+- **THEN** a aplicação MUST impedir logout antes de chamar o serviço, revogar a sessão, limpar identidade/credenciais ou iniciar a navegação de logout
+- **AND** SHALL informar o impedimento de forma acessível e preservar dados e intenção pendente, sem criar bloqueio genérico para qualquer formulário preenchido nem nova confirmação de descarte
+- **AND** após a liberação do gate, logout SHALL exigir nova ação explícita; MUST NOT executar automaticamente a tentativa anterior
+- **AND** esta proteção MUST NOT impedir expiração, revogação externa ou reautenticação já existentes; o logout permitido conserva o serviço e o aviso de revogação remota não confirmada
 
 ### Requirement: F6-IN-03 — Navegação contextual
 A sidebar SHALL abrir as páginas e abas existentes para Visão geral, Locações, Devoluções, Histórico, Veículos, Grupos, Planos, Clientes, Condutores, Taxas e serviços, Seguros e Combustíveis. Abas e estado inicial de aluguéis MUST ser endereçáveis pela query da rota.
@@ -53,6 +67,14 @@ Login e registro SHALL seguir o layout dos protótipos, preservando campos, mens
 #### Scenario: Credencial inválida ou limite
 - **WHEN** login ou registro recebem erro de credencial, campo ou limite
 - **THEN** apresentam a mensagem real já usada pela aplicação, com resumo focável e associação textual aos campos pertinentes, sem copiar a mensagem demonstrativa do quadro
+
+#### Scenario: Aplicar a logo fornecida no painel de acesso
+- **WHEN** login ou registro é apresentado em largura a partir de 768 px
+- **THEN** o painel verde SHALL utilizar a nova `logo-vertice.svg` local, conforme hash no design, em lugar da marca textual improvisada e sua assinatura separada, sem duplicar nome/descritor no bloco da marca
+- **AND** SHALL preservar o fundo incorporado, cores, paths e proporção; esquerda 9,333% e topo 5% do painel, largura `min(240px, 72cqw)`, altura automática limitada a 14cqh, conteúdo contido e alinhado à esquerda/topo sem deformação
+- **AND** SHALL preservar textos editoriais, acento, ciclo, rodapé, campos, mensagens, validações, navegação e foco existentes; a logo MUST NOT introduzir link, ação ou item de tabulação e SHALL ter alternativa “Vértice — Gestão de locadoras”
+- **WHEN** a largura é inferior a 768 px
+- **THEN** painel e logo SHALL permanecer ocultos juntos, sem realocação da marca na coluna do formulário
 
 ### Requirement: F6-IN-05 — Preservar contratos de interação
 A pele MUST preservar id, papel, nome acessível e ordem de tabulação dos controles já cobertos por teste, salvo mudança explicitamente necessária da navegação e os rótulos dos filtros de aluguéis definidos em F6-IN-07 (“Incluir Ocultos”, “Limpar Filtros” e “Aplicar Filtros”). Drawers e diálogos MUST conservar contenção e restituição de foco, fechamento e proteção de dados pendentes.
@@ -242,15 +264,15 @@ A aplicação SHALL implementar o shell interativo aprovado de `prototypes/visao
 
 #### Scenario: Localizar e operar o controle junto à marca
 - **WHEN** o administrador usa a Sidebar desktop expandida ou recolhida
-- **THEN** o controle SHALL ficar à direita da logo expandida e centralizado abaixo de “vé” recolhida, em bloco superior de 56 px expandido ou 84 px recolhido, fora da rolagem dos destinos e sem botão flutuante sobre a borda
+- **THEN** o controle SHALL ficar à direita da logo expandida e centralizado abaixo do símbolo `favicon-vertice.svg` recolhido, em bloco superior de 56 px expandido ou 84 px recolhido, fora da rolagem dos destinos e sem botão flutuante sobre a borda
 - **AND** SHALL manter alvo de 44 × 44 px, raio de 8 px e chevron Lucide de 20 px/traço 1,75 px, apontando à esquerda para recolher e à direita para expandir; fundo transparente, borda discreta e ícone claro, sem competir com o destino lima
-- **AND** expandido SHALL ter recuos de 4 px à direita e 6 px no topo do bloco; recolhido SHALL ficar a 40 px do topo desse bloco e centralizado horizontalmente, preservando “vé” com entrelinha de 32 px
+- **AND** expandido SHALL ter recuos de 4 px à direita e 6 px no topo do bloco; recolhido SHALL ficar a 40 px do topo desse bloco e centralizado horizontalmente, preservando o símbolo em caixa de 32 × 32 px no topo, com 8 px antes do controle
 - **AND** SHALL mostrar tooltip “Recolher navegação” ou “Expandir navegação” por hover/foco, fora do recorte da navegação e dispensável por Escape, com nome acessível coerente; foco e estados visuais SHALL seguir F6-IN-10 sem recorte ou mudança de dimensões
 - **AND** clique, Enter ou Espaço SHALL alternar mantendo o mesmo botão no DOM e o foco, aplicando a geometria própria de cada estado sem impor altura inicial invariável à navegação, temporizador, giro decorativo ou espera por animação
 
 #### Scenario: Compor marca, grupos e sublinks com o ritmo aprovado
 - **WHEN** uma rota autenticada usa sidebar expandida ou drawer mobile
-- **THEN** SHALL mostrar o SVG `docs/referencias-visuais/figma-vertice/horizontal-brand-logo-lockup-on-a-flat-forest-gree (2).svg` a 168 × 45 px, preservando proporção, cores e conteúdo, sem recorte nem duplicação textual de “Gestão de locadoras”; alternativa acessível identifica “Vértice — Gestão de locadoras”
+- **THEN** SHALL mostrar a nova fonte `docs/referencias-visuais/figma-vertice/logo-vertice.svg` selecionada para o bloco 8, conforme hash no design, a 168 × 45 px, preservando bytes, proporção, cores, fundo incorporado e conteúdo, sem recorte nem duplicação textual de “Gestão de locadoras”; alternativa acessível identifica “Vértice — Gestão de locadoras”
 - **AND** no produto o recurso SHALL ser distribuído localmente pelo frontend em `app/`, sem depender do caminho de documentação em runtime, nova biblioteca ou requisição externa; a marca é recurso de identidade, não ícone a substituir por Lucide
 - **AND** padding da sidebar SHALL ser 20/12/16 px (superior/horizontal/inferior) expandida e 20/8/16 px recolhida; bloco da marca expandida usa padding esquerdo 16 px e reserva de 56 px à direita da marca para o controle
 - **AND** a navegação SHALL usar margem superior de 36 px expandida, 16 px recolhida/mobile, padding de 4 px e gap de 4 px; itens de 44 px, padding horizontal de 12 px e ícones centrados em caixa de 20 × 20 px com gap de 14 px até o texto; trilho centraliza ícones sem padding horizontal
@@ -260,7 +282,8 @@ A aplicação SHALL implementar o shell interativo aprovado de `prototypes/visao
 
 #### Scenario: Acessar destinos no trilho recolhido
 - **WHEN** a sidebar desktop está recolhida
-- **THEN** SHALL manter ícones, indicação ativa e assinatura compacta da marca, ocultando visualmente rótulos e substituindo os títulos de grupo por separadores
+- **THEN** SHALL manter ícones, indicação ativa e o símbolo isolado `favicon-vertice.svg` em 32 × 32 px, no lugar de “vé”, centralizado horizontalmente e sem deformação, ocultando visualmente rótulos e substituindo os títulos de grupo por separadores
+- **AND** o símbolo SHALL ser distribuído localmente em `app/`, preservar os bytes da nova fonte de 34 × 34 do bloco 8 conforme hash no design, incluindo seu fundo incorporado, e alternativa acessível “Vértice — Gestão de locadoras”; a apresentação em 32 × 32 SHALL ser proporcional, sem texto visível, novo acionador ou item de tabulação
 - **AND** cada controle SHALL conservar seu nome acessível e mostrar tooltip por hover ou foco, fora da área de recorte da navegação; Escape fecha o tooltip, que não recebe foco
 - **AND** menus e tooltips SHALL permanecer acessíveis em telas baixas, com rolagem própria da navegação e sem esconder destinos
 
@@ -299,7 +322,7 @@ A aplicação SHALL implementar o shell interativo aprovado de `prototypes/visao
 - **WHEN** o administrador aciona a conta por clique, Enter ou Espaço
 - **THEN** SHALL abrir dropdown branco com identificação e uma única ação Sair da conta, borda discreta, raio de 12 px, elevação contida e largura limitada à viewport
 - **AND** Seta para baixo abre e foca Sair da conta; Escape fecha e restitui foco; clique externo ou saída de foco fecha; o controle anuncia aria-expanded e aria-controls, sem exigir semântica de menu ARIA para uma disclosure simples
-- **AND** Sair da conta SHALL executar o logout produtivo existente, descartar identidade/credenciais e preservar o aviso de revogação remota não confirmada; MUST NOT substituir logout por feedback demonstrativo, criar Meu perfil ou novas preferências
+- **AND** Sair da conta SHALL respeitar antes da chamada do serviço o gate de saída existente conforme F6-IN-02; quando permitido, SHALL executar o logout produtivo existente, descartar identidade/credenciais e preservar o aviso de revogação remota não confirmada; MUST NOT substituir logout por feedback demonstrativo, criar Meu perfil ou novas preferências
 
 #### Scenario: Reagir a viewport e coordenar sobreposições
 - **WHEN** a viewport cruza o breakpoint mobile ou um diálogo de edição/consulta da página é aberto
