@@ -1,5 +1,17 @@
 # Design
 
+## Revisão de preparação — 28/11/2026
+
+Decisões confirmadas em rodada única via `question`:
+
+- Todos os protótipos desta change foram aprovados integralmente pela solicitante, incluindo as seis composições de grupos/planos, pessoas, preços, aluguéis, contratação e devolução. Referências anteriores a revisão pendente descrevem o estado histórico, não o gate atual.
+- Manter a logo SVG (2) no produto e usar a biblioteca `@lucide/angular` existente para ícones. Não houve autorização para incorporar os SVGs nos HTMLs; estes continuam dependendo de recursos locais e divergem da exigência de arquivo único do schema. Não alterar HTMLs nem schema por inferência.
+- Tabela do painel: primeira página de aluguéis em aberto, tamanho padrão existente de 20 itens, ordem recebida da API e indicação “Exibindo X de Y”, com “Ver todas as locações”; sem paginação, filtro ou ordenação novos no painel. Indicadores usam coleta completa.
+- Plano de testes revisado: adaptar testes existentes para drawer mobile, queries e títulos, incluindo cobertura real de painel/detalhe; executar toda a suíte produtiva uma vez em 6.1, excluindo por título os testes históricos de protótipos, sem removê-los. Build frontend uma vez em cada bloco com alteração produtiva; teclado manual antes do aceite 6.5. Sem nova suíte.
+- A reconciliação e a retomada foram autorizadas; não houve autorização de Apply, aprovação inferida da SDD reconciliada ou aceite antecipado da F6.
+
+Os registros extensos de evidência abaixo permanecem históricos. Resultados desta preparação, limites das ferramentas, commits e pendências atuais estão em `docs/retomada-fase-6-refino-visual.md`.
+
 ## Context
 
 Motivação e recorte em `proposal.md`; fontes de verdade: `docs/prd.md`, `docs/tdd.md` (DT-32 e recorte da F6) e `docs/referencias-visuais/figma-vertice/README.md`. Este documento concretiza decisões já registradas, sem nova auditoria ou reabertura de escopo.
@@ -50,7 +62,7 @@ As orientações de preservação das margens originais na iconografia abaixo fi
 Concretização de F6-IN-08, DT-02/32, RNF-04 e CA-11, aprovada via `question` nesta revisão. Usar `@lucide/angular` já declarado no frontend (1.77.0), sem instalar outra biblioteca, atualizar a versão ou recorrer a CDN. Antes de implementar, verificar na documentação e nos exports da versão instalada os equivalentes disponíveis; a revisão dos SVGs estáticos do protótipo não determina migração de pacote.
 
 - Substituir os SVGs próprios usados como ícones por equivalentes Lucide em navegação, ações, indicadores e demais contextos. Preservar as dimensões, cores, espessura aparente do traço e alinhamento de cada contexto; não padronizar todos pelo tamanho ou pela cor do cabeçalho.
-- Todo título principal de página tem ícone decorativo à esquerda em `#B8CABD`, cor exata do ícone de Clientes e Condutores. Nos protótipos, a caixa do ícone de título é 32 × 32 px, centralizada verticalmente, com intervalo de 16 px; a devolução usa 8 px até 390 px para manter o título de conclusão na mesma linha. Preservar as margens originais do título e o posicionamento dos elementos seguintes.
+- Todo título principal de página tem ícone decorativo à esquerda em `#B8CABD`, cor exata do ícone de Clientes e Condutores. A caixa do ícone de título é 32 × 32 px, centralizada verticalmente, com intervalo de 16 px também na devolução mobile, conforme decisão 6.5, que substitui o antigo intervalo de 8 px. Margens dos cabeçalhos autenticados seguem a decisão 6.5; preservar os demais elementos.
 - A obrigação inclui autenticação, visão geral, frota/lista/detalhe, grupos/planos, pessoas/vínculos, preços/configurações, aluguéis/Devoluções/Histórico, contratação/edição e devolução. Não pressupor que o shell cubra títulos que pertencem aos componentes das páginas.
 - O ícone fica fora do texto atualizado do título, ou é renderizado declarativamente de modo que mudanças de estado não o removam. Preservar `h1`, IDs, texto, foco e nomes acessíveis. Ícones decorativos usam `aria-hidden="true"` e não recebem foco; ações exclusivamente iconográficas conservam seu nome acessível no controle.
 - Preservar layout, responsividade, campos e fluxos. A ilustração vetorial do veículo e as fotos não são ícones e não participam da substituição.
@@ -170,7 +182,7 @@ Concretização de F6-VG-01–04, RF-07/16, DT-09/24 e RNF-04.
 - Barras por grupo usam os mesmos conjuntos da consulta geral. Associar `veiculoPlaca` dos abertos ao veículo da frota da empresa e ao seu `grupoId`, sem enriquecer DTO ou consultar detalhe de cada aluguel. Cadastro com aluguel aberto já tem bloqueio de alteração/exclusão; associação impossível não vira barra silenciosamente incorreta.
 - `previstosHoje`: comparar a chave de dia civil de `retornoPrevistoUtc` e do instante atual, ambos em `America/Sao_Paulo`. `emAtraso`: comparar instantes, estritamente anterior ao atual, com apresentação no mesmo fuso. Não fixar UTC−3, não usar fuso do dispositivo e não ler `AtrasoPendente`.
 - As contagens são independentes. Um retorno vencido hoje participa das duas. O instante de referência é o mesmo na recomposição dos indicadores.
-- Tabela usa a página visível dos itens já obtidos, com os cinco campos previstos. `totalConhecido` continua string decimal; usar a formatação monetária existente e identificar estimativa.
+- Tabela usa a primeira página dos itens já obtidos, com tamanho padrão existente de 20 itens e os cinco campos previstos, na ordem recebida da API. Mostrar “Exibindo X de Y” e “Ver todas as locações”, sem adicionar paginação/filtro/ordenação no painel. Os indicadores continuam considerando todas as páginas. `totalConhecido` continua string decimal; usar a formatação monetária existente e identificar estimativa.
 - Estado de carregamento até a coleta necessária terminar. Falha posterior invalida o indicador dependente e expõe erro com nova tentativa, sem mostrar parcial como total, zero ou sucesso.
 
 Não se promete snapshot transacional entre GETs. Operação concorrente pode exigir atualização da leitura; inconsistência detectável aparece como indisponibilidade do indicador, não é corrigida com dado fictício.
@@ -193,11 +205,11 @@ Grupos, planos, clientes, condutores, vínculos, taxas, seguros, combustíveis, 
 
 `prototypes/listagem-drawer.html` é o padrão de tabela, paginação, vazio e drawer. Não cobre cards de grupo, seguros, combustíveis, vínculos, o diálogo central de ocultação, a contratação nem a devolução. Diálogo existente continua diálogo. Condutores expõe `clienteId` que o serviço já aceita. Planos usa os planos já carregados com grupos; sem `GET /planos?grupoId`. Não inserir filtros que a API não possui.
 
-Os arquivos já gerados, um por superfície de rota, são `grupos-planos.html`, `clientes-condutores.html`, `precos-servicos.html`, `alugueis-lista.html`, `contratacao.html` e `devolucao.html`. A aprovação do shell não aprova integralmente essas seis composições. Devoluções e Histórico são cenários da lista de aluguéis. Edição de locação é cenário da contratação. Seguros e combustíveis são cenários de preços. Vínculos é cenário de clientes e condutores. Vazio, carregamento e erro ficam no seletor de cenário.
+Os arquivos já gerados, um por superfície de rota, são `grupos-planos.html`, `clientes-condutores.html`, `precos-servicos.html`, `alugueis-lista.html`, `contratacao.html` e `devolucao.html`. Todos receberam aprovação integral explícita via `question` na preparação de 28/11/2026, separadamente da aprovação anterior do shell. Devoluções e Histórico são cenários da lista de aluguéis. Edição de locação é cenário da contratação. Seguros e combustíveis são cenários de preços. Vínculos é cenário de clientes e condutores. Vazio, carregamento e erro ficam no seletor de cenário.
 
 O chrome autenticado é copiado de `visao-geral.html`. Os primitivos de tabela e drawer são copiados de `listagem-drawer.html` e `veiculos-lista.html`. A revisão do shell foi a passagem transversal expressamente autorizada nos dez HTMLs autenticados, sem modificar login/registro. A passagem posterior de F6-IN-10 foi autorizada via `question` nos doze HTMLs, incluindo autenticação; não cria outro arquivo por estado de navegação. Futuras correções compartilhadas seguem delimitação e revisão explícitas.
 
-Somente arquivo marcado como revisado na seção Prototype serve de paridade. O status completo do OpenSpec não aprova a SDD nem autoriza o Apply. A aprovação da SDD espera todos os protótipos revisados. O Apply espera autorização explícita.
+Somente arquivo marcado como revisado na seção Prototype serve de paridade. Todos estão revisados pela solicitante, mas o status completo do OpenSpec não aprova a SDD reconciliada nem autoriza o Apply. Resolver a divergência de autocontenção e obter aprovação da SDD antes da autorização explícita de Apply.
 
 #### Refinamento dos filtros de aluguéis — F6-IN-06/07
 
@@ -331,11 +343,13 @@ Remoção solicitada expressamente pela usuária; reconciliação destes artefat
 As 36 tarefas verificáveis de `tasks.md` permanecem em seis blocos. A seção “Cobertura de protótipos” não entra nesse conjunto nem no Apply. Não expandir as tarefas verificáveis nem substituir as condições de execução:
 
 - Bloco 1: somente specs compartilhados cujo contrato mudar; sem teste visual ou Playwright.
-- Bloco 2: specs de shell, login, sessão existente quando afetada e componentes que embutem o shell, uma execução dirigida; E2E somente com o grep determinado. Atualizar nomes dos links uma vez, limitando à sidebar. F6-IN-09 acrescenta os cenários aos specs existentes e à inspeção, não uma suíte ou comando extra.
-- Bloco 3: Vitest do painel; E2E de acesso apenas se `#empresa` sair da visão geral.
-- Bloco 4: specs de frota e um grep único para os testes existentes de frota/foto. Não executar teste de protótipo.
+- Bloco 2: specs de shell, login, sessão existente quando afetada e componentes que embutem o shell, uma execução dirigida; E2E com o grep determinado. Adaptar nos testes existentes nomes, títulos, URLs/query, abertura do menu mobile e seleção contextual à navegação aprovada, sem reescrever regras das jornadas.
+- Bloco 3: Vitest do painel e adaptação do E2E de acesso existente para percorrer indicadores/tabela/ações reais por teclado, sem novo arquivo/suíte; execução dirigida em 3.6, incluindo substituição de `#empresa` quando aplicável.
+- Bloco 4: specs de frota e um grep único para os testes existentes de frota/foto; incorporar a consulta da nova rota de detalhe no teste existente de veículos. Não executar teste de protótipo.
 - Bloco 5: uma execução dos includes determinados ao terminar 5.6, sem Playwright.
-- Bloco 6: Playwright completo uma única vez em 6.1; primeiro observar falhas, então corrigir somente essas e repetir só seus títulos. Sem nova suíte ou testes Playwright. Segredos em 6.4; Vitest apenas de spec editado nesta sessão quando aplicável.
+- Bloco 6: toda a suíte Playwright produtiva uma única vez em 6.1, com `scripts/verificar.sh --e2e --grep '^(?!.*protótipo)'`. O filtro exclui os dois testes históricos de protótipos sem apagá-los, inclusive o da F5 cujo caminho ativo deixou de existir após o Archive. Primeiro observar falhas, então corrigir somente essas e repetir só seus títulos. Sem nova suíte/arquivo de teste. Segredos em 6.4; Vitest apenas de spec editado nesta sessão quando aplicável. Passagem manual por teclado pela solicitante antes de 6.5; sem essa evidência, manter o aceite pendente.
+
+Em cada bloco com alteração produtiva, executar `scripts/verificar.sh --front-build` uma vez após as edições, sem build backend extra. Se o bloco 6 somente registrar evidências, não repetir build sem mudança de código. O build de desenvolvimento do servidor E2E não substitui o de produção. Esta revisão substitui as proibições anteriores de qualquer execução adicional que impediam esse build explícito.
 
 Não executar `scripts/verificar.sh` sem argumentos; não usar `--backend`, `--integracao` ou `--tudo` sem tarefa que os peça. Não repetir teste aprovado sem alteração posterior do código coberto. A preservação de IDs, papéis, nomes acessíveis e ordem de tabulação reduz as atualizações às expectativas efetivamente afetadas. Testes dependentes de classe, como `.overflow-y-auto`, só mudam quando a estrutura coberta mudar.
 
@@ -347,7 +361,7 @@ Na implementação futura, kickoff/retomada delimitam bloco com `scripts/progres
 - F6-02: F6-IN-04 e F6-VG-01–04; blocos 2 e 3; RF-01/02/07/16, DT-09 e CA-01/07/11.
 - F6-03: F6-VE-01–03; bloco 4; RF-06/07, DT-11/24/28 e CA-03.
 - F6-04: F6-IN-05/06/07; bloco 5; RF-04/05/08/09/11–17, DT-24/27 e CA-02/04/05/11.
-- F6-05: contratos acessíveis transversais e bloco 6; RNF-04, DT-14 e CA-11. Registrar o resultado real de 6.1, sem apresentar planejamento como prova de jornadas. A passagem manual por teclado permanece com a usuária depois da sessão.
+- F6-05: contratos acessíveis transversais e bloco 6; RNF-04, DT-14 e CA-11. Registrar o resultado real de 6.1, sem apresentar planejamento como prova de jornadas. A passagem manual por teclado permanece com a usuária e precede o aceite 6.5; se ocorrer depois da sessão, esse aceite fica pendente.
 - F6-IN-08 é transversal aos blocos 1–5 e conferido em 6.4 antes de 6.5: equivalentes Lucide em todos os contextos e nenhum título de página sem ícone, sem ampliar as 36 tarefas ou os comandos de teste previstos.
 - F6-IN-09: shell compartilhado em 2.1–2.3, com logo SVG 168 × 45 px, chevrons, ritmo/blocos da sidebar e Header 75/56/71 px, data antes da conta/divisória e conta em uma linha; tokens em 1.1/1.3, contratos/inspeção em 2.6, integração 3.5/4.x/5.x e paridade 6.4. RNF-04, CA-11 e DT-02/14/32. Aprovação visual não é aceite de implementação.
 - F6-IN-10: estados e movimento em 1.1/1.3–1.5, shell/autenticação em 2.x, integração em 3.5/4.x/5.x e consolidação em 6.4; DT-02/14/32, RNF-04, CA-11 e F6-01/04/05. Não amplia os seis blocos ou as 36 tarefas.
@@ -356,9 +370,9 @@ Aceite local de F6-01 a F6-05 deve ser solicitado via `question` em 6.5. Não ex
 
 ## Prototype
 
-Doze arquivos autocontidos em `prototypes/`: onze protótipos de produto e um padrão. **Revisado** indica revisão da composição; **gerado, revisão integral pendente** não significa ausência de arquivo. O shell aprovado tem referência própria em `visao-geral.html` e está propagado aos dez HTMLs autenticados, independentemente da aprovação integral das composições abaixo.
+Doze arquivos em `prototypes/`: onze protótipos de produto e um padrão, todos integralmente aprovados via `question` nesta preparação. **Revisado** indica revisão da composição, não implementação. CSS/JS/fonte estão incorporados, mas logo e alguns ícones usam referências locais; permanece a divergência de autocontenção do schema, sem edição autorizada dos HTMLs. O shell aprovado tem referência própria em `visao-geral.html` e está propagado aos dez HTMLs autenticados.
 
-O shell vigente aprovado é o de `visao-geral.html`, com logo SVG, chevrons, ritmo de navegação e Header 75/56/71 px, conforme a revisão da decisão 2; substitui a altura uniforme de 56 px. Referência obrigatória do Apply futuro nos dez HTMLs autenticados, sem alterar a revisão integral das seis composições pendentes. Login/registro não participam desta passagem.
+O shell vigente aprovado é o de `visao-geral.html`, com logo SVG, chevrons, ritmo de navegação e Header 75/56/71 px, conforme a revisão da decisão 2; substitui a altura uniforme de 56 px. Referência obrigatória do Apply futuro nos dez HTMLs autenticados. As seis composições também estão integralmente aprovadas pela rodada atual. Login/registro não recebem esse shell.
 
 Revisados:
 
@@ -369,7 +383,7 @@ Revisados:
 - `veiculo-detalhe.html`: leitura de dados, imagem, ausência e erro.
 - `listagem-drawer.html`: padrão de tabela, paginação, vazio e drawer. Não representa uma rota.
 
-Gerados, com shell propagado; revisão integral das composições ainda pendente, na ordem dos lotes:
+Também revisados e integralmente aprovados via `question`, com shell propagado, na ordem dos lotes:
 
 | Lote | Arquivo | Superfícies | Cenários no mesmo arquivo |
 | --- | --- | --- | --- |
@@ -386,7 +400,7 @@ Estilo dos HTML: CSS inline que reproduz tokens Vértice, não Tailwind via CDN 
 
 Divergências intencionais: no produto, CSS global/Tailwind, componentes Lucide do build e fonte auto-hospedada substituem a duplicação inline e os SVGs Lucide estáticos locais/embutidos. Ícones e shell interativo não são ajustes exclusivos de protótipo: seguem F6-IN-08/09. Banners, rodapé demonstrativo e seletores de cenários não entram na aplicação. Nos HTMLs, recolhimento, drawer, conta e Configurações são interativos, mas destinos e saída apenas mostram intenção local, sem autenticação ou acesso remoto. Na aplicação, links abrem as rotas/queries existentes e saída executa logout real. Dados são fictícios; imagem vetorial representa a área da foto privada. O comportamento produtivo vem dos componentes atuais e das specs, nunca da cópia do JavaScript demonstrativo.
 
-Paridade futura é verificada contra os arquivos marcados como revisados, dentro das tarefas correspondentes, sem criar teste visual, teste de protótipo ou nova suíte Playwright. Composição gerada com revisão integral pendente não autoriza a implementação daquela superfície. O shell aprovado tem referência independente em F6-IN-09; quando a composição passar a revisada, a tarefa 5.x correspondente passa a citá-la integralmente.
+Paridade futura é verificada contra todos os arquivos aprovados, dentro das tarefas correspondentes, sem criar teste visual, teste de protótipo ou nova suíte Playwright. As tarefas 5.x passam a citar integralmente os seis HTMLs aprovados. Isso não autoriza implementação sem aprovação da SDD reconciliada e autorização futura de Apply.
 
 ### Evidências da propagação do shell — 28/11/2026
 

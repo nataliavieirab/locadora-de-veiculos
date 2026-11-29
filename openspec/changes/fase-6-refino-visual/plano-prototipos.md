@@ -1,5 +1,13 @@
 # Plano de protótipos — `fase-6-refino-visual`
 
+## Atualização de prontidão — 28/11/2026
+
+Todos os doze protótipos foram integralmente aprovados pela solicitante via `question`, incluindo as seis composições abaixo. Os registros de geração/revisão pendente nas seções seguintes são históricos; não recriar os arquivos. A correspondência de paridade integral está atualizada em `design.md` e `tasks.md`.
+
+Esta preparação preservou os HTMLs sem edição. Eles incluem CSS/JS/fonte, mas ainda referenciam SVGs locais: logo (2) da documentação, ícones em `icons/` e `assets/mostrar-senha.svg` da autenticação. Portanto, a declaração histórica de arquivo único autocontido não corresponde integralmente aos arquivos atuais. A solicitante reafirmou logo SVG e ícones da biblioteca Lucide no produto, mas não autorizou incorporar recursos aos HTMLs. Essa decisão permanece pendente, sem modificar o schema ou presumir dispensa.
+
+A inspeção técnica desta preparação percorreu os 61 cenários das seis composições em 1440/768/390/320 px (244 combinações), sem overflow da página, imagens quebradas ou erro JavaScript observado. Não é homologação da aplicação nem substitui a aprovação humana registrada separadamente. Permanecem 0/36 tarefas; SDD reconciliada e autorização de Apply são gates posteriores. Evidências completas e limitações em `docs/retomada-fase-6-refino-visual.md`.
+
 Procedimento do Propose para cobrir cada superfície do refinamento visual com um HTML autocontido. Este arquivo não é tarefa de Apply.
 
 Estado em 28/11/2026: os doze HTMLs já existem (onze de produto e o padrão `listagem-drawer.html`). O shell interativo aprovado de `visao-geral.html` foi propagado aos nove outros HTMLs autenticados por autorização expressa, preservando suas composições; login/registro não participam dessa passagem. A aprovação do shell não aprova integralmente as seis composições antes chamadas de previstas. O Apply não está autorizado; suas 36 tarefas permanecem desmarcadas.
