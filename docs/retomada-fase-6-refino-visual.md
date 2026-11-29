@@ -1,5 +1,42 @@
 # Retomada — `fase-6-refino-visual`
 
+## Resolução pré-Apply — 29/11/2026 — 0/36 tarefas
+
+Este registro prevalece sobre os bloqueios de autocontenção de 28/11 abaixo, que permanecem como histórico. Branch `feat/fase-6-refino-visual`, modelo `openai/gpt-6.1-sol`, variante efetiva não informada. Nenhum Apply, alteração de `app/`, build/Vitest/E2E da aplicação, push ou PR nesta resolução.
+
+### Autorizações e alterações
+
+- Via `question`, após esclarecimento dos arquivos e do motivo: incorporar os SVGs locais nos 12 HTMLs, sem mudar desenhos, conteúdo, aparência ou lógica; remover somente sete espaços residuais nos seis HTMLs novos; reconciliar proposal/design/tasks/plano-prototipos e esta retomada. Commits locais separados autorizados.
+- Depois dos resultados apresentados, aprovação integral explícita da SDD via `question`: **“Aprovar SDD, sem Apply”**. Abrange proposal/design/três specs delta/tasks/plano/12 protótipos. Não autoriza iniciar implementação, marcar tarefas, push, PR ou publicar.
+- 150 ocorrências de referências a 25 SVGs distintos incorporadas como data URI, inclusive as usadas nos scripts demonstrativos. Mesmos bytes de origem, com conferência por SHA-256; logo (2), ícones e demais arquivos originais preservados, sem remoção ou nova dependência.
+- O controle de mostrar senha ainda tem desenho próprio no protótipo. A passagem preserva esse desenho; na aplicação futura ele também deve ser Lucide por F6-IN-08. A logo continua SVG local no produto, sem copiar base64 ou depender de `docs/` em runtime.
+- Nenhuma mudança no schema nem nas três specs delta nesta passagem; o contrato de produto não mudou. As 36 tarefas e o próximo bloco 1.1–1.6 permanecem desmarcados.
+- As sete remoções de whitespace não eram bloqueio funcional; foram autorizadas como limpeza delimitada. Os outros seis HTMLs conservam espaços preexistentes fora desse escopo. A checagem do diff desta resolução não apresentou erro.
+
+### Evidências efetivamente obtidas
+
+- Preparação determinística temporária em `/tmp/opencode/f6-autocontencao-ob4o73jw/`, fora da aplicação: cópias anteriores, cópias isoladas posteriores e manifesto por recurso/hash. Uma primeira execução parou antes de gravar qualquer HTML por colisão de aliases com SVGs de bytes iguais na prova reversa; ajustada a prova para identidade dos bytes, sem alterar o escopo. A execução final modificou os 12 arquivos e confirmou somente as sete remoções autorizadas.
+- Comparação estática normalizada pelo hash dos recursos: apenas substituições de referências e os sete espaços autorizados, sem alteração de conteúdo ou lógica; 28 scripts inline passaram em `node --check`.
+- Chromium, HTTP local com diretório isolado contendo apenas os HTMLs posteriores: 88 cenários × 1440/390 px = 176 comparações antes/depois. Textos, controles/valores/atributos selecionados e geometria dos títulos coincidiram. Nenhuma imagem quebrada, overflow horizontal da página ou erro JavaScript observado, sem requisições adicionais de recursos.
+- 24 pares de capturas dos estados iniciais (12 HTMLs × duas larguras), com instante fixado e movimento reduzido: os bytes PNG coincidiram em todos. Não se alega comparação de capturas de todos os estados, teclado exaustivo, movimento normal, Firefox/Safari, leitor de tela ou execução real por `file://`.
+- Checagem estática dos 12 HTMLs, incluindo referências aninhadas nos SVGs e `url()` do CSS: nenhuma dependência externa de renderização. Links entre telas são navegação, não recursos necessários para renderizar o HTML atual.
+- `git diff --check` e `openspec validate fase-6-refino-visual --strict` passaram após o empacotamento e a reconciliação documental. Contagem verificada: 36 tarefas, todas desmarcadas; diff de `app/` vazio.
+- `scripts/preflight.sh`, sem `--subir`: passou, SQL Server já em execução/saudável e porta 1433 disponível; um aviso sobre working tree em preparação e arquivos locais preservados. Não houve teste autenticado de SQL nem início de serviço nesta resolução.
+- `scripts/verificar.sh --segredos` e `git diff --cached --check` passaram antes do commit de protótipos `38bc4a0`; log `.tmp/verificacao/20261129-015542-69335`. Fonte de dados e arquivos SVG originais preservados.
+
+### Estado e pendências atuais
+
+- **Autocontenção:** resolvida, sem necessidade de dispensa do schema.
+- **Protótipos:** aprovação integral anterior preservada, empacotamento posterior expressamente autorizado e conferido.
+- **SDD reconciliada:** integralmente aprovada via `question` após esta resolução e seus resultados; não por inferência da autorização de ajustes.
+- **Apply:** não autorizado nesta etapa; somente em sessão futura após aprovação da SDD, preflight atualizado e delimitação do bloco 1. Não iniciar por resposta genérica de continuação.
+- **Ferramentas:** permanecem as limitações do snapshot e a revisão manual adicional de IDs/diff previstas abaixo; nenhuma correção de ferramentas foi autorizada ou implementada.
+- **Git:** commits de preservação `66f303d`, `1e3be2c`, `87d23f6` e reconciliação anterior `86fe993`; empacotamento de protótipos concluído no commit local `38bc4a0`. Registro documental desta resolução/aprovação em preparação para commit próprio; consultar log para o hash final, sem autorreferência. `.cursor/`, `.playwright-mcp/` e logo (1).svg continuam fora, sem exclusão.
+
+### Próxima sessão autorizada
+
+Planejamento pronto para Apply, sem pendência humana de escopo/empacotamento/SDD conhecida neste recorte. A autorização de executar o Apply não foi concedida. Com autorização futura, ler esta seção e o histórico, registrar modelo/variante efetivos, rodar `scripts/preflight.sh` e `scripts/progresso-apply.sh fase-6-refino-visual --bloco 1 --snapshot`, conferindo manualmente IDs 1.1–1.6 e diff de tarefas. Somente então executar `/apply-bloco fase-6-refino-visual 1` em sessão própria; manter testes e critérios de aceite como obrigações futuras.
+
 ## Preparação do bloco 1 — 28/11/2026 — sem Apply
 
 - **Change / fase:** `fase-6-refino-visual` / F6, exclusivamente local.

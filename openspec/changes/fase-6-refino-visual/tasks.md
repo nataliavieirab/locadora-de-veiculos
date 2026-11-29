@@ -4,6 +4,8 @@ Revisão aprovada via `question` em 28/11/2026, sem Apply: todos os protótipos 
 
 Os builds frontend explícitos acima integram o fechamento de 1.6/2.6/3.6/4.6/5.6 e de 6.4 somente se houver alteração produtiva no bloco 6; não são build backend nem repetição de suíte. Em 1.6, se nenhum spec compartilhado precisar de alteração, registrar essa condição e não invocar `--front` sem includes; o build permanece obrigatório.
 
+Preparação de 29/11/2026 autorizada via `question`: os recursos SVG foram incorporados nos 12 HTMLs preservando seus bytes e removendo somente os sete espaços residuais autorizados. A autocontenção foi resolvida sem alterar a aplicação, adicionar tarefa ou marcar checkbox. A logo produtiva permanece SVG local; ícones produtivos usam `@lucide/angular`, inclusive mostrar senha, cujo desenho próprio do protótipo foi preservado. Após validar, a solicitante escolheu “Aprovar SDD, sem Apply”: planejamento integralmente aprovado, 0/36 tarefas, autorização de Apply ainda futura e separada.
+
 # Tasks
 
 ## Obrigação transversal — F6-IN-08
@@ -126,7 +128,7 @@ Na mesma consolidação 6.4, conferir a família de cards de F6-IN-06/07 e decis
 
 ## Cobertura de protótipos
 
-Gate do Propose. Estas linhas não são tarefas de Apply: não há checkbox e o OpenSpec não as conta. Todos os protótipos foram aprovados integralmente via `question` nesta preparação. Isso libera a submissão da SDD reconciliada à aprovação, não autoriza Apply nem elimina a divergência de autocontenção registrada na retomada.
+Gate do Propose. Estas linhas não são tarefas de Apply: não há checkbox e o OpenSpec não as conta. Todos os protótipos foram aprovados integralmente via `question` e a divergência de autocontenção foi resolvida na passagem autorizada de 29/11/2026. A SDD reconciliada também recebeu aprovação integral explícita após validar, sem autorizar Apply.
 
 Recorte transversal aprovado: shell atual de `visao-geral.html` nos dez HTMLs autenticados, com logo SVG 168 × 45 px, chevrons, ritmo de navegação e Header 75/56/71 px, conforme F6-IN-02/09/10 e decisão 2. Referência obrigatória de 1.1/1.3, 2.1/2.2/2.6, integrações 3.5/4.x/5.x e paridade 6.4. Substitui Header uniforme de 56 px, blocos de 88 px e ícone de painel. A aprovação integral das seis composições foi obtida separadamente nesta preparação; nenhuma dessas aprovações altera login/registro, conclui tarefas ou autoriza Apply.
 

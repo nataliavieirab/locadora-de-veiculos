@@ -1,5 +1,15 @@
 # Design
 
+**Gate de planejamento — 29/11/2026:** após as verificações da autocontenção e reconciliação, a solicitante escolheu **“Aprovar SDD, sem Apply”** via `question`. Aprovação integral de proposal/design/três specs delta/tasks/plano/12 protótipos; 0/36 tarefas, sem aceite da aplicação. As menções a aprovação pendente nas passagens históricas abaixo foram superadas por este gate explícito. Apply permanece condicionado à autorização futura, preflight e bloco delimitado.
+
+## Resolução da autocontenção — 29/11/2026
+
+Autorizada via `question`: incorporar recursos nos 12 HTMLs, remover apenas os sete espaços residuais identificados nos seis HTMLs novos, reconciliar os cinco documentos citados e fazer commits locais separados, sem push ou Apply. Foram substituídas 150 ocorrências de referências a 25 SVGs distintos por data URI; os bytes originais dos recursos foram preservados e os arquivos-fonte não foram removidos. A ausência de autorização registrada na preparação abaixo é histórica e foi superada por esta confirmação.
+
+Verificação exclusiva dos protótipos: 28 scripts inline válidos; comparação normalizada por hash dos SVGs confirma que, além das sete remoções de espaços, somente referências a recursos mudaram. Chromium por HTTP local em diretório isolado, com data fixada e movimento reduzido: 88 cenários em 1440/390 px, total de 176 comparações antes/depois de textos, controles, valores, atributos selecionados e geometria de títulos, sem divergências; 24 pares de capturas dos estados iniciais com bytes PNG iguais. Nenhuma requisição adicional de recurso, imagem quebrada, overflow horizontal da página ou erro JavaScript observado na versão incorporada. Isso não comprova interação exaustiva, movimento normal, Firefox/Safari, leitor de tela nem teste real por `file://`.
+
+A logo continua sendo o SVG (2); na aplicação futura, distribuí-la localmente em `app/` e usar componentes de `@lucide/angular` para ícones, sem copiar as data URI ou o JavaScript demonstrativo. O desenho próprio de `mostrar-senha.svg` foi preservado nesta passagem de empacotamento, não convertido em Lucide por inferência; sua substituição produtiva já integra F6-IN-08. Não houve edição em `app/`, dependência nova, mudança de schema ou tarefa concluída. Após esta verificação, a SDD foi aprovada expressamente via `question`; autorização de Apply continua separada e futura.
+
 ## Revisão de preparação — 28/11/2026
 
 Decisões confirmadas em rodada única via `question`:
@@ -68,7 +78,7 @@ Concretização de F6-IN-08, DT-02/32, RNF-04 e CA-11, aprovada via `question` n
 - Preservar layout, responsividade, campos e fluxos. A ilustração vetorial do veículo e as fotos não são ícones e não participam da substituição.
 - Na conclusão do Apply, registrar inventário de páginas/abas/estados e a correspondência dos ícones usados, conferindo em desktop e celular que nenhum título principal ficou sem ícone, inclusive após alteração de texto. Usar as execuções dirigidas já previstas e a inspeção de paridade; não criar suíte visual, teste de protótipo ou nova execução completa do Playwright.
 
-Os 12 HTMLs já receberam a padronização iconográfica, inclusive o padrão `listagem-drawer.html`, que não é rota produtiva. Os ícones dos protótipos são SVGs oficiais Lucide locais/embutidos, com atribuição e licenças ISC/MIT; o formato SVG não é proibido, o que se substitui é o desenho próprio por geometria da biblioteca. No produto, usar os componentes Lucide existentes no build, não copiar o mapa de base64 nem o JavaScript demonstrativo. A conferência anterior de 200 estados de protótipo em 1440/390 px não comprova implementação ou aceite da aplicação e não aprova as demais composições ainda pendentes.
+Os 12 HTMLs receberam a padronização iconográfica, inclusive o padrão `listagem-drawer.html`, que não é rota produtiva. Os desenhos Lucide têm atribuição e licenças ISC/MIT e agora estão incorporados; a exceção é o desenho próprio de mostrar senha, preservado no protótipo e sujeito à substituição produtiva de F6-IN-08. O formato SVG não é proibido, o que se substitui é o desenho próprio por geometria da biblioteca. No produto, usar os componentes Lucide existentes no build, não copiar o mapa de base64 nem o JavaScript demonstrativo. A conferência histórica de 200 estados não comprova implementação ou aceite da aplicação; a aprovação integral posterior das composições está registrada separadamente.
 
 Fonte produtiva auto-hospedada no frontend com licença distribuída. Nos protótipos, o arquivo variável TTF oficial está incorporado em cada HTML, com licença OFL-1.1. Não é dependência instalada.
 
@@ -209,7 +219,7 @@ Os arquivos já gerados, um por superfície de rota, são `grupos-planos.html`, 
 
 O chrome autenticado é copiado de `visao-geral.html`. Os primitivos de tabela e drawer são copiados de `listagem-drawer.html` e `veiculos-lista.html`. A revisão do shell foi a passagem transversal expressamente autorizada nos dez HTMLs autenticados, sem modificar login/registro. A passagem posterior de F6-IN-10 foi autorizada via `question` nos doze HTMLs, incluindo autenticação; não cria outro arquivo por estado de navegação. Futuras correções compartilhadas seguem delimitação e revisão explícitas.
 
-Somente arquivo marcado como revisado na seção Prototype serve de paridade. Todos estão revisados pela solicitante, mas o status completo do OpenSpec não aprova a SDD reconciliada nem autoriza o Apply. Resolver a divergência de autocontenção e obter aprovação da SDD antes da autorização explícita de Apply.
+Somente arquivo marcado como revisado na seção Prototype serve de paridade. Todos estão revisados pela solicitante, a autocontenção foi resolvida e a SDD recebeu aprovação integral explícita via `question`. O status completo do OpenSpec, sozinho, não concede essas aprovações nem autoriza o Apply, que continua dependendo de autorização futura.
 
 #### Refinamento dos filtros de aluguéis — F6-IN-06/07
 
@@ -370,7 +380,7 @@ Aceite local de F6-01 a F6-05 deve ser solicitado via `question` em 6.5. Não ex
 
 ## Prototype
 
-Doze arquivos em `prototypes/`: onze protótipos de produto e um padrão, todos integralmente aprovados via `question` nesta preparação. **Revisado** indica revisão da composição, não implementação. CSS/JS/fonte estão incorporados, mas logo e alguns ícones usam referências locais; permanece a divergência de autocontenção do schema, sem edição autorizada dos HTMLs. O shell aprovado tem referência própria em `visao-geral.html` e está propagado aos dez HTMLs autenticados.
+Doze arquivos autocontidos em `prototypes/`: onze protótipos de produto e um padrão, todos integralmente aprovados via `question`. **Revisado** indica revisão da composição, não implementação. CSS/JS/fonte/logo/ícones estão incorporados após a passagem autorizada de 29/11/2026, sem depender de recursos visuais externos. Os links entre telas continuam destinos de navegação, não dependências de renderização. O shell aprovado tem referência própria em `visao-geral.html` e está propagado aos dez HTMLs autenticados.
 
 O shell vigente aprovado é o de `visao-geral.html`, com logo SVG, chevrons, ritmo de navegação e Header 75/56/71 px, conforme a revisão da decisão 2; substitui a altura uniforme de 56 px. Referência obrigatória do Apply futuro nos dez HTMLs autenticados. As seis composições também estão integralmente aprovadas pela rodada atual. Login/registro não recebem esse shell.
 
