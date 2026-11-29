@@ -1,71 +1,83 @@
-<main class="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-6 px-4 py-10">
-  <header class="flex items-center gap-3">
-    <svg lucideBuilding [size]="28" aria-hidden="true"></svg>
-    <div>
-      <h1 class="text-2xl font-semibold text-stone-950">Criar empresa</h1>
-      <p class="text-stone-700">A conta administrativa é a única desta empresa. Não é preciso informar CNPJ nem nome empresarial.</p>
-    </div>
-  </header>
-
-  <app-resumo-erro [mensagem]="memoria.erro()" />
-
-  <form class="flex flex-col gap-4" [formRoot]="formulario" aria-describedby="resumo-erro" novalidate>
-    <div class="flex flex-col gap-1">
-      <label class="font-medium text-stone-950" for="usuario">Usuário</label>
-      <input
-        id="usuario"
-        type="text"
-        autocomplete="username"
-        class="rounded-md border border-stone-500 bg-white px-3 py-2 text-stone-950"
-        [formField]="formulario.username"
-        [attr.aria-invalid]="formulario.username().invalid() && formulario.username().touched()"
-        [attr.aria-describedby]="formulario.username().invalid() && formulario.username().touched() ? 'erro-usuario' : null"
-      />
-      @if (erroServidor().username) {
-        <p id="erro-usuario" class="text-red-950">{{ erroServidor().username }}</p>
-      } @else if (formulario.username().touched() && formulario.username().invalid()) {
-        <p id="erro-usuario" class="text-red-950">{{ mensagemCampo(formulario.username().errors()) }}</p>
-      }
-    </div>
-
-    <div class="flex flex-col gap-1">
-      <label class="font-medium text-stone-950" for="email">E-mail</label>
-      <input
-        id="email"
-        type="email"
-        autocomplete="email"
-        class="rounded-md border border-stone-500 bg-white px-3 py-2 text-stone-950"
-        [formField]="formulario.email"
-        [attr.aria-invalid]="formulario.email().invalid() && formulario.email().touched()"
-        [attr.aria-describedby]="formulario.email().invalid() && formulario.email().touched() ? 'erro-email' : null"
-      />
-      @if (erroServidor().email) {
-        <p id="erro-email" class="text-red-950">{{ erroServidor().email }}</p>
-      } @else if (formulario.email().touched() && formulario.email().invalid()) {
-        <p id="erro-email" class="text-red-950">{{ mensagemCampo(formulario.email().errors()) }}</p>
-      }
-    </div>
-
-    <div class="flex flex-col gap-1">
-      <label class="font-medium text-stone-950" for="senha">Senha</label>
-      <input
-        id="senha"
-        type="password"
-        autocomplete="new-password"
-        class="rounded-md border border-stone-500 bg-white px-3 py-2 text-stone-950"
-        [formField]="formulario.password"
-        [attr.aria-invalid]="formulario.password().invalid() && formulario.password().touched()"
-        [attr.aria-describedby]="formulario.password().invalid() && formulario.password().touched() ? 'erro-senha' : null"
-      />
-      @if (erroServidor().password) {
-        <p id="erro-senha" class="text-red-950">{{ erroServidor().password }}</p>
-      } @else if (formulario.password().touched() && formulario.password().invalid()) {
-        <p id="erro-senha" class="text-red-950">{{ mensagemCampo(formulario.password().errors()) }}</p>
-      }
-    </div>
-
-    <button type="submit" class="rounded-md bg-stone-900 px-4 py-2 font-medium text-white">Cadastrar</button>
-  </form>
-
-  <a routerLink="/entrar" class="text-blue-900 underline">Já tenho conta</a>
-</main>
+<a class="skip" href="#content">Ir para o conteúdo</a>
+<div class="palco">
+  <app-editorial-acesso [registro]="true" />
+  <div class="coluna"><div class="miolo">
+    <p class="topo">Já tem uma conta? <a routerLink="/entrar">Já tenho conta <span aria-hidden="true">→</span></a></p>
+    <main class="form" id="content">
+      <header>
+        <p class="olho tipo-olho">Comece pela sua conta</p>
+        <div class="titulo">
+          <svg lucideUserPlus [size]="32" [strokeWidth]="1.75" class="icone icone-titulo" aria-hidden="true"></svg>
+          <h1>Crie seu espaço.</h1>
+        </div>
+        <p class="sub">Cadastre sua empresa e seu acesso administrativo.</p>
+      </header>
+      <div class="conteudo">
+        @if (memoria.erro()) {
+          <div class="mensagens"><app-resumo-erro [mensagem]="memoria.erro()" /></div>
+        }
+        <form [formRoot]="formulario" [attr.aria-describedby]="memoria.erro() ? 'resumo-erro' : null" novalidate>
+          <div class="campos">
+            <div class="campo">
+              <label for="usuario">Usuário</label>
+              <div class="controle">
+                <input id="usuario" type="text" autocomplete="username" placeholder="Escolha um usuário"
+                  [formField]="formulario.username"
+                  [attr.aria-invalid]="!!erroServidor().username || (formulario.username().invalid() && formulario.username().touched())"
+                  [attr.aria-describedby]="erroServidor().username || (formulario.username().invalid() && formulario.username().touched()) ? 'ajuda-usuario erro-usuario' : 'ajuda-usuario'" />
+              </div>
+              <small id="ajuda-usuario" class="campo-ajuda">Este será seu identificador para entrar.</small>
+              @if (erroServidor().username) {
+                <p id="erro-usuario" class="campo-erro">{{ erroServidor().username }}</p>
+              } @else if (formulario.username().touched() && formulario.username().invalid()) {
+                <p id="erro-usuario" class="campo-erro">{{ mensagemCampo(formulario.username().errors()) }}</p>
+              }
+            </div>
+            <div class="campo">
+              <label for="email">E-mail</label>
+              <div class="controle">
+                <input id="email" type="email" autocomplete="email" placeholder="voce@locadora.com.br"
+                  [formField]="formulario.email"
+                  [attr.aria-invalid]="!!erroServidor().email || (formulario.email().invalid() && formulario.email().touched())"
+                  [attr.aria-describedby]="erroServidor().email || (formulario.email().invalid() && formulario.email().touched()) ? 'ajuda-email erro-email' : 'ajuda-email'" />
+              </div>
+              <small id="ajuda-email" class="campo-ajuda">Use um e-mail válido.</small>
+              @if (erroServidor().email) {
+                <p id="erro-email" class="campo-erro">{{ erroServidor().email }}</p>
+              } @else if (formulario.email().touched() && formulario.email().invalid()) {
+                <p id="erro-email" class="campo-erro">{{ mensagemCampo(formulario.email().errors()) }}</p>
+              }
+            </div>
+            <div class="campo">
+              <label for="senha">Senha</label>
+              <div class="controle senha">
+                <input id="senha" [type]="senhaVisivel() ? 'text' : 'password'" autocomplete="new-password" placeholder="Crie sua senha"
+                  [formField]="formulario.password"
+                  [attr.aria-invalid]="!!erroServidor().password || (formulario.password().invalid() && formulario.password().touched())"
+                  [attr.aria-describedby]="erroServidor().password || (formulario.password().invalid() && formulario.password().touched()) ? 'ajuda-senha erro-senha' : 'ajuda-senha'" />
+                <button type="button" class="mostrar-senha" aria-controls="senha"
+                  [attr.aria-pressed]="senhaVisivel()" [attr.aria-label]="senhaVisivel() ? 'Ocultar senha' : 'Mostrar senha'"
+                  (click)="senhaVisivel.set(!senhaVisivel())">
+                  @if (senhaVisivel()) {
+                    <svg lucideEyeOff [size]="20" [strokeWidth]="1.75" aria-hidden="true"></svg>
+                  } @else {
+                    <svg lucideEye [size]="20" [strokeWidth]="1.75" aria-hidden="true"></svg>
+                  }
+                </button>
+              </div>
+              <small id="ajuda-senha" class="campo-ajuda">Defina uma senha exclusiva para este acesso.</small>
+              @if (erroServidor().password) {
+                <p id="erro-senha" class="campo-erro">{{ erroServidor().password }}</p>
+              } @else if (formulario.password().touched() && formulario.password().invalid()) {
+                <p id="erro-senha" class="campo-erro">{{ mensagemCampo(formulario.password().errors()) }}</p>
+              }
+            </div>
+          </div>
+          <button type="submit" class="botao botao-primario enviar">Cadastrar</button>
+        </form>
+      </div>
+      <p class="nota">Uma conta administrativa por empresa.<br>Não é necessário informar CNPJ neste cadastro.</p>
+    </main>
+    <footer class="rodape"><span>Vértice · Gestão de locadoras</span><span>Português (Brasil)</span></footer>
+  </div></div>
+</div>
