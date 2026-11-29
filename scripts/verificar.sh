@@ -288,7 +288,7 @@ if ((FAZER_E2E)); then
     if ((LISTAR)); then
       args=(test -- --list)
     else
-      args=(test)
+      args=(test --)
       [[ -n "$GREP" ]] && args+=(--grep "$GREP")
     fi
     executar_env "e2e" "$RAIZ/app/e2e" "LOCADORA_SQL_CONNECTION" "$CONEXAO" npm "${args[@]}"
