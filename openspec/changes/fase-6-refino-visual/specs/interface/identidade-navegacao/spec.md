@@ -147,6 +147,18 @@ Grupos, planos, pessoas, vínculos, preços, contratação e devolução SHALL u
 ### Requirement: F6-IN-07 — Fidelidade ao protótipo da superfície
 Cada superfície do refinamento SHALL seguir o protótipo HTML revisado registrado para ela no design da change, preservando campos, fluxo e o tipo de superfície já usado, drawer ou diálogo.
 
+#### Scenario: Usar os HTMLs aprovados como referência definitiva
+- **WHEN** uma superfície aprovada é implementada ou comparada com a aplicação
+- **THEN** sua apresentação, responsividade, estados e interações visuais SHALL seguir o HTML aprovado desta change e as adaptações produtivas já aprovadas, não o Figma, PNGs ou README de referências
+- **AND** as referências anteriores MUST NOT sobrepor o HTML nem preencher lacunas sem esclarecimento; regras de negócio, segurança e contratos reais continuam preservados
+- **AND** sidebar, abas, drawers e demais interações aprovadas SHALL funcionar com dados, navegação e serviços reais; dados fictícios, seletores de revisão e gravações simuladas MUST NOT entrar no produto nem justificar a omissão dessas interações
+
+#### Scenario: Obter informação real que não consta na resposta atual
+- **WHEN** uma informação necessária à superfície aprovada não pode ser obtida pelas consultas existentes
+- **THEN** a aplicação SHALL obtê-la por ajuste mínimo e compatível de leitura sobre os dados existentes, conforme DT-33, sem substituir a informação por exemplo fictício ou omitir o elemento aprovado silenciosamente
+- **AND** campos aditivos de resposta ou consulta de leitura específica SHALL ser limitados à necessidade demonstrada, sem alterar regras, cálculos, escritas, schema ou autorização e sem criar funcionalidade nova
+- **AND** a resposta SHALL respeitar a empresa da sessão no servidor, a privacidade e a origem histórica dos dados; acesso anônimo ou de outra empresa MUST NOT expor a informação
+
 #### Scenario: Abrir grupos ou planos
 - **WHEN** o administrador abre Grupos ou Planos
 - **THEN** vê a página existente, com cards, abas e drawers, conforme o protótipo revisado dessa superfície
@@ -182,7 +194,7 @@ Cada superfície do refinamento SHALL seguir o protótipo HTML revisado registra
 - **WHEN** o administrador percorre os filtros por teclado ou usa largura reduzida
 - **THEN** SHALL manter a ordem Estado, Veículo, Saída a partir de, Saída até, Incluir Ocultos, Limpar Filtros e Aplicar Filtros, com foco perceptível e estado marcado anunciado pelo checkbox nativo, acionável por Espaço
 - **AND** em largura reduzida SHALL permitir quebra responsiva sem cortar campos, datas, rótulos ou ações e sem rolagem horizontal da página
-- **AND** Aplicar Filtros SHALL conservar a consulta pelos filtros existentes e a validação do período; Limpar Filtros SHALL conservar a limpeza existente, inclusive desmarcar Incluir Ocultos, sem alterar contratos ou regras
+- **AND** Aplicar Filtros SHALL conservar a semântica dos filtros existentes e a validação do período; Limpar Filtros SHALL conservar a limpeza existente, inclusive desmarcar Incluir Ocultos, sem alterar regras; ajuste aditivo de leitura por DT-33 MUST NOT modificar esses comportamentos
 - **AND** a composição e os rótulos SHALL ser implementados na aplicação na etapa Apply, não apenas no protótipo
 
 #### Scenario: Contratar, editar ou devolver

@@ -1,5 +1,22 @@
 # Design
 
+## Diretriz vigente de Apply — DT-33, 29/11/2026
+
+Revisão delimitada confirmada via `question` após o gate anterior da SDD. Os HTMLs aprovados em `prototypes/` são a fonte definitiva para composição, dimensões, tipografia, espaçamentos, cores, responsividade, estados e interações visuais. Figma/PNGs/README visual são apenas origem histórica, sem poder restaurar padrões antigos, sobrepor os HTMLs ou completar lacunas por iniciativa do agente. O texto técnico registra a aplicação e as adaptações produtivas aprovadas; conflito não resolvido com o HTML deve ser esclarecido, não arbitrado pelo agente.
+
+PRD/TDD/specs preservam regras, segurança, privacidade e contratos. Dados fictícios, seletores de revisão, feedbacks de destino e gravações simuladas do JavaScript não são código produtivo; reproduzir as interações reais de sidebar/abas/drawers/filtros/estados usando o frontend e os serviços da aplicação. Não omitir comportamento aprovado sob a justificativa de “JavaScript demonstrativo”.
+
+### Exceção mínima de leitura
+
+1. Antes de alterar a API, demonstrar qual informação exigida pela superfície aprovada não é obtida das consultas existentes; exemplos fictícios não criam campos, papéis ou funcionalidades.
+2. Preferir reuso de consulta e projeção existente. Se insuficiente, permitir query/projeção simples sobre dados já existentes, campos aditivos em DTO de resposta ou endpoint de leitura mínimo, sem refatoração arquitetural ou serviço novo.
+3. Registrar antes do código: superfície/tarefa/requisito, dado faltante, evidência da lacuna, contrato de entrada/saída, compatibilidade, origem corrente/histórica, filtro de empresa no servidor e testes dirigidos. Manter os artefatos existentes coerentes; DT-33 não aprova um contrato específico ainda não definido nem permite atravessar o limite do bloco.
+4. Preservar a divisão Domain/Application/Infrastructure/Api, autenticação, empresa resolvida no servidor, autorização e privacidade. Não ampliar documentos pessoais expostos, usar tenant fornecido pelo cliente, reconstruir histórico com cadastro corrente ou mudar o significado de valores/paginação existentes.
+5. Não alterar regra de negócio, cálculo, escrita, schema/migration, entidade, sessão remota, infraestrutura, dependência ou fluxo. Necessidade fora desses limites exige nova decisão explícita, sem downgrade visual, mock produtivo ou implementação silenciosa.
+6. No fechamento do bloco que alterar backend, além das verificações frontend previstas, executar `scripts/verificar.sh --backend` uma vez e `scripts/verificar.sh --integracao --filtro '<classes da consulta/contrato afetado>'` com filtro explícito, SQL Server real e injeção segura de conexão. Cobrir dado correto, ausência, compatibilidade, paginação quando aplicável, anônimo, empresa A/B e histórico pertinente. Não usar `--tudo`, nova suíte geral ou repetição sem mudança. Sem backend alterado, não rodar essas verificações extras.
+
+As proibições genéricas anteriores de backend/DTO/endpoint e de testes backend são substituídas somente por esta exceção condicional. Permanecem os contratos específicos de data local, conta em memória, logout, cálculo e foto privada; não criar API para necessidades já resolvidas por eles. Mantêm-se 36 tarefas/seis blocos e 0 tarefas concluídas.
+
 **Gate de planejamento — 29/11/2026:** após as verificações da autocontenção e reconciliação, a solicitante escolheu **“Aprovar SDD, sem Apply”** via `question`. Aprovação integral de proposal/design/três specs delta/tasks/plano/12 protótipos; 0/36 tarefas, sem aceite da aplicação. As menções a aprovação pendente nas passagens históricas abaixo foram superadas por este gate explícito. Apply permanece condicionado à autorização futura, preflight e bloco delimitado.
 
 ## Resolução da autocontenção — 29/11/2026
@@ -24,7 +41,7 @@ Os registros extensos de evidência abaixo permanecem históricos. Resultados de
 
 ## Context
 
-Motivação e recorte em `proposal.md`; fontes de verdade: `docs/prd.md`, `docs/tdd.md` (DT-32 e recorte da F6) e `docs/referencias-visuais/figma-vertice/README.md`. Este documento concretiza decisões já registradas, sem nova auditoria ou reabertura de escopo.
+Motivação e recorte em `proposal.md`. Fonte definitiva de apresentação: HTMLs aprovados desta change. `docs/prd.md`, `docs/tdd.md` (DT-32/33 e recorte F6) e specs regem regras, segurança e contratos. O README visual/Figma/PNGs registram a origem histórica, não uma fonte visual concorrente. Este documento concretiza as decisões aprovadas sem inventar funcionalidades.
 
 Estado observado por leitura dirigida:
 
@@ -42,12 +59,12 @@ O planejamento não atesta resultado de testes, paridade implementada ou aceite 
 **Goals:**
 
 - Aplicar o sistema visual pela camada de apresentação, conservando componentes, serviços e contratos acessíveis tanto quanto possível.
-- Usar query de rota para contexto de navegação e consultas já existentes para indicadores.
+- Usar query de rota para contexto de navegação e priorizar consultas já existentes para indicadores; lacuna concreta pode exigir leitura mínima conforme DT-33.
 - Isolar mudanças por seis blocos, com verificação restrita ao contrato afetado.
 
 **Non-Goals:**
 
-- Não alterar backend, schema SQL, DTOs remotos, sessão remota, cálculos ou autorização.
+- Não alterar regras, escritas, schema SQL, sessão remota, cálculos ou autorização; backend/DTO de leitura somente na exceção mínima e aditiva de DT-33.
 - Não transformar protótipos em componentes produtivos nem adicionar biblioteca, CDN ou persistência do navegador.
 - Não usar uma refatoração estrutural geral para aplicar a pele. Não promover “Admin” a papel de autorização.
 - Não criar fluxos novos nem qualquer item excluído no README. Os protótipos das superfícies já existentes permanecem no Propose e não antecipam o Apply.
@@ -189,7 +206,7 @@ Concretização de F6-VG-01–04, RF-07/16, DT-09/24 e RNF-04.
 
 - Totais gerais obtidos dos envelopes completos de frota, disponíveis (`somenteDisponiveis=true`) e aluguéis (`estado=EmAberto`). Não inferir alugados de um booleano inventado.
 - Percorrer páginas necessárias de grupos, frota, disponíveis e aluguéis abertos. Acumular por ID, terminar conforme paginação, sem laço sem progresso e sem tornar coleção incompleta em resultado válido.
-- Barras por grupo usam os mesmos conjuntos da consulta geral. Associar `veiculoPlaca` dos abertos ao veículo da frota da empresa e ao seu `grupoId`, sem enriquecer DTO ou consultar detalhe de cada aluguel. Cadastro com aluguel aberto já tem bloqueio de alteração/exclusão; associação impossível não vira barra silenciosamente incorreta.
+- Barras por grupo usam os mesmos conjuntos da consulta geral. Priorizar associação de `veiculoPlaca` dos abertos ao veículo da frota da empresa e ao `grupoId`, sem consulta de detalhe por linha. Caso uma lacuna concreta impeça a informação correta, admitir projeção/campo de leitura mínimo conforme DT-33, sem alterar contagens ou regras. Cadastro com aluguel aberto já tem bloqueio de alteração/exclusão; associação impossível não vira barra silenciosamente incorreta.
 - `previstosHoje`: comparar a chave de dia civil de `retornoPrevistoUtc` e do instante atual, ambos em `America/Sao_Paulo`. `emAtraso`: comparar instantes, estritamente anterior ao atual, com apresentação no mesmo fuso. Não fixar UTC−3, não usar fuso do dispositivo e não ler `AtrasoPendente`.
 - As contagens são independentes. Um retorno vencido hoje participa das duas. O instante de referência é o mesmo na recomposição dos indicadores.
 - Tabela usa a primeira página dos itens já obtidos, com tamanho padrão existente de 20 itens e os cinco campos previstos, na ordem recebida da API. Mostrar “Exibindo X de Y” e “Ver todas as locações”, sem adicionar paginação/filtro/ordenação no painel. Os indicadores continuam considerando todas as páginas. `totalConhecido` continua string decimal; usar a formatação monetária existente e identificar estimativa.
@@ -197,7 +214,7 @@ Concretização de F6-VG-01–04, RF-07/16, DT-09/24 e RNF-04.
 
 Não se promete snapshot transacional entre GETs. Operação concorrente pode exigir atualização da leitura; inconsistência detectável aparece como indisponibilidade do indicador, não é corrigida com dado fictício.
 
-Alternativas descartadas: endpoint de resumo, expansão de contratos, cálculo de cobrança no navegador ou números do Figma.
+Alternativas descartadas: cálculo de cobrança no navegador, números fictícios e endpoint de resumo/expansão de contratos por antecipação. Ajuste mínimo de leitura só pode ser considerado após demonstrar lacuna concreta conforme DT-33; não é entrega obrigatória.
 
 ### 5. Frota e detalhe
 
@@ -359,9 +376,9 @@ As 36 tarefas verificáveis de `tasks.md` permanecem em seis blocos. A seção �
 - Bloco 5: uma execução dos includes determinados ao terminar 5.6, sem Playwright.
 - Bloco 6: toda a suíte Playwright produtiva uma única vez em 6.1, com `scripts/verificar.sh --e2e --grep '^(?!.*protótipo)'`. O filtro exclui os dois testes históricos de protótipos sem apagá-los, inclusive o da F5 cujo caminho ativo deixou de existir após o Archive. Primeiro observar falhas, então corrigir somente essas e repetir só seus títulos. Sem nova suíte/arquivo de teste. Segredos em 6.4; Vitest apenas de spec editado nesta sessão quando aplicável. Passagem manual por teclado pela solicitante antes de 6.5; sem essa evidência, manter o aceite pendente.
 
-Em cada bloco com alteração produtiva, executar `scripts/verificar.sh --front-build` uma vez após as edições, sem build backend extra. Se o bloco 6 somente registrar evidências, não repetir build sem mudança de código. O build de desenvolvimento do servidor E2E não substitui o de produção. Esta revisão substitui as proibições anteriores de qualquer execução adicional que impediam esse build explícito.
+Em cada bloco com alteração produtiva frontend, executar `scripts/verificar.sh --front-build` uma vez após as edições. Se houver backend de leitura alterado por DT-33, executar também a verificação backend/integração dirigida definida na diretriz vigente, sem repetir build backend no mesmo bloco. Se o bloco 6 somente registrar evidências, não repetir build sem mudança de código. O servidor E2E de desenvolvimento não substitui o build de produção.
 
-Não executar `scripts/verificar.sh` sem argumentos; não usar `--backend`, `--integracao` ou `--tudo` sem tarefa que os peça. Não repetir teste aprovado sem alteração posterior do código coberto. A preservação de IDs, papéis, nomes acessíveis e ordem de tabulação reduz as atualizações às expectativas efetivamente afetadas. Testes dependentes de classe, como `.overflow-y-auto`, só mudam quando a estrutura coberta mudar.
+Não executar `scripts/verificar.sh` sem argumentos nem usar `--tudo`. `--backend` e `--integracao` só entram quando uma tarefa realmente alterar leitura backend por DT-33, com o filtro dirigido explicitado antes de executar. Não repetir teste aprovado sem alteração posterior do código coberto. Preservar IDs, papéis, nomes acessíveis e tabulação; testes dependentes de classe, como `.overflow-y-auto`, só mudam quando a estrutura coberta mudar.
 
 Na implementação futura, kickoff/retomada delimitam bloco com `scripts/progresso-apply.sh` e prontidão com `scripts/preflight.sh`, sem `--subir` não autorizado. Cada bloco termina com a retomada e encerramento de sessão; não encadear blocos. Esses comandos não foram executados neste planejamento.
 
@@ -404,7 +421,7 @@ Também revisados e integralmente aprovados via `question`, com shell propagado,
 | 5 | `contratacao.html` | `/alugueis/nova` e `/alugueis/:id/editar` | Nova, edição e resposta incerta |
 | 6 | `devolucao.html` | `/alugueis/:id/devolucao` | Formulário, prévia, resposta incerta e concluída |
 
-Fonte visual: quadros em `docs/referencias-visuais/figma-vertice/`, especialmente `sistema-visual.png`, login, cadastro, visão geral e listagem; o README prevalece nas adaptações. Os PNG não são os protótipos HTML. O detalhe de veículo deriva dos primitivos porque não possui quadro específico.
+Fonte visual definitiva no Apply: os 12 HTMLs aprovados desta change, incluindo `veiculo-detalhe.html`. Quadros em `docs/referencias-visuais/figma-vertice/`, PNGs, Figma e seu README são apenas origem histórica e não prevalecem nas adaptações nem suprem lacunas sem confirmação. A ausência de um quadro Figma de detalhe não é lacuna, pois o HTML de detalhe já existe e está aprovado.
 
 Estilo dos HTML: CSS inline que reproduz tokens Vértice, não Tailwind via CDN e não runtime Angular. Manrope variável oficial, pesos 200–800, binário fixado pelo SHA-256 `3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6`, origem `google/fonts/ofl/manrope/Manrope[wght].ttf`, licença OFL-1.1 incorporada. Não há biblioteca de estilo adicionada.
 

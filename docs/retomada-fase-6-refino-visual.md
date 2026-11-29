@@ -1,5 +1,27 @@
 # Retomada — `fase-6-refino-visual`
 
+## Reconciliação vigente — DT-33, 29/11/2026 — sem Apply
+
+Este registro prevalece sobre as restrições históricas de “somente frontend/sem API” e a precedência visual anterior. Após esclarecimento do significado de JavaScript demonstrativo, a solicitante confirmou via `question` a reconciliação delimitada de nove arquivos: proposal/design/tasks/plano, specs de identidade e visão geral, TDD, README visual e esta retomada. Código da aplicação, HTMLs aprovados, PRD, ferramentas e spec de veículos não participam desta edição.
+
+### Diretriz aprovada
+
+- **Visual:** os 12 HTMLs aprovados são a fonte definitiva de apresentação, responsividade, estados e interações visuais. Figma/PNGs/README visual são apenas origem histórica; não sobrepor nem completar lacunas sem esclarecimento. Preservar logo SVG, componentes Lucide e demais adaptações produtivas já aprovadas.
+- **Comportamento real:** não copiar dados fictícios, seletor de revisão, simulação de gravação ou feedback de intenção. Reproduzir sidebar, abas, drawers, navegação, filtros, foco e demais interações aprovadas usando serviços/dados reais; “demonstrativo” não autoriza omitir comportamento.
+- **Leitura mínima:** prioridade ao contrato existente. Lacuna concreta de informação necessária ao HTML pode justificar query/projeção simples sobre dados existentes, campo aditivo de resposta ou endpoint de leitura mínimo. Não criar API por conveniência, antecipação ou por dado fictício do protótipo.
+- **Antes do código:** registrar superfície/tarefa/requisito, evidência da lacuna, entrada/saída, compatibilidade, empresa resolvida no servidor, origem corrente/histórica e testes no design/spec aplicável. DT-33 é a autorização delimitada de abordagem, não uma aprovação inventada de endpoint específico nem permissão para ultrapassar o bloco.
+- **Limites:** sem mudar regra, cálculo, escrita, schema/migration, entidades, sessão/autorização, dependências, infraestrutura ou fluxo de negócio. Preservar privacidade, histórico e camadas. Necessidade fora dos limites exige nova decisão explícita.
+- **Verificação condicional no bloco afetado:** com backend alterado, `scripts/verificar.sh --backend` uma vez e `scripts/verificar.sh --integracao --filtro '<classes da consulta/contrato afetado>'`, com SQL real e conexão segura; contrato/dado/ausência, compatibilidade/paginação pertinente, anônimo, isolamento A/B e histórico. Sem backend alterado, nenhuma execução adicional dessas suítes. Proibições genéricas anteriores de backend/testes extras passam a ter essa exceção.
+
+### Estado
+
+- DT-33 registrada no TDD, rastreada a F6-IN-07/F6-VG-03 e às tarefas de dados existentes 3.x/4.3/5.x, com verificação em 3.6/4.6/5.6. Mantidos 36 checkboxes desmarcados e seis blocos.
+- Aprovação anterior da SDD preservada como histórico; esta revisão técnica/visual delimitada foi confirmada expressamente via `question`, sem alteração das composições aprovadas ou das regras do PRD.
+- Nenhum endpoint novo foi definido/implementado, nenhum teste da aplicação executado e nenhum dado acessado nesta edição documental. `openspec validate fase-6-refino-visual --strict`, `git diff --check`, `git diff --cached --check` e `scripts/verificar.sh --segredos` passaram; log do scanner `.tmp/verificacao/20261129-021523-78851`. Progresso conferido em 0/36, bloco 1, sem diff em `app/` ou nos HTMLs.
+- Foi identificado acréscimo concorrente “Kickoff noturno do bloco 1” nesta retomada durante a edição. Seu conteúdo não é evidência desta reconciliação; foi preservado no working tree e deve permanecer fora do commit DT-33, que inclui somente esta seção nova.
+- Commit documental anterior de aprovação da SDD: `9c0e1a8`. Reconciliação DT-33 em preparação para commit próprio; hash final no log, sem autorreferência. Sem push, PR, Sync/Archive, merge ou Apply; arquivos locais fora do escopo preservados.
+- Próximo passo continua sendo sessão futura de bloco 1, somente após autorização explícita, preflight e snapshot/checagem manual de 1.1–1.6. Não executar Apply nesta reconciliação.
+
 ## Resolução pré-Apply — 29/11/2026 — 0/36 tarefas
 
 Este registro prevalece sobre os bloqueios de autocontenção de 28/11 abaixo, que permanecem como histórico. Branch `feat/fase-6-refino-visual`, modelo `openai/gpt-6.1-sol`, variante efetiva não informada. Nenhum Apply, alteração de `app/`, build/Vitest/E2E da aplicação, push ou PR nesta resolução.
