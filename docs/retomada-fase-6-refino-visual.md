@@ -1,5 +1,39 @@
 # Retomada — `fase-6-refino-visual`
 
+## Sync e Archive para o PR #7 — 29/11/2026
+
+- A solicitante pediu Sync e Archive antes de eventual merge, em novo
+  commit na mesma PR. Via `question`, confirmou a sequência Sync → Archive,
+  commit e envio ao PR #7, sem merge.
+- Branch existente: `feat/fase-6-refino-visual`, sincronizada com a remota
+  após `git fetch origin`. Arquivos locais não rastreados preservados e
+  excluídos do commit: `.cursor/`, `.playwright-mcp/` e
+  `docs/Guia_deploy_LocaCar.pdf`.
+- Schema `prototype-first`: todos os artefatos concluídos e **48/48 tarefas**.
+  `openspec validate fase-6-refino-visual --strict` aprovado antes do Sync.
+- Sync: adicionados F6-VE-01–03 à spec `cadastros/veiculos`, preservando
+  integralmente o conteúdo anterior; criadas `interface/identidade-navegacao`
+  (F6-IN-01–10) e `interface/visao-geral` (F6-VG-01–04) em `openspec/specs/`.
+  Purpose das novas specs copiado dos deltas; requisitos e cenários
+  comparados integralmente, sem cabeçalhos de operação nas specs principais.
+- Archive: change movida integralmente, incluindo `.openspec.yaml`,
+  deltas, tarefas e protótipos, para
+  `openspec/changes/archive/2026-11-29-fase-6-refino-visual/`.
+- `openspec validate --specs --strict` aprovado após Sync:
+  **14 specs aprovadas, zero falhas**. Após Archive,
+  `openspec validate --all --strict`: **14 aprovadas, zero falhas**;
+  `openspec list --json` confirmou ausência de changes ativas.
+- Conferência do Archive confirmou os **45 arquivos byte a byte** contra
+  o HEAD anterior. `git diff --cached --check` e
+  `scripts/verificar.sh --segredos` aprovados; log do scanner em
+  `.tmp/verificacao/20261129-170334-189446`, limitado ao escopo do script.
+- Sem alteração de código, testes, dependências, regras ou contratos;
+  build e suítes da aplicação não reexecutados nesta operação documental.
+  Referências anteriores ao caminho ativo nos registros históricos
+  descrevem o estado das respectivas sessões; o caminho vigente é o
+  arquivo acima. F6 continua aceita apenas localmente; publicação,
+  conclusão da v1 e merge não foram executados por esta operação.
+
 ## Preparação do PR — 29/11/2026
 
 - Pedido da solicitante: fechamento documental já validado manualmente;
