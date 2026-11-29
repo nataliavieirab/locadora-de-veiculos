@@ -6,9 +6,12 @@
 #   scripts/progresso-apply.sh <change> --bloco 2 --tamanho 6
 #   scripts/progresso-apply.sh <change> --json
 #   scripts/progresso-apply.sh --arquivo caminho/para/tasks.md --json
+#   scripts/progresso-apply.sh <change> --bloco 2 --snapshot
+#   scripts/progresso-apply.sh <change> --bloco 2 --conferir
 #
-# O bloco é apenas uma divisão de leitura das tarefas já existentes: o script não
-# altera tasks.md, não marca tarefas e não inicia implementação.
+# O script não altera tasks.md, não marca tarefas e não inicia implementação.
+# --snapshot grava a janela autorizada em .tmp/apply-bloco/. --conferir termina
+# com erro se um checkbox fora dessa janela mudou desde o snapshot.
 
 set -uo pipefail
 
@@ -21,6 +24,7 @@ ARQUIVO=""
 BLOCO=""
 TAMANHO=6
 JSON=0
+MODO="ler"
 
 while (($# > 0)); do
   case "$1" in
@@ -40,6 +44,14 @@ while (($# > 0)); do
       shift
       ;;
     --json) JSON=1 ;;
+    --snapshot)
+      [[ "$MODO" == "ler" ]] || { falha "use apenas um entre --snapshot e --conferir"; exit 2; }
+      MODO="snapshot"
+      ;;
+    --conferir)
+      [[ "$MODO" == "ler" ]] || { falha "use apenas um entre --snapshot e --conferir"; exit 2; }
+      MODO="conferir"
+      ;;
     -h | --ajuda)
       awk 'NR>1 && /^#/ {sub(/^# ?/,""); print; next} NR>1 {exit}' "$0"
       exit 0
@@ -72,6 +84,11 @@ if [[ -n "$BLOCO" ]] && ! [[ "$BLOCO" =~ ^[0-9]+$ ]]; then
   exit 2
 fi
 
+if [[ "$MODO" != "ler" && -z "$BLOCO" ]]; then
+  falha "--${MODO} exige --bloco"
+  exit 2
+fi
+
 if [[ -z "$ARQUIVO" ]]; then
   if [[ -z "$CHANGE" ]]; then
     falha "informe a change ou use --arquivo"
@@ -97,7 +114,12 @@ if [[ -z "$ARQUIVO" ]]; then
   fi
 fi
 
-python3 - "$ARQUIVO" "$CHANGE" "$BLOCO" "$TAMANHO" "$JSON" <<'PY'
+SNAPSHOT_DIR="$RAIZ/.tmp/apply-bloco"
+if [[ "$MODO" == "snapshot" ]]; then
+  mkdir -p "$SNAPSHOT_DIR"
+fi
+
+python3 - "$ARQUIVO" "$CHANGE" "$BLOCO" "$TAMANHO" "$JSON" "$MODO" "$SNAPSHOT_DIR" <<'PY'
 import json
 import math
 import re
@@ -109,6 +131,8 @@ change = sys.argv[2] or arquivo.parent.name
 bloco_informado = sys.argv[3]
 tamanho = int(sys.argv[4])
 como_json = sys.argv[5] == '1'
+modo = sys.argv[6]
+snapshot_dir = Path(sys.argv[7])
 
 padrao = re.compile(r'^\s*-\s*\[( |x|X)\]\s+(.*\S)\s*$')
 tarefas = []
@@ -158,6 +182,48 @@ else:
     situacao = 'último bloco em andamento'
     codigo = 0
 
+def chave(tarefa):
+    return tarefa['id'] or tarefa['texto']
+
+def indice(lista):
+    mapa = {}
+    for tarefa in lista:
+        mapa.setdefault(chave(tarefa), []).append(tarefa['concluida'])
+    return mapa
+
+def nome_snapshot():
+    seguro = re.sub(r'[^A-Za-z0-9._-]+', '-', change).strip('-') or 'change'
+    return snapshot_dir / f'{seguro}-bloco-{bloco}.json'
+
+violacoes = []
+if modo == 'conferir':
+    caminho = nome_snapshot()
+    if not caminho.is_file():
+        violacoes.append(f'snapshot ausente: {caminho}')
+    elif total == 0:
+        violacoes.append('nenhuma tarefa encontrada no arquivo')
+    else:
+        gravado = json.loads(caminho.read_text(encoding='utf-8'))
+        if gravado.get('bloco') != bloco or gravado.get('tamanho') != tamanho:
+            violacoes.append('snapshot de outro bloco ou tamanho')
+        else:
+            autorizados = set(gravado.get('ids_autorizados', []))
+            antes = indice(gravado.get('tarefas', []))
+            agora = indice(tarefas)
+            for ident, estados in agora.items():
+                if ident not in antes:
+                    violacoes.append(f'checkbox novo: {ident}')
+                elif ident not in autorizados and antes[ident] != estados:
+                    violacoes.append(f'checkbox fora do bloco mudou: {ident}')
+            for ident in antes:
+                if ident not in autorizados and ident not in agora:
+                    violacoes.append(f'checkbox fora do bloco removido: {ident}')
+    if violacoes:
+        situacao = f'conferência reprovada — bloco {bloco} excedido'
+        codigo = 3
+    else:
+        situacao = f'{situacao}; conferência aprovada'
+
 dados = {
     'change': change,
     'arquivo': str(arquivo),
@@ -171,7 +237,30 @@ dados = {
     'tarefas_do_bloco': tarefas_bloco,
     'proxima_tarefa': proxima,
     'situacao': situacao,
+    'modo': modo,
+    'violacoes': violacoes,
 }
+
+if modo == 'snapshot' and codigo == 0 and bloco and tarefas_bloco:
+    caminho = nome_snapshot()
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    gravar = {
+        'change': change,
+        'arquivo': str(arquivo),
+        'bloco': bloco,
+        'tamanho': tamanho,
+        'ids_autorizados': [chave(tarefa) for tarefa in tarefas_bloco],
+        'tarefas': [
+            {'id': chave(tarefa), 'concluida': tarefa['concluida'], 'texto': tarefa['texto']}
+            for tarefa in tarefas
+        ],
+    }
+    caminho.write_text(json.dumps(gravar, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    dados['snapshot'] = str(caminho)
+elif modo == 'snapshot' and codigo == 0:
+    situacao = 'snapshot não gravado — bloco sem tarefas'
+    codigo = 1
+    dados['situacao'] = situacao
 
 if como_json:
     json.dump(dados, sys.stdout, ensure_ascii=False, indent=2)
@@ -197,6 +286,10 @@ else:
         if proxima['id'] and not proxima['texto'].startswith(proxima['id']):
             prefixo = f"{proxima['id']} "
         print(f"Próxima pendente: {prefixo}{proxima['texto']} (linha {proxima['linha']})")
+    if dados.get('snapshot'):
+        print(f"Snapshot:   {dados['snapshot']}")
+    for violacao in violacoes:
+        print(f"Violação:   {violacao}")
     print(f"Situação:   {situacao}")
 
 sys.exit(codigo)
