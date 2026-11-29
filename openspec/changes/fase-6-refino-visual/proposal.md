@@ -1,5 +1,21 @@
 # Proposal
 
+## Revisão vigente — novos SVGs fornecidos e acesso, 29/11/2026
+
+Escopo e revisão por artefato aprovados via `question`: abandonar a exploração de geração/refinamento de logos e utilizar exatamente os novos `docs/referencias-visuais/figma-vertice/{logo-vertice,favicon-vertice}.svg`. A logo mantém dimensões nativas 168 × 45; o símbolo passa a 34 × 34 nativos e será apresentado proporcionalmente em 32 × 32 no trilho. Fundos incorporados são parte dos recursos fornecidos, não transparência a reconstruir. Distribuir cópias byte a byte em `app/frontend/public/` no Apply futuro.
+
+Aplicar a logo também nos painéis verdes de login/registro, substituindo somente a marca textual e sua assinatura redundante. Preservar textos editoriais, formulários, validações, navegação, acessibilidade e ocultação do painel abaixo de 768 px. Logo sem link, ação ou foco; composição detalhada no design. Os 12 protótipos recebem somente os novos recursos incorporados e a aplicação da marca no acesso, sem alteração de fluxos.
+
+Esta revisão prevalece sobre o complemento anterior somente nos bytes/fontes, fundos, dimensão nativa do símbolo e inclusão do acesso. Preservar integralmente o histórico executado do bloco 7, inclusive suas evidências anteriores, que não verificam os arquivos novos. Acrescentar bloco 8 com seis tarefas abertas: **40/48**, com **6.3/6.5 ainda pendentes**. Aprovação deste planejamento não é implementação, teste, aceite visual da aplicação ou conclusão da fase. Apply somente em nova sessão explicitamente autorizada; sem commit, push, PR, Sync ou Archive.
+
+## Revisão vigente — assets finais e aba do navegador, 29/11/2026
+
+Revisão delimitada aprovada pela solicitante via `question`, na mesma change: usar `logo-vertice.svg` na sidebar expandida e no drawer mobile, `favicon-vertice.svg` no trilho em lugar de “vé” e como favicon, e título global **Vértice** no navegador. Fontes em `docs/referencias-visuais/figma-vertice/`; distribuição produtiva futura em `app/frontend/public/`, sem dependência de documentação em runtime.
+
+Esta decisão substitui somente as exigências anteriores da logo (2) e de “vé”, incluindo as referências históricas abaixo. Preserva o restante da geometria, interações, regras e contratos. Os dez protótipos autenticados recebem a marca final e os doze HTMLs recebem favicon incorporado, mantendo autocontenção e identificação de protótipo no título.
+
+O plano original de 36 tarefas/seis blocos permanece como histórico executado, acrescido do **Bloco 7 complementar, tarefas 7.1–7.6**. As 34 tarefas concluídas não são reabertas; 6.3 e 6.5 continuam pendentes de passagem manual/aceite da versão final. A revisão documental não implementa nem verifica o produto. Apply complementar em sessão própria após validação dos artefatos; sem commit, push, PR, Sync ou Archive nesta revisão.
+
 **SDD integralmente aprovada via `question` em 29/11/2026, sem Apply.** A aprovação abrange proposal, design, três specs delta, 36 tarefas/seis blocos, plano e 12 protótipos autocontidos. Planejamento pronto para orientar implementação futura; não é autorização para iniciar Apply, aceite da F6 ou publicação.
 
 ## Reconciliação de precedência e leituras — DT-33, 29/11/2026

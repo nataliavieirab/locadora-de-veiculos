@@ -807,6 +807,25 @@ de dados nesta revisão documental.
 - O checklist da F1 permanece desmarcado, como na revisão que decidiu não alterá-lo.
 - O schema `prototype-first` 1.3.0 permanece instalado em `openspec/schemas/prototype-first/` e selecionado em `openspec/config.yaml`. Esta preparação não cria a change `fase-6-refino-visual` e não executa Propose nem Apply.
 
+### 8.21 Fase 6 aceita exclusivamente no ambiente local — 29/11/2026
+
+- A change `fase-6-refino-visual` registra **48/48 tarefas** concluídas.
+  A solicitante confirmou via `question` a passagem manual de teclado da
+  versão final e concedeu aceite local contra **F6-01–F6-05**; confirmou
+  posteriormente a validação manual do fechamento documental.
+- Este registro atualiza o estado da F6: os cinco itens desmarcados na
+  tabela de planejamento da seção 8 descrevem a revisão anterior ao Apply,
+  não pendências atuais de aceite. Evidências e limites estão em
+  `app/docs/validacao-fase-6-refino-visual.md` e
+  `docs/retomada-fase-6-refino-visual.md`.
+- A observação de sobreposição texto/ícone no painel a 768 px com sidebar
+  expandida manualmente permanece conhecida e não corrigida. Inspeções
+  limitadas a Chromium e aos estados documentados; não há certificação
+  universal de acessibilidade ou de navegadores.
+- Aceite local não é integração, homologação, publicação nem conclusão da
+  v1. A preparação do PR foi autorizada sem merge; F7 e demais gates
+  operacionais/de segurança permanecem inalterados.
+
 ## 9. Riscos e verificações futuras
 
 | Item | Situação | Condição de resolução |
