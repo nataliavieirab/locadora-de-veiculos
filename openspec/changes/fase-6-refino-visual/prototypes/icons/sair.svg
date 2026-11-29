@@ -1,5 +1,6 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="14.35" height="13.6" viewBox="0 0 14.35 13.6" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Group">
-<path id="Vector" d="M5.3 0.8H0.8V12.8H5.3M5.3 6.8H13.55M10.55 9.8L13.55 6.8L10.55 3.8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="#D6EA8B"/>
-</g>
+<!-- Lucide Icons, ISC; Feather-derived icons, MIT. See LICENSE-lucide.txt. Source: 44bfe3f3ba0ec3667e1d282aa639e9f1c9bfb975. -->
+<svg xmlns="http://www.w3.org/2000/svg" class="lucide lucide-log-out" width="14.35" height="13.6" viewBox="0 0 24 24" fill="none" stroke="#D6EA8B" stroke-width="2.67596" stroke-linecap="round" stroke-linejoin="round">
+<path d="m16 17 5-5-5-5" />
+  <path d="M21 12H9" />
+  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
 </svg>

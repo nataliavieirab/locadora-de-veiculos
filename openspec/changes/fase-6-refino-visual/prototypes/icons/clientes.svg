@@ -1,6 +1,7 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16.6" height="15.7667" viewBox="0 0 16.6 15.7667" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Group">
-<path id="Vector" d="M8.3 3.3C8.3 4.68071 7.18071 5.8 5.8 5.8C4.41929 5.8 3.3 4.68071 3.3 3.3C3.3 1.91929 4.41929 0.8 5.8 0.8C7.18071 0.8 8.3 1.91929 8.3 3.3Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="#B8CABD"/>
-<path id="Vector_2" d="M0.8 14.9667V12.4667C0.8 11.1406 1.32678 9.86882 2.26447 8.93113C3.20215 7.99345 4.47392 7.46667 5.8 7.46667C7.12608 7.46667 8.39785 7.99345 9.33553 8.93113C10.2732 9.86882 10.8 11.1406 10.8 12.4667V14.9667M11.6333 0.8C12.2964 0.8 12.9323 1.06339 13.4011 1.53223C13.8699 2.00107 14.1333 2.63696 14.1333 3.3C14.1333 3.96304 13.8699 4.59893 13.4011 5.06777C12.9323 5.53661 12.2964 5.8 11.6333 5.8M13.3 9.13333C13.9726 9.42064 14.5577 9.87994 14.9966 10.4651C15.4354 11.0502 15.7125 11.7405 15.8 12.4667V14.9667" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="#B8CABD"/>
-</g>
+<!-- Lucide Icons, ISC; Feather-derived icons, MIT. See LICENSE-lucide.txt. Source: 44bfe3f3ba0ec3667e1d282aa639e9f1c9bfb975. -->
+<svg xmlns="http://www.w3.org/2000/svg" class="lucide lucide-users" width="16.6" height="15.7667" viewBox="0 0 24 24" fill="none" stroke="#B8CABD" stroke-width="2.31325" stroke-linecap="round" stroke-linejoin="round">
+<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+  <path d="M16 3.128a4 4 0 0 1 0 7.744" />
+  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+  <circle cx="9" cy="7" r="4" />
 </svg>
