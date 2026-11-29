@@ -1,0 +1,84 @@
+<a [href]="'#' + conteudoId()" class="salto" [attr.inert]="drawer() ? '' : null">Ir para o conteúdo</a>
+<div class="shell" [class.compacta]="!expandida()" [class.mobile]="mobile()">
+  <div class="backdrop" [hidden]="!drawer()" (click)="fecharDrawer()" aria-hidden="true"></div>
+  <aside #lateral class="sidebar" [class.aberta]="drawer()" [hidden]="mobile() && !drawer()"
+    [attr.role]="mobile() && drawer() ? 'dialog' : null" [attr.aria-modal]="mobile() && drawer() ? true : null"
+    [attr.aria-label]="mobile() ? 'Menu de navegação' : null">
+    <div class="marca">
+      <img class="logo" src="/logo-vertice.svg" width="168" height="45" alt="Vértice — Gestão de locadoras" />
+      <img class="marca-curta" src="/favicon-vertice.svg" width="32" height="32" alt="Vértice — Gestão de locadoras" />
+      <button #alternador type="button" class="alternador" [attr.aria-label]="expandida() ? 'Recolher navegação' : 'Expandir navegação'"
+        [attr.aria-expanded]="expandida()" aria-controls="navegacao-cadastral" (click)="alternar()"
+        (mouseenter)="mostrarDica($event, expandida() ? 'Recolher navegação' : 'Expandir navegação', true)" (mouseleave)="ocultarDica()"
+        (focus)="mostrarDica($event, expandida() ? 'Recolher navegação' : 'Expandir navegação', true)" (blur)="ocultarDica()">
+        <svg [lucideIcon]="icones.esquerda" [size]="20" [strokeWidth]="1.75" aria-hidden="true"></svg>
+      </button>
+      <button #fechar type="button" class="fechar" aria-label="Fechar menu" (click)="fecharDrawer()">
+        <svg [lucideIcon]="icones.fechar" [size]="20" aria-hidden="true"></svg>
+      </button>
+    </div>
+    <nav id="navegacao-cadastral" aria-label="Navegação cadastral" (scroll)="ocultarDica()">
+      @for (grupo of grupos; track grupo.nome) {
+        <p class="grupo" [class.cadastros]="grupo.nome === 'Cadastros'"><span>{{ grupo.nome }}</span></p>
+        @for (destino of grupo.destinos; track destino.chave) {
+          <a class="destino" [routerLink]="destino.rota" [queryParams]="destino.query"
+            [attr.aria-current]="ativo() === destino.chave ? 'page' : null" (click)="escolherDestino()"
+            (mouseenter)="mostrarDica($event, destino.nome)" (mouseleave)="ocultarDica()"
+            (focus)="mostrarDica($event, destino.nome)" (blur)="ocultarDica()">
+            <svg [lucideIcon]="destino.icone" [size]="20" [strokeWidth]="1.7" aria-hidden="true"></svg>
+            <span class="rotulo">{{ destino.nome }}</span>
+          </a>
+        }
+      }
+      <div #configuracoes class="configuracoes">
+        <button #configBotao type="button" class="destino" [class.contexto-ativo]="configAtiva()" aria-label="Configurações" aria-controls="links-configuracoes"
+          [attr.aria-expanded]="configAberta()" (click)="alternarConfiguracoes()" (keydown.arrowdown)="$event.preventDefault(); alternarConfiguracoes(true)"
+          (mouseenter)="mostrarDica($event, 'Configurações')" (mouseleave)="ocultarDica()" (focus)="mostrarDica($event, 'Configurações')" (blur)="ocultarDica()">
+          <svg [lucideIcon]="icones.configuracoes" [size]="20" [strokeWidth]="1.7" aria-hidden="true"></svg>
+          <span class="rotulo">Configurações</span>
+          <svg class="chevron" [lucideIcon]="icones.baixo" [size]="16" aria-hidden="true"></svg>
+        </button>
+        <div #configLinks id="links-configuracoes" class="config-links" [hidden]="!configAberta()"
+          [style.left.px]="!expandida() ? configPosicao().x : null" [style.top.px]="!expandida() ? configPosicao().y : null">
+          @for (link of sublinks; track link.chave) {
+            <a routerLink="/precos-servicos" [queryParams]="{ aba: link.chave }" [attr.aria-current]="ativo() === link.chave ? 'page' : null"
+              (click)="escolherDestino()">{{ link.nome }}</a>
+          }
+        </div>
+      </div>
+    </nav>
+  </aside>
+  <div class="corpo" [attr.inert]="drawer() ? '' : null">
+    <header class="barra">
+      <button #abrir type="button" class="abrir" aria-label="Abrir menu" aria-controls="navegacao-cadastral" [attr.aria-expanded]="drawer()" (click)="abrirDrawer()">
+        <svg [lucideIcon]="icones.menu" [size]="20" aria-hidden="true"></svg>
+      </button>
+      <div class="barra-contexto">
+        <time [attr.datetime]="data().iso">
+          <span class="data-extensa"><span class="dia">{{ data().dia }}</span><span aria-hidden="true"> · </span>{{ data().extensa }}</span>
+          <span class="data-curta" aria-hidden="true">{{ data().curta }}</span>
+        </time>
+        <span class="divisoria" aria-hidden="true"></span>
+        <div #conta class="conta">
+          <button #contaBotao type="button" class="conta-botao" [attr.aria-label]="identificacao() + ', Administrador'"
+            aria-controls="conta-dropdown" [attr.aria-expanded]="contaAberta()" (click)="alternarConta()" (keydown.arrowdown)="$event.preventDefault(); alternarConta(true)">
+            <span class="avatar" aria-hidden="true">{{ iniciais() }}</span>
+            <span class="username">{{ identificacao() }}</span>
+            <svg class="conta-chevron" [lucideIcon]="icones.baixo" [size]="14" aria-hidden="true"></svg>
+          </button>
+          <div id="conta-dropdown" class="conta-dropdown" [hidden]="!contaAberta()">
+            <div class="identidade"><strong>{{ identificacao() }}</strong><p>Administrador</p></div>
+            <button #saida type="button" class="sair" [disabled]="encerrando()" (click)="sair()">
+              <svg [lucideIcon]="icones.sair" [size]="18" aria-hidden="true"></svg>Sair da conta
+            </button>
+            @if (impedimento()) { <p class="impedimento" role="alert">{{ impedimento() }}</p> }
+          </div>
+        </div>
+      </div>
+    </header>
+    <ng-content />
+  </div>
+</div>
+@if (dica(); as dicaAtual) {
+  <div id="dica-navegacao" class="dica" role="tooltip" [style.left.px]="dicaAtual.x" [style.top.px]="dicaAtual.y">{{ dicaAtual.texto }}</div>
+}

@@ -1,57 +1,71 @@
-<main class="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-6 px-4 py-10">
-  <header class="flex items-center gap-3">
-    <svg lucideLogIn [size]="28" aria-hidden="true"></svg>
-    <div>
-      <h1 class="text-2xl font-semibold text-stone-950">Entrar</h1>
-      <p class="text-stone-700">Use o usuário e a senha da conta administrativa.</p>
-    </div>
-  </header>
-
-  @if (memoria.aviso()) {
-    <p class="rounded-md border border-stone-400 bg-stone-100 p-3 text-stone-950">{{ memoria.aviso() }}</p>
-  }
-
-  @if (memoria.revogacaoNaoConfirmada()) {
-    <app-resumo-erro [mensagem]="revogacao" />
-  } @else {
-    <app-resumo-erro [mensagem]="memoria.erro()" />
-  }
-
-  <form class="flex flex-col gap-4" [formRoot]="formulario" aria-describedby="resumo-erro" novalidate>
-    <div class="flex flex-col gap-1">
-      <label class="font-medium text-stone-950" for="usuario">Usuário</label>
-      <input
-        id="usuario"
-        type="text"
-        autocomplete="username"
-        class="rounded-md border border-stone-500 bg-white px-3 py-2 text-stone-950"
-        [formField]="formulario.username"
-        [attr.aria-invalid]="formulario.username().invalid() && formulario.username().touched()"
-        [attr.aria-describedby]="formulario.username().invalid() && formulario.username().touched() ? 'erro-usuario' : null"
-      />
-      @if (formulario.username().touched() && formulario.username().invalid()) {
-        <p id="erro-usuario" class="text-red-950">{{ mensagemCampo(formulario.username().errors()) }}</p>
-      }
-    </div>
-
-    <div class="flex flex-col gap-1">
-      <label class="font-medium text-stone-950" for="senha">Senha</label>
-      <input
-        id="senha"
-        type="password"
-        autocomplete="current-password"
-        class="rounded-md border border-stone-500 bg-white px-3 py-2 text-stone-950"
-        [formField]="formulario.password"
-        [attr.aria-invalid]="formulario.password().invalid() && formulario.password().touched()"
-        [attr.aria-describedby]="formulario.password().invalid() && formulario.password().touched() ? 'erro-senha' : null"
-      />
-      @if (formulario.password().touched() && formulario.password().invalid()) {
-        <p id="erro-senha" class="text-red-950">{{ mensagemCampo(formulario.password().errors()) }}</p>
-      }
-    </div>
-
-    <button type="submit" class="rounded-md bg-stone-900 px-4 py-2 font-medium text-white">Entrar</button>
-  </form>
-
-  <a routerLink="/registrar" class="text-blue-900 underline">Criar empresa e conta</a>
-</main>
+<a class="skip" href="#content">Ir para o conteúdo</a>
+<div class="palco">
+  <app-editorial-acesso />
+  <div class="coluna"><div class="miolo">
+    <p class="topo">Primeiro acesso? <a routerLink="/registrar">Criar empresa e conta <span aria-hidden="true">→</span></a></p>
+    <main class="form" id="content">
+      <header>
+        <p class="olho tipo-olho">Acesso administrativo</p>
+        <div class="titulo">
+          <svg lucideLogIn [size]="32" [strokeWidth]="1.75" class="icone icone-titulo" aria-hidden="true"></svg>
+          <h1>Bom ter você aqui.</h1>
+        </div>
+        <p class="sub">Entre para acompanhar sua locadora.</p>
+      </header>
+      <div class="conteudo">
+        @if (memoria.aviso() || memoria.revogacaoNaoConfirmada() || memoria.erro()) {
+          <div class="mensagens">
+            @if (memoria.aviso()) {
+              <p class="aviso" role="status">{{ memoria.aviso() }}</p>
+            }
+            @if (memoria.revogacaoNaoConfirmada()) {
+              <app-resumo-erro [mensagem]="revogacao" />
+            } @else if (memoria.erro()) {
+              <app-resumo-erro [mensagem]="memoria.erro()" />
+            }
+          </div>
+        }
+        <form [formRoot]="formulario" [attr.aria-describedby]="memoria.revogacaoNaoConfirmada() || memoria.erro() ? 'resumo-erro' : null" novalidate>
+          <div class="campos">
+            <div class="campo">
+              <label for="usuario">Usuário</label>
+              <div class="controle">
+                <input id="usuario" type="text" autocomplete="username" placeholder="Seu usuário"
+                  [formField]="formulario.username"
+                  [attr.aria-invalid]="formulario.username().invalid() && formulario.username().touched()"
+                  [attr.aria-describedby]="formulario.username().invalid() && formulario.username().touched() ? 'erro-usuario' : null" />
+              </div>
+              @if (formulario.username().touched() && formulario.username().invalid()) {
+                <p id="erro-usuario" class="campo-erro">{{ mensagemCampo(formulario.username().errors()) }}</p>
+              }
+            </div>
+            <div class="campo">
+              <label for="senha">Senha</label>
+              <div class="controle senha">
+                <input id="senha" [type]="senhaVisivel() ? 'text' : 'password'" autocomplete="current-password" placeholder="Sua senha"
+                  [formField]="formulario.password"
+                  [attr.aria-invalid]="formulario.password().invalid() && formulario.password().touched()"
+                  [attr.aria-describedby]="formulario.password().invalid() && formulario.password().touched() ? 'erro-senha' : null" />
+                <button type="button" class="mostrar-senha" aria-controls="senha"
+                  [attr.aria-pressed]="senhaVisivel()" [attr.aria-label]="senhaVisivel() ? 'Ocultar senha' : 'Mostrar senha'"
+                  (click)="senhaVisivel.set(!senhaVisivel())">
+                  @if (senhaVisivel()) {
+                    <svg lucideEyeOff [size]="20" [strokeWidth]="1.75" aria-hidden="true"></svg>
+                  } @else {
+                    <svg lucideEye [size]="20" [strokeWidth]="1.75" aria-hidden="true"></svg>
+                  }
+                </button>
+              </div>
+              @if (formulario.password().touched() && formulario.password().invalid()) {
+                <p id="erro-senha" class="campo-erro">{{ mensagemCampo(formulario.password().errors()) }}</p>
+              }
+            </div>
+          </div>
+          <button type="submit" class="botao botao-primario enviar">Entrar</button>
+        </form>
+      </div>
+      <p class="nota">Acesso exclusivo do administrador.<br>Clientes e condutores não acessam o sistema.</p>
+    </main>
+    <footer class="rodape"><span>Vértice · Gestão de locadoras</span><span>Português (Brasil)</span></footer>
+  </div></div>
+</div>

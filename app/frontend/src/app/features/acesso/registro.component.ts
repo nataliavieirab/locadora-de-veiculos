@@ -10,21 +10,24 @@ import {
   required,
 } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
-import { LucideBuilding } from '@lucide/angular';
+import { LucideEye, LucideEyeOff, LucideUserPlus } from '@lucide/angular';
 import { SessaoService } from '../../core/sessao.service';
 import { ResumoErroComponent } from '../../shared/resumo-erro.component';
 import { focarResumo, mensagemCampo } from './acesso-formulario';
+import { EditorialAcessoComponent } from './editorial-acesso.component';
 
 @Component({
   selector: 'app-registro',
-  imports: [FormField, FormRoot, RouterLink, LucideBuilding, ResumoErroComponent],
+  imports: [FormField, FormRoot, RouterLink, LucideUserPlus, LucideEye, LucideEyeOff, ResumoErroComponent, EditorialAcessoComponent],
   templateUrl: './registro.component.html',
+  styleUrl: './acesso.css',
 })
 export class RegistroComponent {
   private readonly sessao = inject(SessaoService);
   private readonly roteador = inject(Router);
   protected readonly memoria = this.sessao.memoria;
   protected readonly mensagemCampo = mensagemCampo;
+  protected readonly senhaVisivel = signal(false);
   protected readonly modelo = signal({ username: '', email: '', password: '' });
   protected readonly erroServidor = signal<{ username?: string; email?: string; password?: string }>({});
 

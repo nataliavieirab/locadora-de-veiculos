@@ -70,6 +70,7 @@ export class SessaoService {
       this.memoria.refreshToken.set(resposta.refreshToken);
       this.memoria.contaId.set(resposta.contaId);
       this.memoria.empresaId.set(resposta.empresaId);
+      this.memoria.username.set(username);
       this.memoria.aviso.set(null);
       return null;
     } catch (erro) {

@@ -1,0 +1,42 @@
+:host { display: block; position: relative; min-height: 0; }
+.editorial {
+  position: absolute; inset: 0; container-type: size; overflow: hidden;
+  background: var(--floresta); color: #f7f8f0; -webkit-font-smoothing: antialiased;
+}
+.marca, .acento, h2, .lede, .ciclo, .editorial-foot { position: absolute; margin: 0; }
+.marca {
+  left: 9.333%; top: 5%; width: min(240px, 72cqw); height: auto; max-height: 14cqh;
+  object-fit: contain; object-position: left top;
+}
+.acento { left: 9.333%; top: 22.292%; width: 8%; height: .521%; border-radius: 2px; background: var(--lima); }
+h2 { left: 9.333%; top: 26.25%; width: 81.667%; font-size: min(9.333cqw, 5.833cqh); font-weight: 600; line-height: 1.4; }
+.lede {
+  left: 9.333%; top: 53.542%; width: 80%;
+  font-size: clamp(var(--tipo-corpo), min(2.833cqw, 1.771cqh), 18px); line-height: 1.4; color: #d0dacc;
+}
+.registro .lede { top: 45.625%; }
+.ciclo {
+  container-type: size; left: 6.667%; top: 69.375%; width: 86.667%; height: 19.792%;
+  border-radius: min(2.333cqw, 1.458cqh); background: #21483f; overflow: hidden;
+}
+.ciclo-kicker, .num, .nome, .liga { position: absolute; margin: 0; }
+.ciclo-kicker {
+  left: 4.615%; top: 11.579%;
+  font-size: clamp(var(--tipo-olho), min(2.115cqw, 5.789cqh), var(--tipo-meta));
+  font-weight: 600; line-height: 1.4; text-transform: uppercase; color: var(--lima);
+}
+.passos { list-style: none; margin: 0; padding: 0; }
+.num { top: 34.737%; font-size: min(5.769cqw, 15.789cqh); line-height: 1.4; color: var(--lima); }
+.nome { top: 61.053%; font-size: clamp(var(--tipo-meta), min(2.885cqw, 7.895cqh), var(--tipo-ui)); font-weight: 500; line-height: 1.4; }
+.p1 .num, .p1 .nome { left: 4.615%; }
+.p2 .num, .p2 .nome { left: 36.923%; }
+.p3 .num, .p3 .nome { left: 69.231%; }
+.liga { top: 45.789%; width: 15.385%; height: 1px; background: #617b6b; }
+.l1 { left: 14.231%; }
+.l2 { left: 46.538%; }
+.editorial-foot {
+  left: 9.333%; top: 94.271%;
+  font-size: clamp(var(--tipo-olho), min(1.667cqw, 1.042cqh), var(--tipo-meta));
+  font-weight: 500; line-height: 1.4; text-transform: uppercase; color: #c2d0bf;
+}
+@media (max-width: 767px) { :host { display: none; } }

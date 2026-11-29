@@ -55,6 +55,7 @@ describe('SessaoService', () => {
     expect(memoria.erro()?.toLowerCase()).not.toContain('não existe');
     expect(memoria.erro()?.toLowerCase()).not.toContain('incorreta');
     expect(memoria.accessToken()).toBeNull();
+    expect(memoria.username()).toBeNull();
   });
 
   it('guarda o token só em memória e anexa o bearer só na API', async () => {
@@ -67,6 +68,7 @@ describe('SessaoService', () => {
       empresaId: 'empresa',
     });
     expect(await entrada).toBeNull();
+    expect(memoria.username()).toBe('ana');
 
     servico.consultar().catch(() => undefined);
     const api = http.expectOne(`${URL_API}/api/v1/session`);
@@ -88,15 +90,20 @@ describe('SessaoService', () => {
   it('informa revogação remota não confirmada e só então limpa a aba', async () => {
     memoria.accessToken.set('token-acesso');
     memoria.refreshToken.set('token-refresh');
+    memoria.username.set('ana');
+    memoria.navegacaoExpandida.set(false);
     const saida = servico.sair();
     const pedido = http.expectOne(`${URL_API}/api/v1/session/logout`);
     expect(pedido.request.headers.get('Authorization')).toBe('Bearer token-acesso');
     expect(memoria.accessToken()).toBe('token-acesso');
+    expect(memoria.username()).toBe('ana');
     pedido.error(new ProgressEvent('error'));
     await saida;
 
     expect(memoria.accessToken()).toBeNull();
     expect(memoria.refreshToken()).toBeNull();
+    expect(memoria.username()).toBeNull();
+    expect(memoria.navegacaoExpandida()).toBeNull();
     expect(memoria.revogacaoNaoConfirmada()).toBe(true);
     expect(memoria.erro()).toBe(MENSAGEM_REVOGACAO);
   });
