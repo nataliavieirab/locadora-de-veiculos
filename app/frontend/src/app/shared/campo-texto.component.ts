@@ -5,8 +5,8 @@ import { FieldTree, FormField } from '@angular/forms/signals';
   selector: 'app-campo-texto',
   imports: [FormField],
   template: `
-    <div class="flex flex-col gap-1.5">
-      <label class="text-sm font-semibold text-stone-900" [for]="identificador()">{{ rotulo() }}</label>
+    <div class="campo-texto">
+      <label class="campo-rotulo" [for]="identificador()">{{ rotulo() }}</label>
       <input
         [id]="identificador()"
         [formField]="campo()"
@@ -15,13 +15,13 @@ import { FieldTree, FormField } from '@angular/forms/signals';
         [attr.autocomplete]="autocomplete()"
         [attr.aria-invalid]="invalido()"
         [attr.aria-describedby]="descricao()"
-        class="w-full rounded-lg border border-stone-400 bg-white px-3 py-2.5 text-stone-950"
+        class="campo-controle"
       />
       @if (ajuda()) {
-        <p [id]="'ajuda-' + identificador()" class="text-sm text-stone-600">{{ ajuda() }}</p>
+        <p [id]="'ajuda-' + identificador()" class="campo-ajuda">{{ ajuda() }}</p>
       }
       @if (invalido()) {
-        <p [id]="'erro-' + identificador()" class="text-sm font-medium text-red-950">
+        <p [id]="'erro-' + identificador()" class="campo-erro">
           {{ campo()().errors()[0]?.message ?? 'Revise este campo.' }}
         </p>
       }

@@ -1,13 +1,26 @@
 @import 'tailwindcss';
+@import './styles/vertice.css';
+@import './styles/shell-vertice.css';
+@import './styles/painel-vertice.css';
+@import './styles/frota-vertice.css';
+@import './styles/modulos-vertice.css';
 
-:focus-visible {
-  outline: 2px solid #1e3a8a;
-  outline-offset: 2px;
-}
-
-body {
-  margin: 0;
-  background: #fafaf9;
-  color: #1c1917;
-  font-family: system-ui, sans-serif;
+/* Adaptadores dos utilitários existentes; composição das páginas fica nos seus blocos. */
+@theme inline {
+  --font-sans: 'Manrope', system-ui, sans-serif;
+  --color-blue-900: var(--floresta);
+  --color-blue-950: var(--floresta);
+  --color-blue-50: var(--salvia);
+  --color-stone-950: var(--floresta);
+  --color-stone-900: var(--floresta);
+  --color-stone-600: var(--apoio-forte);
+  --color-stone-400: var(--borda);
+  --color-stone-300: var(--borda);
+  --color-stone-200: var(--divisoria);
+  --color-stone-100: var(--papel);
+  --color-stone-50: var(--papel);
+  --color-red-950: var(--erro);
+  --color-red-900: var(--erro);
+  --color-red-800: var(--erro);
+  --color-red-50: var(--erro-fundo);
 }
