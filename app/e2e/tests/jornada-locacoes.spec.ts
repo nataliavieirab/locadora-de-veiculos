@@ -69,7 +69,9 @@ async function entrar(page: Page, usuario: string) {
   await page.getByLabel('Senha', { exact: true }).fill(senha);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   await expect(page).toHaveURL(/\/painel$/);
-  await page.getByRole('link', { name: 'Aluguéis', exact: true }).click();
+  if (page.viewportSize()!.width < 768)
+    await page.getByRole('button', { name: 'Abrir menu', exact: true }).click();
+  await page.locator('.sidebar').getByRole('navigation', { name: 'Navegação cadastral' }).getByRole('link', { name: 'Locações', exact: true }).click();
 }
 
 async function teclado(alvo: Locator, tecla = 'Enter') {
@@ -246,7 +248,9 @@ test('resposta perdida após commit mantém intenção, congela teclado e verifi
   await teclado(page.getByRole('button', { name: 'Confirmar locação', exact: true }));
   await expect(page.getByText('A contratação pode ter sido registrada.', { exact: true })).toBeVisible();
   await expect(page.getByLabel('Cliente contratante', { exact: true })).toBeDisabled();
-  await teclado(page.getByRole('link', { name: 'Veículos', exact: true }));
+  if (page.viewportSize()!.width < 768)
+    await teclado(page.getByRole('button', { name: 'Abrir menu', exact: true }));
+  await teclado(page.locator('.sidebar').getByRole('navigation', { name: 'Navegação cadastral' }).getByRole('link', { name: 'Veículos', exact: true }));
   await expect(page).toHaveURL(/\/alugueis\/nova$/);
   await teclado(page.getByRole('button', { name: 'Verificar contratação', exact: true }));
   await expect(page.locator('#aviso-alugueis')).toContainText('Locação confirmada');

@@ -12,13 +12,17 @@ test('pessoas: clientes PF/PJ, próprio condutor, vínculos e bloqueio por tecla
   expect(registro.status()).toBe(201);
   await entrarPorTeclado(page, usuario, senha);
 
-  await tabAte(page, page.getByRole('link', { name: 'Clientes e condutores', exact: true }));
+  if (page.viewportSize()!.width < 768) {
+    await tabAte(page, page.getByRole('button', { name: 'Abrir menu', exact: true }));
+    await page.keyboard.press('Enter');
+  }
+  await tabAte(page, page.locator('.sidebar').getByRole('navigation', { name: 'Navegação cadastral' }).getByRole('link', { name: 'Clientes', exact: true }));
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Clientes e condutores', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Clientes', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Nenhum cliente cadastrado' })).toBeVisible();
 
   const dialogo = page.getByRole('dialog');
-  await tabAte(page, page.getByRole('button', { name: '＋ Novo cliente', exact: true }));
+  await tabAte(page, page.getByRole('button', { name: 'Novo cliente', exact: true }));
   await page.keyboard.press('Enter');
   await expect(dialogo).toBeVisible();
   await expect(page.getByLabel('Nome', { exact: true })).toBeFocused();
@@ -73,7 +77,7 @@ test('pessoas: clientes PF/PJ, próprio condutor, vínculos e bloqueio por tecla
   await expect(page.getByRole('tab', { name: 'Condutores', exact: true })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('heading', { name: 'Nenhum condutor cadastrado' })).toBeVisible();
 
-  await tabAte(page, page.getByRole('button', { name: '＋ Novo condutor', exact: true }));
+  await tabAte(page, page.getByRole('button', { name: 'Novo condutor', exact: true }));
   await page.keyboard.press('Enter');
   await expect(page.locator('#cliente-condutor')).toBeFocused();
   await page.keyboard.press('End');
@@ -112,7 +116,7 @@ test('pessoas: clientes PF/PJ, próprio condutor, vínculos e bloqueio por tecla
   await expect(page.locator('#erro-acao-pessoas')).toContainText('possui condutor ativo');
   await expect(page.getByRole('row').filter({ hasText: 'Lia Monteiro' })).toBeVisible();
 
-  await tabAte(page, page.getByRole('button', { name: '＋ Novo cliente', exact: true }));
+  await tabAte(page, page.getByRole('button', { name: 'Novo cliente', exact: true }));
   await page.keyboard.press('Enter');
   await expect(page.getByLabel('Nome', { exact: true })).toBeFocused();
   await page.keyboard.press('Shift+Tab');

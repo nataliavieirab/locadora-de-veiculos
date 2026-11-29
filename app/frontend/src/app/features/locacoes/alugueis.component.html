@@ -1,23 +1,25 @@
-<app-shell-cadastral conteudoId="conteudo-alugueis">
-  <main id="conteudo-alugueis" class="mx-auto max-w-7xl px-5 py-9 sm:px-10">
+<app-shell-cadastral conteudoId="conteudo-alugueis" [contexto]="contexto()" [podeEncerrarSessao]="verificarSaida">
+  <main id="conteudo-alugueis" class="modulo-conteudo">
     @if (contratando()) {
       <app-contratacao-locacao [contratoEdicao]="contratoEdicao()" (voltar)="voltarLista()" (concluido)="formularioConcluido($event)" />
     } @else {
-    <div class="mb-7 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <p class="text-xs font-bold tracking-widest text-blue-900 uppercase">Locações</p>
-        <h1 id="titulo-alugueis" class="mt-2 text-3xl font-bold tracking-tight" tabindex="-1">Aluguéis</h1>
-        <p class="mt-2 max-w-xl text-stone-600">Acompanhe as locações em aberto e consulte os valores finais preservados.</p>
+    <header class="cabecalho-pagina">
+      <p class="breadcrumb">Operação / {{ contexto() === 'EmAberto' ? 'Devoluções' : contexto() === 'Concluido' ? 'Histórico' : 'Locações' }}</p>
+      <div class="cabecalho-linha">
+      <div class="cabecalho-identidade">
+        <div class="cabecalho-titulo"><svg lucideFileText class="icone icone-titulo" aria-hidden="true"></svg><h1 id="titulo-alugueis" tabindex="-1">Aluguéis</h1></div>
+        <p class="cabecalho-descricao">Acompanhe as locações em aberto e consulte os valores finais preservados.</p>
       </div>
-      <button id="nova-locacao" type="button" class="rounded-lg bg-blue-900 px-5 py-3 font-semibold text-white"
-        (click)="abrirContratacao($event)">＋ Nova locação</button>
-    </div>
+      <button id="nova-locacao" type="button" class="botao botao-primario"
+        (click)="abrirContratacao($event)"><svg lucidePlus class="icone icone-acao" aria-hidden="true"></svg>Nova locação</button>
+      </div>
+    </header>
 
     @if (aviso()) {
       <p id="aviso-alugueis" role="status" tabindex="-1" class="mb-5 rounded-lg border border-amber-700 bg-amber-50 p-3 text-amber-950">{{ aviso() }}</p>
     }
 
-    <form class="mb-5 grid gap-4 rounded-xl border border-stone-300 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4" novalidate
+    <form class="alugueis-filtros" novalidate
       aria-label="Filtros dos aluguéis" (submit)="aplicarFiltros($event)">
       <div>
         <label for="filtro-estado" class="block text-sm font-semibold">Estado</label>
@@ -50,10 +52,10 @@
           <p id="erro-periodo-alugueis" class="mt-1 text-sm font-medium text-red-950">O fim do período deve ser igual ou posterior ao início.</p>
         }
       </div>
-      <div class="flex flex-wrap justify-end gap-3 sm:col-span-2 lg:col-span-4 lg:border-t lg:border-stone-200 lg:pt-4">
-        <label class="mr-auto flex items-center gap-2 text-sm"><input type="checkbox" [checked]="incluirOcultos()" (change)="incluirOcultos.set($any($event.target).checked)" /> Incluir ocultos</label>
-        <button type="button" class="rounded-lg border border-stone-400 px-4 py-2.5 font-semibold" (click)="limparFiltros()">Limpar filtros</button>
-        <button type="submit" class="rounded-lg bg-blue-900 px-4 py-2.5 font-semibold text-white">Aplicar filtros</button>
+      <div class="alugueis-filtro-acoes">
+        <label class="botao botao-secundario alugueis-ocultos"><input id="incluir-ocultos" type="checkbox" [checked]="incluirOcultos()" (change)="incluirOcultos.set($any($event.target).checked)" /> Incluir Ocultos</label>
+        <button type="button" class="botao botao-secundario" (click)="limparFiltros()">Limpar Filtros</button>
+        <button type="submit" class="botao botao-primario">Aplicar Filtros</button>
       </div>
     </form>
 
@@ -73,7 +75,7 @@
     @if (carregando()) {
       <p role="status" class="py-10 text-stone-600">Carregando aluguéis…</p>
     } @else if (erroLista()) {
-      <button type="button" class="mt-4 rounded-lg border border-stone-400 bg-white px-4 py-2" (click)="carregar(pagina().page)">Tentar novamente</button>
+      <button type="button" class="mt-4 botao botao-secundario" (click)="repetirCarga()">Tentar novamente</button>
     } @else if (pagina().items.length === 0) {
       <section class="rounded-xl border border-dashed border-stone-400 bg-white px-6 py-14 text-center">
         <h2 class="text-xl font-semibold">{{ filtrosAplicados() ? 'Nenhum aluguel encontrado' : 'Nenhum aluguel cadastrado' }}</h2>
@@ -83,13 +85,13 @@
             : 'Registre a primeira locação para consultar os contratos da empresa.' }}
         </p>
         @if (filtrosAplicados()) {
-          <button type="button" class="mt-6 rounded-lg border border-stone-400 px-4 py-2 font-semibold" (click)="limparFiltros()">Limpar filtros</button>
+          <button type="button" class="mt-6 botao botao-secundario" (click)="limparFiltros()">Limpar Filtros</button>
         } @else {
           <button type="button" class="mt-6 rounded-lg bg-blue-900 px-5 py-3 font-semibold text-white" (click)="abrirContratacao()">Nova locação</button>
         }
       </section>
     } @else {
-      <div tabindex="0" role="region" aria-label="Tabela de aluguéis, com rolagem horizontal" class="overflow-x-auto rounded-xl border border-stone-300 bg-white shadow-sm">
+      <div tabindex="0" role="region" aria-label="Tabela de aluguéis, com rolagem horizontal" class="tabela-rolavel">
         <table class="w-full min-w-4xl border-collapse text-left text-sm">
           <caption class="sr-only">Aluguéis da empresa: estimativa para abertos e total final para concluídos</caption>
           <thead class="bg-stone-50 text-xs text-stone-600 uppercase">
@@ -128,16 +130,16 @@
                   <span class="text-xs text-stone-600">{{ item.estado === 'Concluido' ? 'Total final' : 'Estimativa · parcelas conhecidas' }}</span>
                 </td>
                 <td class="p-4">
-                  <div class="flex flex-col items-start gap-2 font-semibold">
+                  <div class="acoes-tabela alugueis-acoes">
                     <button type="button" class="text-blue-900 underline"
                       [attr.aria-label]="'Consultar contrato ' + item.id"
                       (click)="abrirConsulta(item, $event)">Consultar contrato</button>
                     @if (item.estado === 'EmAberto') {
                     <button type="button" class="text-blue-900 underline" (click)="abrirDevolucao(item.id)">Registrar devolução</button>
-                    <button type="button" class="text-blue-900 underline"
-                       [attr.aria-label]="'Editar ' + item.id"
+                    <button type="button" class="acao-editar"
+                        [attr.aria-label]="'Editar ' + item.id"
                       [disabled]="carregandoEdicao()"
-                       (click)="abrirEdicao(item, $event)">Editar</button>
+                       (click)="abrirEdicao(item, $event)"><svg lucidePencil class="icone icone-acao" aria-hidden="true"></svg>Editar</button>
                     }
                     @if (item.estado === 'Concluido' && !item.oculto) {
                       <button type="button" class="text-stone-600 underline" (click)="pedirOcultacao(item, $event)">Ocultar da operação</button>
@@ -179,7 +181,7 @@
       </h2>
     </div>
     <button id="fechar-consulta" type="button" class="rounded-lg border border-stone-400 px-3 py-2" aria-label="Fechar consulta"
-      (click)="fecharConsulta()">✕</button>
+      (click)="fecharConsulta()"><svg lucideX class="icone icone-acao" aria-hidden="true"></svg></button>
   </header>
   <div class="min-h-0 space-y-5 overflow-y-auto p-6">
     <app-resumo-erro identificador="erro-consulta-aluguel" [mensagem]="erroConsulta()" />
@@ -296,7 +298,7 @@
     <button type="button" class="rounded-lg border border-stone-400 px-4 py-2 font-semibold" (click)="fecharConsulta()">Fechar</button>
     @if (contrato()?.estado === 'EmAberto') {
       <button type="button" class="rounded-lg border border-stone-400 px-4 py-2 font-semibold" (click)="abrirDevolucao(contrato()!.id)">Registrar devolução</button>
-      <button type="button" class="rounded-lg bg-blue-900 px-4 py-2 font-semibold text-white" (click)="abrirEdicaoConsulta()">Editar contrato</button>
+      <button type="button" class="acao-editar" (click)="abrirEdicaoConsulta()"><svg lucidePencil class="icone icone-acao" aria-hidden="true"></svg>Editar contrato</button>
     }
     @if (contrato()?.estado === 'Concluido' && !contrato()?.oculto) {
       <button type="button" class="rounded-lg border border-stone-400 px-4 py-2 font-semibold" (click)="pedirOcultacaoConsulta($event)">Ocultar da operação</button>

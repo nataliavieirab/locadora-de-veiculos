@@ -50,7 +50,10 @@ export async function abrirDevolucao(page: Page, dados: Awaited<ReturnType<typeo
   await page.getByLabel('Senha', { exact: true }).fill(senha);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   await expect(page).toHaveURL(/\/painel$/);
-  await page.getByRole('link', { name: 'Aluguéis', exact: true }).click();
+  if (page.viewportSize()!.width < 768)
+    await page.getByRole('button', { name: 'Abrir menu', exact: true }).press('Enter');
+  await page.locator('.sidebar').getByRole('navigation', { name: 'Navegação cadastral' })
+    .getByRole('link', { name: 'Locações', exact: true }).press('Enter');
   await page.getByRole('button', { name: 'Registrar devolução', exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Registrar devolução', exact: true })).toBeFocused();

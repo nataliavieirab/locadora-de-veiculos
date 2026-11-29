@@ -31,7 +31,9 @@ test('devolução incerta mantém intenção, congela teclado e recupera mesma c
   for (const nome of ['Data e hora real da devolução', 'Hodômetro final (km)', 'Litros restantes no tanque'])
     await expect(page.getByLabel(nome, { exact: true })).toBeDisabled();
   await expect(page.getByRole('checkbox', { name: /Apoio de viagem sintético/ })).toBeDisabled();
-  await page.getByRole('link', { name: 'Veículos', exact: true }).focus();
+  if (page.viewportSize()!.width < 768)
+    await page.getByRole('button', { name: 'Abrir menu', exact: true }).press('Enter');
+  await page.locator('.sidebar').getByRole('navigation', { name: 'Navegação cadastral' }).getByRole('link', { name: 'Veículos', exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(new RegExp(`/alugueis/${dados.contrato.id}/devolucao$`));
   // Handler nativo bloqueia reload/fechamento; o teste não perde a intenção nem a sessão.

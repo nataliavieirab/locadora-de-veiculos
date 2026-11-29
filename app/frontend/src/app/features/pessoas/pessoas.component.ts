@@ -1,4 +1,7 @@
-import { Component, computed, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
+import { Component, computed, DestroyRef, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { LucideUsers, LucidePencil, LucideTrash2, LucidePlus, LucideX } from '@lucide/angular';
+import { ActivatedRoute, Router } from '@angular/router';
 import { form, FormField, FormRoot, maxLength, required, validate } from '@angular/forms/signals';
 import { ShellCadastralComponent } from '../../shared/shell-cadastral.component';
 import { CampoTextoComponent } from '../../shared/campo-texto.component';
@@ -49,11 +52,16 @@ const condutorVazio = (): ModeloCondutor => ({
 
 @Component({
   selector: 'app-pessoas',
-  imports: [FormRoot, FormField, ShellCadastralComponent, CampoTextoComponent, ResumoErroComponent],
+  imports: [FormRoot, FormField, ShellCadastralComponent, CampoTextoComponent, ResumoErroComponent,
+    LucideUsers, LucidePencil, LucideTrash2, LucidePlus, LucideX],
   templateUrl: './pessoas.component.html',
 })
 export class PessoasComponent implements OnInit {
   private readonly api = inject(PessoasService);
+  private readonly rota = inject(ActivatedRoute);
+  private readonly roteador = inject(Router);
+  private readonly sincronizacaoAba = {};
+  private readonly destruicao = inject(DestroyRef);
   private readonly editor = viewChild<ElementRef<HTMLDialogElement>>('editor');
   private clienteAtual: Recurso<ClienteDetalhe> | null = null;
   private condutorAtual: Recurso<Condutor> | null = null;
@@ -63,6 +71,17 @@ export class PessoasComponent implements OnInit {
   private consultaCondutores = 0;
 
   protected readonly aba = signal<Aba>('clientes');
+  protected readonly tituloPagina = computed(() => this.aba() === 'condutores' ? 'Condutores'
+    : this.aba() === 'vinculos' ? 'Vínculos PF–PJ' : 'Clientes');
+  protected readonly filtroCliente = signal('');
+  protected repetirCargaCondutores(): void {
+    document.getElementById('titulo-pessoas')?.focus();
+    void this.carregarCondutores(this.condutores().page);
+  }
+  protected repetirCargaClientes(): void {
+    document.getElementById('titulo-pessoas')?.focus();
+    void this.carregarClientes(this.clientes().page);
+  }
   protected readonly clientes = signal<Pagina<ResumoCliente>>({ items: [], page: 1, pageSize: 20, total: 0 });
   protected readonly condutores = signal<Pagina<Condutor>>({ items: [], page: 1, pageSize: 20, total: 0 });
   protected readonly todosClientes = signal<ResumoCliente[]>([]);
@@ -262,6 +281,14 @@ export class PessoasComponent implements OnInit {
     this.formularioCliente().submitting() || this.formularioCondutor().submitting());
 
   async ngOnInit(): Promise<void> {
+    this.rota.queryParamMap.pipe(
+      takeUntilDestroyed(this.destruicao),
+    ).subscribe((query) => {
+      // A remoção local da query não transforma Vínculos em um destino externo.
+      if (!query.has('aba') && this.aba() === 'vinculos'
+        && this.roteador.currentNavigation()?.extras.info === this.sincronizacaoAba) return;
+      this.aba.set(query.get('aba') === 'condutores' ? 'condutores' : 'clientes');
+    });
     await Promise.all([this.carregarClientes(), this.carregarCondutores(), this.carregarTodosClientes()]);
     await this.garantirSelecoesVinculo();
   }
@@ -288,7 +315,7 @@ export class PessoasComponent implements OnInit {
     this.carregandoCondutores.set(true);
     this.erroLista.set(null);
     try {
-      const pagina = await this.api.listarCondutores(page);
+      const pagina = await this.api.listarCondutores(page, this.filtroCliente() || undefined);
       if (consulta !== this.consultaCondutores) return;
       this.condutores.set(pagina);
     } catch (erro) {
@@ -302,9 +329,22 @@ export class PessoasComponent implements OnInit {
 
   protected mudarAba(aba: Aba, teclado = false): void {
     this.aba.set(aba);
+    void this.roteador.navigate([], {
+      relativeTo: this.rota, queryParams: { aba: aba === 'vinculos' ? null : aba },
+      queryParamsHandling: 'merge', replaceUrl: true, info: this.sincronizacaoAba,
+    });
     this.erroAcao.set(null);
     if (aba === 'vinculos') void this.garantirSelecoesVinculo(true);
-    if (teclado) document.getElementById(`aba-${aba}`)?.focus();
+    if (teclado) {
+      const controle = document.getElementById(`aba-${aba}`);
+      controle?.focus();
+      controle?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    }
+  }
+
+  protected filtrarCliente(evento: Event): void {
+    this.filtroCliente.set((evento.target as HTMLSelectElement).value);
+    void this.carregarCondutores(1);
   }
 
   protected teclaAba(evento: KeyboardEvent): void {

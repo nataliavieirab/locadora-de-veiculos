@@ -15,7 +15,11 @@ test('preços: taxas fixa/diária, seguros independentes e histórico de combust
   await tabAte(page, page.getByRole('button', { name: 'Entrar', exact: true }));
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/painel$/);
-  await tabAte(page, page.getByRole('link', { name: 'Preços e serviços', exact: true }));
+  if (page.viewportSize()!.width < 768) {
+    await tabAte(page, page.getByRole('button', { name: 'Abrir menu', exact: true }));
+    await page.keyboard.press('Enter');
+  }
+  await tabAte(page, page.locator('.sidebar').getByRole('navigation', { name: 'Navegação cadastral' }).getByRole('link', { name: 'Taxas e serviços', exact: true }));
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Nenhuma taxa ou serviço cadastrado' })).toBeVisible();
   const dialogo = page.getByRole('dialog');
@@ -99,7 +103,7 @@ test('preços: taxas fixa/diária, seguros independentes e histórico de combust
   await expect(page.getByRole('heading', { name: 'Nenhuma taxa ou serviço cadastrado' })).toBeVisible();
 
   async function novaTaxa(nome: string, preco: string, diaria: boolean): Promise<void> {
-    await tabAte(page, page.getByRole('button', { name: '＋ Nova taxa ou serviço', exact: true }));
+    await tabAte(page, page.getByRole('button', { name: 'Nova taxa ou serviço', exact: true }));
     await page.keyboard.press('Enter');
     await expect(page.getByLabel('Nome', { exact: true })).toBeFocused();
     await page.keyboard.type(nome);

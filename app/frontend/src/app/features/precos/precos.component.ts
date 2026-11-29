@@ -1,5 +1,9 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
+import { LucideBadgeDollarSign, LucideShieldCheck, LucideFuel, LucideArrowRight, LucidePencil, LucideTrash2, LucidePlus, LucideX } from '@lucide/angular';
+import { Component, computed, DestroyRef, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { distinctUntilChanged, map } from 'rxjs';
 import { form, FormField, FormRoot, maxLength, required, validate } from '@angular/forms/signals';
 import { ShellCadastralComponent } from '../../shared/shell-cadastral.component';
 import { CampoTextoComponent } from '../../shared/campo-texto.component';
@@ -16,16 +20,24 @@ const taxaVazia = (): DadosTaxa => ({ nome: '', preco: '', modalidade: 'Fixa' })
 
 @Component({
   selector: 'app-precos',
-  imports: [DatePipe, FormRoot, FormField, ShellCadastralComponent, CampoTextoComponent, MoedaBrlPipe, ResumoErroComponent],
+  imports: [DatePipe, FormRoot, FormField, ShellCadastralComponent, CampoTextoComponent, MoedaBrlPipe, ResumoErroComponent,
+    LucideBadgeDollarSign, LucideShieldCheck, LucideFuel, LucideArrowRight, LucidePencil, LucideTrash2, LucidePlus, LucideX],
   templateUrl: './precos.component.html',
 })
 export class PrecosComponent implements OnInit {
   private readonly api = inject(PrecosService);
+  private readonly rota = inject(ActivatedRoute);
+  private readonly roteador = inject(Router);
+  private readonly destruicao = inject(DestroyRef);
   private readonly editor = viewChild<ElementRef<HTMLDialogElement>>('editor');
   private taxaAtual: Recurso<TaxaServico> | null = null;
   private origemFoco: HTMLElement | null = null;
   private abertura = 0;
   protected readonly aba = signal<Aba>('taxas');
+  protected repetirCarga(): void {
+    document.getElementById('titulo-precos')?.focus();
+    void this.carregar();
+  }
   protected readonly abas: Aba[] = ['taxas', 'seguros', 'combustiveis'];
   protected readonly pagina = signal<Pagina<TaxaServico>>({ items: [], page: 1, pageSize: 20, total: 0 });
   protected readonly seguros = signal<Partial<Record<TipoSeguro, SeguroVersionado>>>({});
@@ -139,6 +151,14 @@ export class PrecosComponent implements OnInit {
     this.formularioTaxa().submitting() || this.formularioCombustivel().submitting());
 
   async ngOnInit(): Promise<void> {
+    this.rota.queryParamMap.pipe(
+      map((query): Aba => {
+        const aba = query.get('aba');
+        return aba === 'seguros' || aba === 'combustiveis' ? aba : 'taxas';
+      }),
+      distinctUntilChanged(),
+      takeUntilDestroyed(this.destruicao),
+    ).subscribe((aba) => this.aba.set(aba));
     await this.carregar();
   }
 
@@ -167,8 +187,15 @@ export class PrecosComponent implements OnInit {
 
   protected mudarAba(aba: Aba, teclado = false): void {
     this.aba.set(aba);
+    void this.roteador.navigate([], {
+      relativeTo: this.rota, queryParams: { aba }, queryParamsHandling: 'merge', replaceUrl: true,
+    });
     this.erroAcao.set(null);
-    if (teclado) document.getElementById(`aba-${aba}`)?.focus();
+    if (teclado) {
+      const controle = document.getElementById(`aba-${aba}`);
+      controle?.focus();
+      controle?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    }
   }
 
   protected teclaAba(evento: KeyboardEvent): void {
