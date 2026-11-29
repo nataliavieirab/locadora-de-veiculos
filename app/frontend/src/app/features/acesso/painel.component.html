@@ -1,27 +1,98 @@
-<main class="mx-auto flex min-h-screen max-w-2xl flex-col gap-6 px-4 py-10">
-  <header class="flex items-center justify-between gap-4">
-    <div>
-      <h1 class="text-2xl font-semibold text-stone-950">Sua empresa</h1>
-      <p class="text-stone-700">A sessão vale só nesta aba.</p>
-    </div>
-    <button type="button" class="inline-flex items-center gap-2 rounded-md border border-stone-700 px-3 py-2" (click)="sair()">
-      <svg lucideLogOut [size]="18" aria-hidden="true"></svg>
-      Sair
-    </button>
-  </header>
-
-  <section class="rounded-md border border-stone-400 bg-white p-4" aria-labelledby="titulo-empresa">
-    <h2 id="titulo-empresa" class="font-medium text-stone-950">Identificação</h2>
-    <p class="mt-2 text-stone-800">Empresa</p>
-    <p id="empresa" class="font-mono text-stone-950">{{ memoria.empresaId() }}</p>
-    <p class="mt-2 text-stone-800">Conta</p>
-    <p id="conta" class="font-mono text-stone-950">{{ memoria.contaId() }}</p>
-  </section>
-  <nav aria-label="Cadastros">
-    <a routerLink="/grupos-planos" class="inline-flex rounded-lg bg-blue-900 px-5 py-3 font-semibold text-white">Grupos e planos</a>
-    <a routerLink="/veiculos" class="ml-3 inline-flex rounded-lg bg-blue-900 px-5 py-3 font-semibold text-white">Veículos</a>
-    <a routerLink="/clientes" class="ml-3 inline-flex rounded-lg bg-blue-900 px-5 py-3 font-semibold text-white">Clientes e condutores</a>
-    <a routerLink="/precos-servicos" class="ml-3 inline-flex rounded-lg bg-blue-900 px-5 py-3 font-semibold text-white">Preços e serviços</a>
-    <a routerLink="/alugueis" class="ml-3 inline-flex rounded-lg bg-blue-900 px-5 py-3 font-semibold text-white">Aluguéis</a>
-  </nav>
-</main>
+<app-shell-cadastral conteudoId="conteudo-painel">
+  <main id="conteudo-painel">
+    <header class="cabecalho-pagina">
+      <p class="breadcrumb tipo-olho">Painel da operação / Visão geral</p>
+      <div class="cabecalho-linha">
+        <div class="cabecalho-identidade">
+          <div class="cabecalho-titulo">
+            <svg lucideLayoutGrid class="icone-titulo" aria-hidden="true"></svg>
+            <h1 #titulo tabindex="-1">Visão geral</h1>
+          </div>
+          <p class="cabecalho-descricao">Sua frota em movimento, sem perder nenhum detalhe.</p>
+        </div>
+        <div class="cabecalho-acoes">
+          <a class="botao botao-secundario" routerLink="/alugueis" [queryParams]="{ estado: 'EmAberto' }"><svg lucideUndo2 [size]="18" aria-hidden="true"></svg>Registrar devolução</a>
+          <a class="botao botao-primario" routerLink="/alugueis/nova"><svg lucidePlus [size]="18" aria-hidden="true"></svg>Nova locação</a>
+        </div>
+      </div>
+    </header>
+    @if (carregando()) {
+      <p role="status" class="estado-vazio">Carregando indicadores e páginas de locações…</p>
+    } @else if (falha()) {
+      <div class="estado-erro" role="alert">
+        <p>{{ falha() }}</p>
+        <button class="botao botao-secundario" type="button" (click)="carregar(true)">Tentar novamente</button>
+      </div>
+    } @else if (dados(); as painel) {
+      <section class="indicadores" aria-label="Indicadores">
+        <article class="superficie kpi destaque" aria-labelledby="titulo-disponiveis">
+          <h2 id="titulo-disponiveis">Veículos disponíveis</h2>
+          <svg lucideCarFront class="kpi-icone" [size]="22" aria-hidden="true"></svg>
+          <p class="numero">{{ painel.disponiveis }}</p><p class="legenda">Prontos para uma nova locação</p>
+        </article>
+        <article class="superficie kpi" aria-labelledby="titulo-alugados">
+          <h2 id="titulo-alugados">Veículos alugados</h2>
+          <svg lucideFileText class="kpi-icone" [size]="22" aria-hidden="true"></svg>
+          <p class="numero">{{ painel.alugados }}</p><p class="legenda">Locações em aberto</p>
+        </article>
+        <article class="superficie kpi" aria-labelledby="titulo-frota">
+          <h2 id="titulo-frota">Total da frota</h2>
+          <svg lucideLayers class="kpi-icone" [size]="22" aria-hidden="true"></svg>
+          <p class="numero">{{ painel.frota }}</p><p class="legenda">Veículos cadastrados</p>
+        </article>
+      </section>
+      <div class="intermediario">
+        <section class="superficie disponibilidade" aria-labelledby="titulo-disponibilidade">
+          <div class="barras">
+            <div class="barras-cabecalho">
+              <h2 id="titulo-disponibilidade">Disponibilidade por grupo</h2>
+              <span class="livres">{{ painel.disponiveis }} {{ painel.disponiveis === 1 ? 'disponível' : 'disponíveis' }}</span>
+              <span class="alugados">{{ painel.alugados }} {{ painel.alugados === 1 ? 'alugado' : 'alugados' }}</span>
+            </div>
+            @for (grupo of painel.grupos; track grupo.id) {
+              <span class="grupo-nome">{{ grupo.nome }}</span>
+              <div class="trilho" aria-hidden="true"><div class="preenchimento" [style.width.%]="grupo.percentual"></div></div>
+              <span class="grupo-contagem">{{ grupo.disponiveis }} de {{ grupo.total }} disponíveis<span class="sr-only">; {{ grupo.alugados }} alugados</span></span>
+            } @empty {
+              <p class="sem-grupos">Nenhum grupo com veículos.</p>
+            }
+          </div>
+        </section>
+        <section class="superficie retornos" aria-labelledby="titulo-retornos">
+          <h2 id="titulo-retornos"><svg lucideClock [size]="20" aria-hidden="true"></svg>Acompanhe os retornos</h2>
+          <div class="retornos-figura"><p class="retornos-numero">{{ painel.previstosHoje.toString().padStart(2, '0') }}</p><p class="legenda">previstos para hoje</p></div>
+          <hr><p class="atrasos">{{ painel.emAtraso }} com retorno em atraso</p>
+          <a class="link-texto" routerLink="/alugueis" [queryParams]="{ estado: 'EmAberto' }">Ver devoluções <svg lucideArrowRight [size]="18" aria-hidden="true"></svg></a>
+        </section>
+      </div>
+      <section class="superficie locacoes" aria-labelledby="titulo-abertos">
+        <div class="locacoes-cabecalho">
+          <div class="locacoes-titulo"><h2 id="titulo-abertos">Locações em aberto</h2><p>{{ painel.alugados }} {{ painel.alugados === 1 ? 'contrato' : 'contratos' }}</p></div>
+          <a class="link-texto" routerLink="/alugueis">Ver todas as locações <svg lucideArrowRight [size]="18" aria-hidden="true"></svg></a>
+        </div>
+        @if (painel.primeiraPagina.length) {
+          <div class="tabela-rolavel" tabindex="0" role="region" aria-label="Locações em aberto">
+            <table>
+              <caption class="sr-only">{{ painel.alugados }} contratos · estimativas, valores não finais</caption>
+              <thead><tr><th scope="col">Placa</th><th scope="col">Condutor</th><th scope="col">Modalidade</th><th scope="col">Retorno previsto</th><th scope="col">Estimativa</th></tr></thead>
+              <tbody>
+                @for (aluguel of painel.primeiraPagina; track aluguel.id) {
+                  <tr>
+                    <td>{{ aluguel.veiculoPlaca }}</td><td>{{ aluguel.condutorNome }}</td>
+                    <td class="secundaria">{{ modalidade(aluguel.planoModalidade) }}</td>
+                    <td class="secundaria"><time [attr.datetime]="aluguel.retornoPrevistoUtc">{{ formatarSp(aluguel.retornoPrevistoUtc) }}</time>@if (aluguel.emAtraso) {<span class="atraso-linha">Em atraso</span>}</td>
+                    <td><span class="valor">{{ aluguel.totalConhecido | moedaBrl }}</span><span class="valor-ajuda">Valor não final</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="locacoes-rodape"><p>Exibindo {{ painel.primeiraPagina.length }} de {{ painel.alugados }} em aberto</p><p>Estimativas não incluem km pendentes, reposição de combustível ou eventual multa.</p></div>
+        } @else {
+          <p class="estado-vazio">Nenhuma locação em aberto.</p>
+        }
+      </section>
+    }
+    <p class="rodape">Horários em America/Sao_Paulo · Estimativa não inclui km pendentes, combustível ou eventual multa.</p>
+  </main>
+</app-shell-cadastral>
