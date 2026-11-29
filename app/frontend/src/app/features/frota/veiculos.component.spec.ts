@@ -169,7 +169,7 @@ describe('VeiculosComponent', () => {
     expect(api.salvar.mock.invocationCallOrder[0]).toBeLessThan(api.enviarFoto.mock.invocationCallOrder[0]);
     expect(tela.textContent).toContain('Veículo e foto salvos.');
     expect(tela.querySelector('dialog')?.textContent).toContain('Foto adicionada.');
-    expect(tela.querySelector('img')?.alt).toContain('Foto atual');
+    expect(tela.querySelector('dialog img')?.getAttribute('alt')).toContain('Foto atual');
     await preencher('cor-veiculo', 'Verde');
     await enviar();
     expect(api.salvar.mock.calls[1][1].etag).toBe('"v3"');
@@ -244,12 +244,12 @@ describe('VeiculosComponent', () => {
   it('filtra no servidor, distingue vazio contextual e limpa o filtro', async () => {
     api.listar.mockResolvedValueOnce(pagina([]));
     await preencher('filtro-grupo', 'grupo-b');
-    expect(api.listar).toHaveBeenLastCalledWith(1, 'grupo-b');
+    expect(api.listar).toHaveBeenLastCalledWith(1, 'grupo-b', false);
     expect(tela.textContent).toContain('Não há veículos ativos no grupo selecionado.');
     const limpar = [...tela.querySelectorAll('button')].find((botao) => botao.textContent?.includes('Limpar filtro'))!;
     limpar.click();
     await estabilizar();
-    expect(api.listar).toHaveBeenLastCalledWith(1, '');
+    expect(api.listar).toHaveBeenLastCalledWith(1, '', false);
     expect(tela.querySelector('tbody')?.textContent).toContain('ABC-1D23');
   });
 
@@ -261,8 +261,8 @@ describe('VeiculosComponent', () => {
     agrupar.checked = true;
     agrupar.dispatchEvent(new Event('change', { bubbles: true }));
     await estabilizar();
-    expect(tela.querySelector('section[aria-label="Compactos"]')?.textContent).toContain('ABC-1D23');
-    expect(tela.querySelector('section[aria-label="Executivos"]')?.textContent).toContain('XYZ-9A87');
+    expect(tela.querySelector('tbody[aria-label="Compactos"]')?.textContent).toContain('ABC-1D23');
+    expect(tela.querySelector('tbody[aria-label="Executivos"]')?.textContent).toContain('XYZ-9A87');
     expect(api.listar).toHaveBeenCalledTimes(antes);
     expect(api.salvar).not.toHaveBeenCalled();
   });
@@ -288,5 +288,82 @@ describe('VeiculosComponent', () => {
     expect(document.activeElement?.id).toBe('erro-lista-veiculos');
     expect(tela.textContent).toContain('O aluguel aberto impede esta alteração');
     expect(api.listar).toHaveBeenCalledTimes(1);
+  });
+
+  it('combina disponibilidade, grupo e paginação, reinicia página e limpa sem perder agrupamento', async () => {
+    await preencher('filtro-grupo', 'grupo-b');
+    const agrupar = tela.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+    agrupar.click();
+    await estabilizar();
+    api.listar.mockResolvedValue({ items: [veiculo], page: 1, pageSize: 20, total: 21 });
+    await clicar('#somente-disponiveis');
+    expect(api.listar).toHaveBeenLastCalledWith(1, 'grupo-b', true);
+    const proxima = [...tela.querySelectorAll('button')].find(b => b.textContent?.trim() === 'Próxima')!;
+    proxima.click();
+    await estabilizar();
+    expect(api.listar).toHaveBeenLastCalledWith(2, 'grupo-b', true);
+    await preencher('filtro-grupo', 'grupo-a');
+    expect(api.listar).toHaveBeenLastCalledWith(1, 'grupo-a', true);
+    [...tela.querySelectorAll('button')].find(b => b.textContent?.trim() === 'Limpar filtro')!.click();
+    await estabilizar();
+    expect(api.listar).toHaveBeenLastCalledWith(1, '', false);
+    expect(agrupar.checked).toBe(true);
+    expect(tela.querySelector<HTMLInputElement>('#somente-disponiveis')!.checked).toBe(false);
+  });
+
+  it('oferece consulta real e região rolável nomeada, preservando bloqueios de edição/exclusão', async () => {
+    expect(tela.querySelector('[aria-label="Consultar veículo ABC-1D23"]')?.getAttribute('href')).toBe('/veiculos/veiculo-a');
+    expect(tela.querySelector('[role="region"][aria-label="Veículos ativos"]')?.getAttribute('tabindex')).toBe('0');
+    api.listar.mockResolvedValue(pagina([{ ...veiculo, possuiAluguelAberto: true }]));
+    await preencher('filtro-grupo', '');
+    expect(tela.querySelector<HTMLButtonElement>('[aria-label="Editar veículo ABC-1D23"]')!.disabled).toBe(true);
+    expect(tela.querySelector<HTMLButtonElement>('[aria-label="Excluir veículo ABC-1D23"]')!.disabled).toBe(true);
+    expect(tela.querySelector('[aria-label="Consultar veículo ABC-1D23"]')).not.toBeNull();
+  });
+
+  it('distingue carregamento, falha e vazio disponível com título persistente e foco após retry', async () => {
+    let resolver!: (valor: ReturnType<typeof pagina>) => void;
+    api.listar.mockReturnValueOnce(new Promise(resolve => { resolver = resolve; }));
+    tela.querySelector<HTMLInputElement>('#somente-disponiveis')!.click();
+    await estabilizar();
+    expect(tela.textContent).toContain('Carregando frota');
+    expect(tela.querySelector('.icone-titulo')).not.toBeNull();
+    resolver(pagina([]));
+    await estabilizar();
+    expect(tela.textContent).toContain('Não há veículos disponíveis no contexto selecionado.');
+    api.listar.mockRejectedValueOnce(new HttpErrorResponse({ status: 503 }));
+    await preencher('filtro-grupo', '');
+    expect(tela.querySelector('#erro-lista-veiculos')).not.toBeNull();
+    const tentar = [...tela.querySelectorAll('button')].find(b => b.textContent?.trim() === 'Tentar novamente')!;
+    tentar.focus();
+    tentar.click();
+    await estabilizar();
+    expect(document.activeElement?.id).toBe('titulo-veiculos');
+  });
+
+  it('mantém continuidade ao paginar e não rouba foco quando o retry termina', async () => {
+    api.listar.mockResolvedValue({ items: [veiculo], page: 1, pageSize: 20, total: 21 });
+    await preencher('filtro-grupo', '');
+    let resolver!: (valor: ReturnType<typeof pagina>) => void;
+    api.listar.mockReturnValueOnce(new Promise(resolve => { resolver = resolve; }));
+    const proxima = [...tela.querySelectorAll('button')].find(b => b.textContent?.trim() === 'Próxima')!;
+    proxima.focus();
+    proxima.click();
+    await estabilizar();
+    expect(document.activeElement?.id).toBe('titulo-veiculos');
+    resolver(pagina([veiculo]));
+    await estabilizar();
+    api.listar.mockRejectedValueOnce(new HttpErrorResponse({ status: 503 }));
+    await preencher('filtro-grupo', '');
+    api.listar.mockReturnValueOnce(new Promise(resolve => { resolver = resolve; }));
+    const tentar = [...tela.querySelectorAll('button')].find(b => b.textContent?.trim() === 'Tentar novamente')!;
+    tentar.focus();
+    tentar.click();
+    await estabilizar();
+    expect(document.activeElement?.id).toBe('titulo-veiculos');
+    tela.querySelector<HTMLSelectElement>('#filtro-grupo')!.focus();
+    resolver(pagina([veiculo]));
+    await estabilizar();
+    expect(document.activeElement?.id).toBe('filtro-grupo');
   });
 });

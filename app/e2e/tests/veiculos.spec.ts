@@ -29,7 +29,11 @@ test('frota sem foto: cadastro, erros, filtro, agrupamento e exclusão por tecla
     expect(grupo.status()).toBe(201);
     ids.push((await grupo.json()).id);
   }
-  await tabAte(page, page.getByRole('link', { name: 'Veículos', exact: true }));
+  if (page.viewportSize()!.width < 768) {
+    await tabAte(page, page.getByRole('button', { name: 'Abrir menu', exact: true }));
+    await page.keyboard.press('Enter');
+  }
+  await tabAte(page, page.locator('.sidebar').getByRole('navigation', { name: 'Navegação cadastral' }).getByRole('link', { name: 'Veículos', exact: true }));
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Nenhum veículo para exibir' })).toBeVisible();
   await tabAte(page, page.getByRole('button', { name: '＋ Novo veículo' }));
@@ -75,6 +79,21 @@ test('frota sem foto: cadastro, erros, filtro, agrupamento e exclusão por tecla
   await expect(dialogo).not.toBeVisible();
   await expect(page.getByRole('row').filter({ hasText: 'ABC-1D23' })).toContainText('Gás');
 
+  await tabAte(page, page.getByRole('link', { name: 'Consultar veículo ABC-1D23', exact: true }));
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/veiculos\/[^/]+$/);
+  await expect(page.getByRole('heading', { name: 'Veículo ABC-1D23', exact: true })).toBeVisible();
+  const dados = page.getByRole('region', { name: 'Dados do veículo', exact: true });
+  for (const valor of ['ABC-1D23', 'Marca sintética', 'Modelo compacto', 'Azul', '2026', 'Gás', '48,125 litros', 'Compactos sintéticos']) {
+    await expect(dados).toContainText(valor);
+  }
+  await expect(page.getByRole('heading', { name: 'Veículo sem foto' })).toBeVisible();
+  await expect(page.locator('main input, main select, main form')).toHaveCount(0);
+  await tabAte(page, page.getByRole('link', { name: 'Voltar para veículos', exact: true }));
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/veiculos$/);
+  await expect(page.getByRole('row').filter({ hasText: 'ABC-1D23' })).toBeVisible();
+
   const segundo = await request.post(`${api}/veiculos`, { headers, data: {
     placa: 'XYZ-9A87', marca: 'Marca sintética', cor: 'Prata', modelo: 'Modelo executivo',
     combustivel: 'Diesel', capacidadeLitros: '50', ano: 2025, grupoId: ids[1],
@@ -112,10 +131,8 @@ test('frota sem foto: cadastro, erros, filtro, agrupamento e exclusão por tecla
   await expect(page.getByRole('row').filter({ hasText: 'XYZ-9A87' })).toBeVisible();
   await tabAte(page, page.getByRole('checkbox', { name: 'Agrupar por grupo' }));
   await page.keyboard.press('Space');
-  await expect(page.getByRole('heading', { name: /Compactos sintéticos/ })).toBeVisible();
-  await expect(page.getByRole('heading', { name: /Executivos sintéticos/ })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Compactos sintéticos', exact: true })).toContainText('ABC-1D23');
-  await expect(page.getByRole('region', { name: 'Executivos sintéticos', exact: true })).toContainText('XYZ-9A87');
+  await expect(page.getByRole('rowgroup', { name: 'Compactos sintéticos', exact: true })).toContainText('ABC-1D23');
+  await expect(page.getByRole('rowgroup', { name: 'Executivos sintéticos', exact: true })).toContainText('XYZ-9A87');
 
   await tabAte(page, page.getByRole('button', { name: 'Editar veículo ABC-1D23', exact: true }));
   await page.keyboard.press('Enter');
