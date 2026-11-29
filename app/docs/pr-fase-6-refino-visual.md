@@ -69,6 +69,9 @@ Arquivos locais `.cursor/`, `.playwright-mcp/` e
 - Nesta preparação: `openspec validate fase-6-refino-visual --strict`,
   `git diff --check` e `scripts/verificar.sh --segredos` passaram.
   Scanner limitado ao escopo do script, não auditoria universal.
+  A checagem adicional contra `main` identificou seis espaços finais no
+  texto de licença dos protótipos; removidos sem mudar licença, scripts,
+  layout ou recursos incorporados, antes da conferência final do conjunto.
 - Evidências completas, comandos, filtros, falhas intermediárias e limites:
   `app/docs/validacao-fase-6-refino-visual.md` e
   `docs/retomada-fase-6-refino-visual.md`. Logs em `.tmp/verificacao/`
