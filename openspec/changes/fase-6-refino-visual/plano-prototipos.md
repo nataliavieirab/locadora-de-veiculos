@@ -1,5 +1,13 @@
 # Plano de protótipos — `fase-6-refino-visual`
 
+## Precedência vigente — DT-33, 29/11/2026
+
+Confirmado via `question`: os 12 HTMLs aprovados desta change são a fonte definitiva de apresentação, responsividade, estados e interações visuais no Apply. PNGs, Figma e README visual são apenas a origem histórica da geração descrita abaixo; não podem orientar redesign, restaurar padrão antigo ou suprir lacuna por iniciativa do agente. Esta diretriz substitui também as recomendações históricas de usar os PNGs como “linguagem visual” na implementação. Regras, privacidade, autorização e contratos continuam com PRD/TDD/specs; divergência não resolvida exige esclarecimento.
+
+O código de demonstração não é o runtime produtivo: substituir dados fictícios, seletor de cenários, feedback de intenção e gravação simulada por serviços e navegação reais, mas preservar as interações e a apresentação aprovadas. A logo permanece SVG local e os ícones produtivos usam Lucide, conforme adaptações já aprovadas.
+
+Informação necessária ao HTML e ausente na API pode justificar query/projeção simples, campos aditivos ou endpoint de leitura mínimo conforme DT-33, após evidenciar a lacuna e documentar contrato e verificação antes do código. Não cria obrigação de nova API nem autoriza novas regras, entidades, schema, escrita ou funcionalidades. Nenhum HTML ou código da aplicação é alterado nesta reconciliação.
+
 **Planejamento aprovado em 29/11/2026:** depois das verificações da autocontenção, a solicitante aprovou integralmente a SDD via `question`, incluindo este plano, sem autorizar Apply. Os registros de revisão/aprovação pendente abaixo são históricos. Permanecem 0/36 tarefas; implementação somente em sessão futura explicitamente autorizada.
 
 ## Autocontenção resolvida — 29/11/2026

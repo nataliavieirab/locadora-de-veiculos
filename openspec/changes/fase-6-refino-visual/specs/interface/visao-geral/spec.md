@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define o painel administrativo com indicadores reais de frota e retornos de locações da empresa, sem métricas fictícias nem mudanças nos contratos existentes.
+Define o painel administrativo com indicadores reais de frota e retornos da empresa, preservando regras e compatibilidade, com ajustes mínimos de leitura somente quando necessários à superfície aprovada, conforme DT-33.
 
 ## ADDED Requirements
 
@@ -33,7 +33,7 @@ O painel SHALL contar separadamente aluguéis em aberto previstos para o dia civ
 - **THEN** as contagens consideram todas as páginas e não apenas a tabela visível
 
 ### Requirement: F6-VG-03 — Tabela de locações em aberto
-A tabela SHALL apresentar placa, condutor, modalidade, retorno previsto e totalConhecido, identificando-o como estimativa não final. As ações SHALL conduzir às rotas e consultas existentes, sem enriquecer o contrato da lista.
+A tabela SHALL apresentar placa, condutor, modalidade, retorno previsto e totalConhecido, identificando-o como estimativa não final. As ações SHALL conduzir às rotas existentes; ajustes mínimos/aditivos de leitura só são permitidos diante de lacuna concreta do protótipo aprovado, conforme DT-33, sem alterar regras ou compatibilidade.
 
 #### Scenario: Consultar operação a partir do painel
 - **WHEN** o administrador escolhe Nova locação, Ver todas as locações ou Registrar devolução

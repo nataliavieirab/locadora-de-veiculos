@@ -1,6 +1,10 @@
 # Vértice — referências visuais
 
-Vértice é o nome do produto na interface e esta pasta é a fonte visual da Fase 6. Os quadros descrevem pele, navegação e estados. A locadora continua sendo o negócio administrado pelo administrador.
+Vértice é o nome do produto na interface. Esta pasta registra a **origem histórica** do desenho da Fase 6, não a fonte definitiva de apresentação no Apply. A locadora continua sendo o negócio administrado pelo administrador.
+
+**Precedência confirmada via `question` em 29/11/2026 — DT-33:** seguir os 12 HTMLs aprovados de `openspec/changes/fase-6-refino-visual/prototypes/` para layout, composição, espaçamentos, tipografia, cores, responsividade, estados e interações visuais, com as adaptações produtivas já aprovadas. Este README, PNGs e Figma não prevalecem sobre esses HTMLs nem autorizam completar lacunas por iniciativa do agente. Descrições anteriores abaixo são o histórico da origem; não devem restaurar padrões superados. PRD/TDD/specs preservam regras, segurança e contratos; divergência não resolvida exige esclarecimento.
+
+**Leituras de suporte:** DT-33 substitui a exclusão absoluta anterior de ajustes na API. Reusar o existente primeiro; somente informação necessária ao HTML aprovado e realmente ausente pode justificar query/projeção simples, campo aditivo ou endpoint mínimo de leitura, com contrato documentado e testes pertinentes. Não cria obrigatoriedade de resumo/listagem/enriquecimento, funcionalidade nova ou autorização para mudar regras, escrita, schema, privacidade ou histórico.
 
 Namespaces `Locadora.*`, rotas já existentes, contratos, identificadores `RF`/`DT`, nome da solution e pastas `app/` permanecem. A rota nova da fase é somente o detalhe somente leitura `/veiculos/:id`.
 
@@ -32,7 +36,7 @@ A marca **Vértice**, com o apoio “Gestão de locadoras”, aparece na autenti
 
 O username sai do rodapé da sidebar e passa à conta do Header, guardado em memória no mesmo ciclo de vida das credenciais e descartado com a sessão. Guardá-lo e derivar iniciais não altera o contrato remoto. `marina.locadora`, “ML”, “Conta demonstrativa”, rodapé de revisão e feedbacks dos HTMLs não entram no produto. “Sair da conta” executa o logout existente, inclusive quando a revogação remota não se confirma. Sem storage, upload ou fotografia externa.
 
-Drawer mobile contém/restaura foco, torna o fundo inerte e bloqueia sua rolagem; fecha por botão, backdrop, Escape ou seleção de destino. Trilho mantém tooltips por hover/foco e nomes acessíveis. Configurações expande Seguros/Combustíveis abaixo do item ou em painel lateral no trilho. Dropdown, navegação e diálogos de negócio não devem disputar foco; mudanças de viewport limpam bloqueios e transições respeitam movimento reduzido. Esses comportamentos são obrigatórios no Apply pela spec F6-IN-09, design e tarefas da change, não apenas animações demonstrativas dos protótipos. Os PNG continuam fonte de linguagem visual; esta adaptação substitui somente as orientações anteriores do shell.
+Drawer mobile contém/restaura foco, torna o fundo inerte e bloqueia sua rolagem; fecha por botão, backdrop, Escape ou seleção de destino. Trilho mantém tooltips por hover/foco e nomes acessíveis. Configurações expande Seguros/Combustíveis abaixo do item ou em painel lateral no trilho. Dropdown, navegação e diálogos de negócio não devem disputar foco; mudanças de viewport limpam bloqueios e transições respeitam movimento reduzido. Esses comportamentos são obrigatórios no Apply pela spec F6-IN-09, design e tarefas da change, não apenas animações demonstrativas dos protótipos. Os PNG registram a origem histórica da linguagem visual; a apresentação vigente deve seguir os HTMLs aprovados, conforme DT-33.
 
 A data impressa nos quadros, 14 de novembro de 2026, é cenário do Figma. Se o header mostrar uma data, ela é a data corrente em `America/Sao_Paulo`.
 
