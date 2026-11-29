@@ -1,5 +1,13 @@
 # Plano de protótipos — `fase-6-refino-visual`
 
+**Planejamento aprovado em 29/11/2026:** depois das verificações da autocontenção, a solicitante aprovou integralmente a SDD via `question`, incluindo este plano, sem autorizar Apply. Os registros de revisão/aprovação pendente abaixo são históricos. Permanecem 0/36 tarefas; implementação somente em sessão futura explicitamente autorizada.
+
+## Autocontenção resolvida — 29/11/2026
+
+Após esclarecimento e autorização via `question`, os 12 HTMLs incorporam os SVGs antes referenciados por arquivo: logo (2), 23 ícones em `icons/` e mostrar senha em `assets/`. Foram substituídas 150 ocorrências, incluindo referências em scripts demonstrativos, por data URI com os mesmos bytes. Os arquivos-fonte e a identidade visual foram preservados. Somente sete espaços ao fim de linha nos seis HTMLs novos foram removidos, conforme autorizado; não houve reformatação geral.
+
+A conferência isolada sem outros arquivos ao lado dos HTMLs não produziu requisições adicionais de recursos. Em Chromium por HTTP local, 176 comparações de cenário/largura e 24 pares de capturas iniciais antes/depois não apresentaram divergência no recorte medido. São verificações de empacotamento de protótipos, não testes da aplicação; `file://`, outros navegadores, movimento normal e leitor de tela não foram exercitados nesta passagem. A exigência de arquivo único agora é atendida sem dispensar o schema. As limitações e o histórico de 28/11 abaixo permanecem para rastreabilidade.
+
 ## Atualização de prontidão — 28/11/2026
 
 Todos os doze protótipos foram integralmente aprovados pela solicitante via `question`, incluindo as seis composições abaixo. Os registros de geração/revisão pendente nas seções seguintes são históricos; não recriar os arquivos. A correspondência de paridade integral está atualizada em `design.md` e `tasks.md`.
