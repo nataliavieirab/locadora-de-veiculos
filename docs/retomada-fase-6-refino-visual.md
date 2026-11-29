@@ -47,6 +47,12 @@
   para `.tmp/pr-fase-6-refino-visual.md`; sem workflow CI versionado nem
   resultado remoto presumido. Commits delimitados em wrapper, fundação,
   shell/acesso, painel, frota, demais módulos e documentação da F6.
+- Sete commits autorizados criados. A checagem adicional do diff completo
+  `origin/main...HEAD` revelou seis espaços finais no texto de licença dos
+  protótipos provenientes dos commits anteriores (a checagem do working
+  tree/index não os mostrava). Removidos somente esses seis espaços,
+  sem alterar conteúdo da licença, scripts, layout ou bytes de fonte/SVG.
+  Correção documental separada, sem repetir testes produtivos.
 - Estado neste registro: autorização obtida; commit, push e abertura ainda
   não executados. Sem Sync, Archive, publicação ou merge.
 
