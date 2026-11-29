@@ -1,4 +1,6 @@
-import { Component, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
+import { Component, computed, DestroyRef, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { distinctUntilChanged, map } from 'rxjs';
 import { ShellCadastralComponent } from '../../shared/shell-cadastral.component';
 import { conterTabulacao, focarResumo } from '../../shared/foco';
 import { formatarInstanteSp, transporteFimExclusivoDia, transporteInicioDia } from '../../shared/horario-sao-paulo';
@@ -12,12 +14,14 @@ import { ContratacaoLocacaoComponent } from './contratacao-locacao.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ApuracaoDevolucaoComponent } from './apuracao-devolucao.component';
+import { LucideFileText, LucidePlus, LucidePencil, LucideX } from '@lucide/angular';
 
 const vazioPagina = (): Pagina<ItemListaAluguel> => ({ items: [], page: 1, pageSize: 20, total: 0 });
 
 @Component({
   selector: 'app-alugueis',
-  imports: [ShellCadastralComponent, MoedaBrlPipe, ResumoErroComponent, ContratacaoLocacaoComponent, ApuracaoDevolucaoComponent],
+  imports: [ShellCadastralComponent, MoedaBrlPipe, ResumoErroComponent, ContratacaoLocacaoComponent, ApuracaoDevolucaoComponent,
+    LucideFileText, LucidePlus, LucidePencil, LucideX],
   templateUrl: './alugueis.component.html',
 })
 export class AlugueisComponent implements OnInit {
@@ -25,6 +29,13 @@ export class AlugueisComponent implements OnInit {
   private filtrosAtivos: FiltroAlugueis = {};
   private readonly roteador = inject(Router);
   private readonly rota = inject(ActivatedRoute);
+  private readonly destruicao = inject(DestroyRef);
+  private readonly estadoQuery = signal<'EmAberto' | 'Concluido' | undefined>(undefined);
+  protected readonly contexto = computed(() => this.estadoQuery() ?? 'locacoes');
+  protected repetirCarga(): void {
+    document.getElementById('titulo-alugueis')?.focus();
+    void this.carregar(this.pagina().page);
+  }
   private readonly avisoNavegacao = this.roteador.currentNavigation()?.extras.info;
   private concluidoNaPagina = false;
   private readonly consultaDialog = viewChild<ElementRef<HTMLDialogElement>>('consulta');
@@ -81,6 +92,21 @@ export class AlugueisComponent implements OnInit {
       return;
     }
     if (typeof this.avisoNavegacao === 'string') this.aviso.set(this.avisoNavegacao);
+    let primeiraQuery = true;
+    this.rota.queryParamMap.pipe(
+      map((query) => {
+        const estado = query.get('estado');
+        return estado === 'EmAberto' || estado === 'Concluido' ? estado : undefined;
+      }),
+      distinctUntilChanged(),
+      takeUntilDestroyed(this.destruicao),
+    ).subscribe((estado) => {
+      this.estadoQuery.set(estado);
+      this.filtroEstado.set(estado ?? '');
+      this.filtrosAtivos = { ...this.filtrosAtivos, estado };
+      if (!primeiraQuery) void this.carregar(1, false);
+      primeiraQuery = false;
+    });
     await this.carregar();
     await focarResumo(this.aviso() ? 'aviso-alugueis' : 'titulo-alugueis');
   }
@@ -104,7 +130,9 @@ export class AlugueisComponent implements OnInit {
     return !this.ocultando() && (this.concluidoNaPagina || !this.formulario()?.navegacaoBloqueada());
   }
 
-  protected async carregar(page = 1): Promise<void> {
+  protected readonly verificarSaida = () => this.podeSair();
+
+  protected async carregar(page = 1, focarErro = true): Promise<void> {
     const id = ++this.consulta;
     this.carregando.set(true);
     this.erroLista.set(null);
@@ -120,7 +148,7 @@ export class AlugueisComponent implements OnInit {
     } catch (erro) {
       if (id !== this.consulta) return;
       this.erroLista.set(problemaCadastro(erro).title!);
-      await focarResumo('erro-lista-alugueis');
+      if (focarErro) await focarResumo('erro-lista-alugueis');
     } finally {
       if (id === this.consulta) this.carregando.set(false);
     }

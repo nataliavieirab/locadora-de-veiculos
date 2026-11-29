@@ -23,9 +23,11 @@ for (const largura of [1440, 390]) {
     await page.getByLabel('Senha', { exact: true }).fill(senha);
     await page.getByRole('button', { name: 'Entrar', exact: true }).click();
     await expect(page).toHaveURL(/\/painel$/);
-    await page.getByRole('link', { name: 'Aluguéis', exact: true }).click();
+    if (page.viewportSize()!.width < 768)
+      await page.getByRole('button', { name: 'Abrir menu', exact: true }).click();
+    await page.locator('.sidebar').getByRole('navigation', { name: 'Navegação cadastral' }).getByRole('link', { name: 'Locações', exact: true }).click();
     await page.getByLabel('Estado', { exact: true }).selectOption('Concluido');
-    await page.getByRole('button', { name: 'Aplicar filtros', exact: true }).focus();
+    await page.getByRole('button', { name: 'Aplicar Filtros', exact: true }).focus();
     await page.keyboard.press('Enter');
     const linha = page.locator('tbody tr').filter({ hasText: dados.contrato.id });
     await expect(linha).toContainText('Concluído');
@@ -36,7 +38,9 @@ for (const largura of [1440, 390]) {
     await page.screenshot({ path: `/tmp/opencode/f4-historico-${largura}.png`, fullPage: true });
     const consultar = linha.getByRole('button', { name: /Consultar contrato/ });
     await consultar.focus(); await page.keyboard.press('Enter');
-    const drawer = page.getByRole('dialog');
+    // A confirmação anterior pode continuar renderizada durante sua saída.
+    // Não confundir seus botões com os da consulta que acaba de abrir.
+    const drawer = page.getByRole('dialog', { name: `Locação ${dados.contrato.id}`, exact: true });
     await expect(drawer).toContainText('Final imutável');
     await expect(drawer).toContainText('334,00');
     await expect(drawer).toContainText('1.000,00');
@@ -89,9 +93,9 @@ for (const largura of [1440, 390]) {
     }
     await expect(linha).toHaveCount(0);
     await expect(page.locator('#titulo-alugueis')).toBeFocused();
-    await page.getByRole('checkbox', { name: 'Incluir ocultos', exact: true }).focus();
+    await page.getByRole('checkbox', { name: 'Incluir Ocultos', exact: true }).focus();
     await page.keyboard.press('Space');
-    await page.getByRole('button', { name: 'Aplicar filtros', exact: true }).press('Enter');
+    await page.getByRole('button', { name: 'Aplicar Filtros', exact: true }).press('Enter');
     await expect(linha).toContainText('Oculto da operação');
     await expect(linha.getByRole('button', { name: 'Ocultar da operação', exact: true })).toHaveCount(0);
     await linha.getByRole('button', { name: /Consultar contrato/ }).press('Enter');
@@ -106,8 +110,8 @@ for (const largura of [1440, 390]) {
       await page.screenshot({ path: '/tmp/opencode/f4-historico-reflow-200.png' });
     }
     await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: 'Limpar filtros', exact: true }).press('Enter');
-    await expect(page.getByRole('checkbox', { name: 'Incluir ocultos', exact: true })).not.toBeChecked();
+    await page.getByRole('button', { name: 'Limpar Filtros', exact: true }).press('Enter');
+    await expect(page.getByRole('checkbox', { name: 'Incluir Ocultos', exact: true })).not.toBeChecked();
     await expect(linha).toHaveCount(0);
     expect((await request.get(`${api}/alugueis/${dados.contrato.id}`, { headers: dados.headers })).status()).toBe(404);
     const oculto = await request.get(`${api}/alugueis/${dados.contrato.id}?incluirOcultos=true`, { headers: dados.headers });

@@ -16,10 +16,14 @@ test('grupos e três planos por teclado, recriação com novo ID e isolamento A/
   }
 
   await entrarPorTeclado(page, usuarioA, senha);
-  await tabAte(page, page.getByRole('link', { name: 'Grupos e planos' }));
+  if (page.viewportSize()!.width < 768) {
+    await tabAte(page, page.getByRole('button', { name: 'Abrir menu', exact: true }));
+    await page.keyboard.press('Enter');
+  }
+  await tabAte(page, page.locator('.sidebar').getByRole('navigation', { name: 'Navegação cadastral' }).getByRole('link', { name: 'Grupos', exact: true }));
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Nenhum grupo cadastrado' })).toBeVisible();
-  await tabAte(page, page.getByRole('button', { name: '＋ Novo grupo' }));
+  await tabAte(page, page.getByRole('button', { name: 'Novo grupo', exact: true }));
   await page.keyboard.press('Enter');
   const dialogo = page.getByRole('dialog');
   await expect(page.getByLabel('Nome do grupo')).toBeFocused();
@@ -88,7 +92,7 @@ test('grupos e três planos por teclado, recriação com novo ID e isolamento A/
   await expect(page.getByRole('tab', { name: 'Planos', exact: true })).toBeFocused();
   await expect(page.locator('#painel-planos')).toBeVisible();
   const livre = page.locator('#painel-planos article').filter({ has: page.getByRole('heading', { name: 'Livre', exact: true }) });
-  const idAnterior = await livre.locator('.font-mono').innerText();
+  const idAnterior = await livre.locator('.card-meta').innerText();
   await tabAte(page, page.getByRole('button', { name: 'Editar plano Diário', exact: true }));
   await page.keyboard.press('Enter');
   await expect(page.getByLabel('Preço por dia', { exact: true })).toHaveValue('118,123456');
@@ -107,7 +111,7 @@ test('grupos e três planos por teclado, recriação com novo ID e isolamento A/
   await page.keyboard.press('Enter');
   await expect(dialogo).not.toBeVisible();
   await expect(livre).toContainText(/R\$\s*230,00/);
-  expect(await livre.locator('.font-mono').innerText()).not.toBe(idAnterior);
+  expect(await livre.locator('.card-meta').innerText()).not.toBe(idAnterior);
 
   // O editor modal mantém Tab/Shift+Tab nos controles e restaura a origem.
   await tabAte(page, page.getByRole('button', { name: 'Editar plano Livre', exact: true }));
@@ -124,7 +128,11 @@ test('grupos e três planos por teclado, recriação com novo ID e isolamento A/
   try {
     const paginaB = await contextoB.newPage();
     await entrarPorTeclado(paginaB, usuarioB, senha);
-    await tabAte(paginaB, paginaB.getByRole('link', { name: 'Grupos e planos' }));
+    if (paginaB.viewportSize()!.width < 768) {
+      await tabAte(paginaB, paginaB.getByRole('button', { name: 'Abrir menu', exact: true }));
+      await paginaB.keyboard.press('Enter');
+    }
+    await tabAte(paginaB, paginaB.locator('.sidebar').getByRole('navigation', { name: 'Navegação cadastral' }).getByRole('link', { name: 'Grupos', exact: true }));
     await paginaB.keyboard.press('Enter');
     await expect(paginaB.getByRole('heading', { name: 'Nenhum grupo cadastrado' })).toBeVisible();
     await expect(paginaB.getByRole('heading', { name: 'Compactos urbanos', exact: true })).toHaveCount(0);

@@ -1,6 +1,7 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter, Router } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
 import { AlugueisComponent } from './alugueis.component';
 import { AlugueisService, ContratoAluguel, ItemListaAluguel } from './alugueis.service';
 import { GruposPlanosService } from '../frota/grupos-planos.service';
@@ -8,10 +9,13 @@ import { VeiculosService } from '../frota/veiculos.service';
 import { PessoasService } from '../pessoas/pessoas.service';
 import { PrecosService } from '../precos/precos.service';
 import { HttpErrorResponse } from '@angular/common/http';
+import { By } from '@angular/platform-browser';
+import { ShellCadastralComponent } from '../../shared/shell-cadastral.component';
 
 describe('AlugueisComponent', () => {
   let fixture: ComponentFixture<AlugueisComponent>;
   let tela: HTMLElement;
+  let query: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   const originais = ['showModal', 'close'].map((nome) => [nome, Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, nome)] as const);
   const item: ItemListaAluguel = {
     id: '00000000-0000-0000-0000-000000000101',
@@ -61,6 +65,7 @@ describe('AlugueisComponent', () => {
 
   beforeEach(async () => {
     vi.resetAllMocks();
+    query = new BehaviorSubject(convertToParamMap({}));
     api.listar.mockResolvedValue({ items: [item], page: 1, pageSize: 20, total: 1 });
     api.consultar.mockResolvedValue({ dados: contrato, etag: '"v1"' });
     api.todasReferenciasVeiculos.mockResolvedValue([{ id: 'v', placa: 'ABC-1D23', modelo: 'Modelo' }]);
@@ -89,6 +94,7 @@ describe('AlugueisComponent', () => {
         { provide: PrecosService, useValue: precos },
       ],
     }).compileComponents();
+    Object.defineProperty(TestBed.inject(ActivatedRoute), 'queryParamMap', { configurable: true, value: query });
     fixture = TestBed.createComponent(AlugueisComponent);
     tela = fixture.nativeElement;
     document.body.appendChild(tela);
@@ -110,6 +116,55 @@ describe('AlugueisComponent', () => {
     await fixture.whenStable();
   }
 
+  it('reage ao estado da query reutilizada, preservando outros filtros e reiniciando página sem mover foco', async () => {
+    fixture.componentInstance['filtroVeiculo'].set('v');
+    fixture.componentInstance['filtroSaidaDe'].set('2026-11-23');
+    fixture.componentInstance['incluirOcultos'].set(true);
+    await fixture.componentInstance['aplicarFiltros'](new Event('submit'));
+    const filtros = { ...api.listar.mock.lastCall![2] };
+    await fixture.componentInstance['carregar'](2);
+    const controle = tela.querySelector<HTMLSelectElement>('#filtro-estado')!;
+    controle.focus();
+    query.next(convertToParamMap({ estado: 'EmAberto' }));
+    await estabilizar();
+    expect(api.listar).toHaveBeenLastCalledWith(1, 20, { ...filtros, estado: 'EmAberto' });
+    expect(controle.value).toBe('EmAberto');
+    expect(document.activeElement).toBe(controle);
+    expect(fixture.componentInstance['contexto']()).toBe('EmAberto');
+    fixture.componentInstance['filtroEstado'].set('Concluido');
+    expect(fixture.componentInstance['contexto']()).toBe('EmAberto');
+    query.next(convertToParamMap({ estado: 'Concluido' }));
+    await estabilizar();
+    expect(api.listar).toHaveBeenLastCalledWith(1, 20, { ...filtros, estado: 'Concluido' });
+    query.next(convertToParamMap({ estado: 'arbitrario' }));
+    await estabilizar();
+    expect(api.listar).toHaveBeenLastCalledWith(1, 20, { ...filtros, estado: undefined });
+    expect(controle.value).toBe('');
+    expect(fixture.componentInstance['contexto']()).toBe('locacoes');
+  });
+
+  it('aplica estado válido na primeira consulta sem duplicá-la', async () => {
+    fixture.destroy();
+    tela.remove();
+    api.listar.mockClear();
+    query.next(convertToParamMap({ estado: 'Concluido' }));
+    fixture = TestBed.createComponent(AlugueisComponent);
+    tela = fixture.nativeElement;
+    document.body.appendChild(tela);
+    await estabilizar();
+    expect(api.listar).toHaveBeenCalledExactlyOnceWith(1, 20, { estado: 'Concluido' });
+    expect(fixture.componentInstance['contexto']()).toBe('Concluido');
+  });
+
+  it('fornece ao shell o gate de saída existente sem congelar seu resultado', () => {
+    const shell = fixture.debugElement.query(By.directive(ShellCadastralComponent)).componentInstance as ShellCadastralComponent;
+    expect(shell.podeEncerrarSessao()()).toBe(true);
+    fixture.componentInstance['ocultando'].set(true);
+    expect(shell.podeEncerrarSessao()()).toBe(false);
+    fixture.componentInstance['ocultando'].set(false);
+    expect(shell.podeEncerrarSessao()()).toBe(true);
+  });
+
   it('abre a rota de devolução pela lista e pelo drawer sem criar menu novo', async () => {
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     const devolver = Array.from(tela.querySelectorAll<HTMLButtonElement>('table button'))
@@ -123,7 +178,7 @@ describe('AlugueisComponent', () => {
     acaoDrawer.click(); await estabilizar();
     expect(navegar).toHaveBeenCalledTimes(2);
     expect(tela.querySelector('dialog')?.open).toBe(false);
-    expect(tela.querySelector('nav')?.textContent).not.toContain('Devoluções');
+    expect(tela.querySelector('nav a[href="/alugueis?estado=EmAberto"]')?.textContent).toContain('Devoluções');
   });
 
   it('navega para a rota própria de contratação e carrega o formulário', async () => {
@@ -138,7 +193,7 @@ describe('AlugueisComponent', () => {
     expect(tela.textContent).not.toContain('Carregando dados para contratação');
     expect(tela.textContent).toContain('Cliente e condutor');
     expect(tela.textContent).toContain('No momento da confirmação');
-    tela.querySelector<HTMLButtonElement>('app-contratacao-locacao > button')!.click();
+    tela.querySelector<HTMLButtonElement>('app-contratacao-locacao .contratacao-voltar')!.click();
     await estabilizar();
     expect(navegar).toHaveBeenCalledWith('/alugueis');
   });
@@ -173,6 +228,32 @@ describe('AlugueisComponent', () => {
     expect(api.listar).toHaveBeenLastCalledWith(1, 20, {});
     expect(api.todasReferenciasVeiculos).toHaveBeenLastCalledWith(false);
     expect(fixture.componentInstance['incluirOcultos']()).toBe(false);
+  });
+
+  it('mantém checkbox nativo focável, Espaço não interceptado e aplicação/limpeza pelos controles reais', async () => {
+    const form = tela.querySelector<HTMLFormElement>('form[aria-label="Filtros dos aluguéis"]')!;
+    const checkbox = form.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+    expect(checkbox.labels?.[0]?.textContent?.trim()).toBe('Incluir Ocultos');
+    expect([...form.querySelectorAll('select, input, button')].map(e => e.id || e.textContent?.trim())).toEqual([
+      'filtro-estado', 'filtro-veiculo', 'filtro-saida-de', 'filtro-saida-ate', 'incluir-ocultos', 'Limpar Filtros', 'Aplicar Filtros',
+    ]);
+    checkbox.focus();
+    const espaco = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
+    checkbox.dispatchEvent(espaco);
+    expect(espaco.defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(checkbox);
+    // JSDOM não executa a ação padrão de Espaço; click nativo exercita a mesma ativação/change.
+    checkbox.click();
+    await estabilizar();
+    expect(checkbox.checked).toBe(true);
+    expect(fixture.componentInstance['incluirOcultos']()).toBe(true);
+    form.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    await estabilizar();
+    expect(api.listar).toHaveBeenLastCalledWith(1, 20, { incluirOcultos: true });
+    form.querySelector<HTMLButtonElement>('button[type="button"]')!.click();
+    await estabilizar();
+    expect(api.listar).toHaveBeenLastCalledWith(1, 20, {});
+    expect(checkbox.checked).toBe(false);
   });
 
   it('usa referências históricas completas e não a frota ativa para o seletor', async () => {

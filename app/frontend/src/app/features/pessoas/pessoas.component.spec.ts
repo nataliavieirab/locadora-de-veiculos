@@ -1,13 +1,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, Navigation, provideRouter, Router } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
 import { PessoasComponent } from './pessoas.component';
 import { ClienteDetalhe, Condutor, PessoasService, ResumoCliente, Vinculo } from './pessoas.service';
 
 describe('PessoasComponent', () => {
   let fixture: ComponentFixture<PessoasComponent>;
   let tela: HTMLElement;
+  let query: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   const originais = ['showModal', 'close'].map((nome) => [nome, Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, nome)] as const);
 
   const clientePf: ResumoCliente = {
@@ -46,6 +48,7 @@ describe('PessoasComponent', () => {
 
   beforeEach(async () => {
     vi.resetAllMocks();
+    query = new BehaviorSubject(convertToParamMap({}));
     api.listarClientes.mockResolvedValue(pagina([clientePf, clientePj]));
     api.listarCondutores.mockResolvedValue(pagina([condutor]));
     api.listarTodosClientes.mockResolvedValue([clientePf, clientePj]);
@@ -67,8 +70,12 @@ describe('PessoasComponent', () => {
     });
     await TestBed.configureTestingModule({
       imports: [PessoasComponent],
-      providers: [provideZonelessChangeDetection(), provideRouter([]), { provide: PessoasService, useValue: api }],
+      providers: [
+        provideZonelessChangeDetection(), provideRouter([]), { provide: PessoasService, useValue: api },
+      ],
     }).compileComponents();
+    Object.defineProperty(TestBed.inject(ActivatedRoute), 'queryParamMap', { configurable: true, value: query });
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     fixture = TestBed.createComponent(PessoasComponent);
     tela = fixture.nativeElement;
     document.body.appendChild(tela);
@@ -89,6 +96,120 @@ describe('PessoasComponent', () => {
     await new Promise((resolve) => setTimeout(resolve, 10));
     await fixture.whenStable();
   }
+
+  function conferirContexto(aba: string, titulo: string): void {
+    expect(tela.querySelector('h1')?.textContent).toBe(titulo);
+    expect(tela.querySelector('.breadcrumb span')?.textContent).toBe(titulo);
+    expect(tela.querySelector(`#aba-${aba}`)?.getAttribute('aria-selected')).toBe('true');
+    expect(tela.querySelectorAll('[role="tab"][aria-selected="true"]')).toHaveLength(1);
+    expect(tela.querySelector(`#aba-${aba}`)?.getAttribute('tabindex')).toBe('0');
+    expect(tela.querySelector(`#painel-${aba}`)?.hasAttribute('hidden')).toBe(false);
+    expect(tela.querySelector('.cabecalho-titulo svg')?.getAttribute('aria-hidden')).toBe('true');
+  }
+
+  it('mantém h1 e breadcrumb na aba padrão, inclusive query inválida e ausente', async () => {
+    conferirContexto('clientes', 'Clientes');
+    query.next(convertToParamMap({ aba: 'condutores' }));
+    await estabilizar();
+    conferirContexto('condutores', 'Condutores');
+    query.next(convertToParamMap({ aba: 'invalida' }));
+    await estabilizar();
+    conferirContexto('clientes', 'Clientes');
+    query.next(convertToParamMap({}));
+    await estabilizar();
+    conferirContexto('clientes', 'Clientes');
+  });
+
+  it('sincroniza título, breadcrumb e painéis nas três abas por clique e teclado circular/Home/End', async () => {
+    for (const [aba, titulo] of [['condutores', 'Condutores'], ['vinculos', 'Vínculos PF–PJ'], ['clientes', 'Clientes']]) {
+      await clicar(`#aba-${aba}`);
+      conferirContexto(aba, titulo);
+    }
+    for (const [tecla, aba, titulo] of [
+      ['ArrowLeft', 'vinculos', 'Vínculos PF–PJ'], ['ArrowRight', 'clientes', 'Clientes'],
+      ['ArrowRight', 'condutores', 'Condutores'], ['End', 'vinculos', 'Vínculos PF–PJ'],
+      ['Home', 'clientes', 'Clientes'],
+    ]) {
+      tela.querySelector('[role="tab"][aria-selected="true"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: tecla, bubbles: true }));
+      await estabilizar();
+      conferirContexto(aba, titulo);
+      expect(document.activeElement?.id).toBe(`aba-${aba}`);
+    }
+  });
+
+  it('filtra condutores pelo clienteId, reinicia página e mantém filtro ao paginar e trocar aba', async () => {
+    await clicar('#aba-condutores');
+    await preencher('filtro-cliente', 'pj-1');
+    expect(api.listarCondutores).toHaveBeenLastCalledWith(1, 'pj-1');
+    await fixture.componentInstance['carregarCondutores'](2);
+    expect(api.listarCondutores).toHaveBeenLastCalledWith(2, 'pj-1');
+    await clicar('#aba-clientes');
+    await clicar('#aba-condutores');
+    expect(tela.querySelector<HTMLSelectElement>('#filtro-cliente')?.value).toBe('pj-1');
+    await preencher('filtro-cliente', '');
+    expect(api.listarCondutores).toHaveBeenLastCalledWith(1, undefined);
+  });
+
+  it('reage à query reutilizada, rejeita vínculos externos e mantém paginação e foco', async () => {
+    const aba = tela.querySelector<HTMLButtonElement>('#aba-clientes')!;
+    aba.focus();
+    fixture.componentInstance['clientes'].update((pagina) => ({ ...pagina, page: 2 }));
+    query.next(convertToParamMap({ aba: 'condutores' }));
+    await estabilizar();
+    expect(tela.querySelector('#aba-condutores')?.getAttribute('aria-selected')).toBe('true');
+    conferirContexto('condutores', 'Condutores');
+    expect(document.activeElement).toBe(aba);
+    expect(fixture.componentInstance['clientes']().page).toBe(2);
+    query.next(convertToParamMap({ aba: 'vinculos' }));
+    await estabilizar();
+    expect(tela.querySelector('#aba-clientes')?.getAttribute('aria-selected')).toBe('true');
+    expect(api.listarClientes).toHaveBeenCalledTimes(1);
+    expect(api.listarCondutores).toHaveBeenCalledTimes(1);
+  });
+
+  it('abre condutores quando a query já está presente na criação', async () => {
+    fixture.destroy();
+    tela.remove();
+    query.next(convertToParamMap({ aba: 'condutores' }));
+    fixture = TestBed.createComponent(PessoasComponent);
+    tela = fixture.nativeElement;
+    document.body.appendChild(tela);
+    await estabilizar();
+    expect(tela.querySelector('#aba-condutores')?.getAttribute('aria-selected')).toBe('true');
+    conferirContexto('condutores', 'Condutores');
+  });
+
+  it('sincroniza clique/teclado e mantém Vínculos apenas na navegação interna que remove sua query', async () => {
+    const roteador = TestBed.inject(Router);
+    await clicar('#aba-condutores');
+    expect(roteador.navigate).toHaveBeenLastCalledWith([], expect.objectContaining({
+      relativeTo: TestBed.inject(ActivatedRoute), queryParams: { aba: 'condutores' },
+      queryParamsHandling: 'merge', replaceUrl: true,
+    }));
+    query.next(convertToParamMap({ aba: 'condutores' }));
+    await estabilizar();
+    tela.querySelector('#aba-condutores')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+    await estabilizar();
+    expect(roteador.navigate).toHaveBeenLastCalledWith([], expect.objectContaining({
+      queryParams: { aba: null }, queryParamsHandling: 'merge', replaceUrl: true,
+    }));
+    const navegar = vi.mocked(roteador.navigate);
+    const info = navegar.mock.lastCall![1]!.info;
+    const navegacao = vi.spyOn(roteador, 'currentNavigation').mockReturnValue({ extras: { info } } as Navigation);
+    query.next(convertToParamMap({}));
+    await estabilizar();
+    expect(tela.querySelector('#aba-vinculos')?.getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(tela.querySelector('#aba-vinculos'));
+    navegacao.mockReturnValue(null);
+    query.next(convertToParamMap({ aba: 'clientes' }));
+    await estabilizar();
+    expect(tela.querySelector('#aba-clientes')?.getAttribute('aria-selected')).toBe('true');
+    await clicar('#aba-vinculos');
+    query.next(convertToParamMap({}));
+    await estabilizar();
+    expect(tela.querySelector('#aba-clientes')?.getAttribute('aria-selected')).toBe('true');
+    navegacao.mockRestore();
+  });
 
   async function clicar(seletor: string): Promise<void> {
     const elemento = tela.querySelector<HTMLButtonElement>(seletor)!;

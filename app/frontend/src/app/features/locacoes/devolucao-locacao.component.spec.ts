@@ -11,6 +11,9 @@ import { authGuard } from '../../core/auth.guard';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MemoriaSessao } from '../../core/memoria-sessao';
 import { PreviaDevolucao } from './devolucao.contratos';
+import { ShellCadastralComponent } from '../../shared/shell-cadastral.component';
+import { By } from '@angular/platform-browser';
+import { SessaoService } from '../../core/sessao.service';
 
 export const contratoRetorno: ContratoAluguel = {
   id: 'aluguel-1', estado: 'EmAberto', revisao: 2, clienteId: 'c', condutorId: 'd', veiculoId: 'v', planoId: 'p',
@@ -217,6 +220,15 @@ describe('DevolucaoLocacaoComponent — formulário 7.1', () => {
     api.devolver.mockRejectedValueOnce(new HttpErrorResponse({ status: 0 }));
     await fixture.componentInstance['confirmar'](new Event('submit')); fixture.detectChanges();
     expect(fixture.componentInstance.navegacaoBloqueada()).toBe(true);
+    const sessao = TestBed.inject(SessaoService);
+    const sair = vi.spyOn(sessao, 'sair');
+    const memoria = TestBed.inject(MemoriaSessao);
+    memoria.username.set('administrador-sintetico');
+    const shell = fixture.debugElement.query(By.directive(ShellCadastralComponent)).componentInstance as ShellCadastralComponent;
+    expect(shell.podeEncerrarSessao()()).toBe(false);
+    await shell['sair']();
+    expect(sair).not.toHaveBeenCalled();
+    expect(memoria.username()).toBe('administrador-sintetico');
     expect(fixture.componentInstance['formulario'].hodometroFinal().disabled()).toBe(true);
     expect(tela.querySelector('fieldset')?.disabled).toBe(true);
     expect(tela.textContent).toContain('A devolução pode ter sido registrada');

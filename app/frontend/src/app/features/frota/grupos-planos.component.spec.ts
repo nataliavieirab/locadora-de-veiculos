@@ -1,13 +1,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
 import { GruposPlanosComponent } from './grupos-planos.component';
 import { Grupo, GruposPlanosService, ModalidadePlano, Plano } from './grupos-planos.service';
 
 describe('GruposPlanosComponent', () => {
   let fixture: ComponentFixture<GruposPlanosComponent>;
   let tela: HTMLElement;
+  let query: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   const showModalOriginal = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
   const closeOriginal = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'close');
   const grupo: Grupo = { id: 'grupo-a', nome: 'Compactos', planos: [] };
@@ -23,6 +25,7 @@ describe('GruposPlanosComponent', () => {
 
   beforeEach(async () => {
     vi.resetAllMocks();
+    query = new BehaviorSubject(convertToParamMap({}));
     api.listarGrupos.mockResolvedValue({ items: [grupo], page: 1, pageSize: 20, total: 1 });
     api.grupo.mockResolvedValue({ dados: grupo, etag: '"grupo-v1"' });
     // Stub apenas de abertura/fechamento; modalidade e teclado exigem prova no navegador.
@@ -43,6 +46,8 @@ describe('GruposPlanosComponent', () => {
         { provide: GruposPlanosService, useValue: api },
       ],
     }).compileComponents();
+    Object.defineProperty(TestBed.inject(ActivatedRoute), 'queryParamMap', { configurable: true, value: query });
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   });
 
   afterEach(() => {
@@ -94,6 +99,38 @@ describe('GruposPlanosComponent', () => {
     expect(tela.textContent).not.toContain('Ver estado vazio');
     await clicar('#aba-planos');
     expect(tela.querySelector('#painel-planos')?.textContent).toContain('Cadastre um grupo');
+  });
+
+  it('abre planos pela query e reage à reutilização com fallback sem mover foco ou recarregar grupos', async () => {
+    query.next(convertToParamMap({ aba: 'planos' }));
+    await iniciar();
+    expect(tela.querySelector('#aba-planos')?.getAttribute('aria-selected')).toBe('true');
+    const aba = tela.querySelector<HTMLButtonElement>('#aba-planos')!;
+    aba.focus();
+    query.next(convertToParamMap({ aba: 'grupos' }));
+    await estabilizar();
+    expect(tela.querySelector('#aba-grupos')?.getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(aba);
+    query.next(convertToParamMap({ aba: 'invalida' }));
+    await estabilizar();
+    expect(tela.querySelector('#aba-grupos')?.getAttribute('aria-selected')).toBe('true');
+    expect(api.listarGrupos).toHaveBeenCalledTimes(1);
+  });
+
+  it('sincroniza a query por clique e teclado sem adicionar entrada ao histórico', async () => {
+    await iniciar();
+    await clicar('#aba-planos');
+    expect(TestBed.inject(Router).navigate).toHaveBeenLastCalledWith([], {
+      relativeTo: TestBed.inject(ActivatedRoute), queryParams: { aba: 'planos' },
+      queryParamsHandling: 'merge', replaceUrl: true,
+    });
+    tela.querySelector('#aba-planos')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+    await estabilizar();
+    expect(TestBed.inject(Router).navigate).toHaveBeenLastCalledWith([], {
+      relativeTo: TestBed.inject(ActivatedRoute), queryParams: { aba: 'grupos' },
+      queryParamsHandling: 'merge', replaceUrl: true,
+    });
+    expect(document.activeElement).toBe(tela.querySelector('#aba-grupos'));
   });
 
   it('marca campos inválidos, associa mensagem e foca o resumo sem salvar', async () => {
@@ -234,6 +271,7 @@ describe('GruposPlanosComponent', () => {
     tentar.click();
     await estabilizar();
     expect(tela.querySelector('article h2')?.textContent).toBe('Compactos');
+    expect(document.activeElement?.id).toBe('titulo-grupos');
   });
 
   it('troca abas por setas e mantém apenas a aba ativa na ordem de tabulação', async () => {
@@ -243,5 +281,27 @@ describe('GruposPlanosComponent', () => {
     expect(document.activeElement?.id).toBe('aba-planos');
     expect(tela.querySelector('#aba-planos')?.getAttribute('aria-selected')).toBe('true');
     expect(tela.querySelector('#aba-grupos')?.getAttribute('tabindex')).toBe('-1');
+    for (const [tecla, aba] of [['ArrowRight', 'grupos'], ['ArrowLeft', 'planos'], ['Home', 'grupos'], ['End', 'planos']]) {
+      tela.querySelector('[role="tab"][aria-selected="true"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: tecla, bubbles: true }));
+      await estabilizar();
+      expect(document.activeElement?.id).toBe(`aba-${aba}`);
+      expect(tela.querySelectorAll('[role="tab"][aria-selected="true"]')).toHaveLength(1);
+      expect(tela.querySelector(`#painel-${aba}`)?.hasAttribute('hidden')).toBe(false);
+    }
+  });
+
+  it('distingue plano zero de ausência e mantém ações no cabeçalho com nomes existentes', async () => {
+    const plano: Plano = { id: 'zero', grupoId: grupo.id, modalidade: 'Livre', precoDiario: '0',
+      precoKm: null, franquiaDiariaKm: null, precoKmExcedente: null };
+    api.listarGrupos.mockResolvedValue({ items: [{ ...grupo, planos: [plano] }], page: 1, pageSize: 20, total: 1 });
+    await iniciar();
+    await clicar('#aba-planos');
+    const cards = tela.querySelectorAll('#painel-planos article');
+    expect(cards[0].querySelector('.card-badge')?.textContent).toContain('Não configurado');
+    expect(cards[0].classList.contains('card-nao-configurado')).toBe(true);
+    expect(cards[2].querySelector('.card-badge')?.textContent).toBe('Configurado');
+    expect(cards[2].querySelector('.card-preco')?.textContent).toContain('0,00');
+    expect(cards[2].querySelector('header [aria-label="Editar plano Livre"]')).not.toBeNull();
+    expect(cards[2].querySelector('header [aria-label="Excluir plano Livre"]')).not.toBeNull();
   });
 });

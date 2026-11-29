@@ -10,7 +10,9 @@ test('lista de aluguéis carrega protegida e aceita filtros de histórico', asyn
   await page.goto('/alugueis');
   await expect(page).toHaveURL(/\/entrar$/);
   await entrar(page, usuario);
-  await page.getByRole('link', { name: 'Aluguéis', exact: true }).click();
+  if (page.viewportSize()!.width < 768)
+    await page.getByRole('button', { name: 'Abrir menu', exact: true }).click();
+  await page.locator('.sidebar').getByRole('navigation', { name: 'Navegação cadastral' }).getByRole('link', { name: 'Locações', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Aluguéis', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Nenhum aluguel cadastrado' })).toBeVisible();
   await expect(page.getByText('Estimativa e valor final são diferentes.', { exact: true })).toBeVisible();

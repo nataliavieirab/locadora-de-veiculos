@@ -52,10 +52,10 @@ async function prepararEmpresa(page: Page, usuario: string, letra: string): Prom
   await page.locator('#senha').fill('abcdefgh');
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   await expect(page).toHaveURL(/\/painel$/);
-  await page.getByRole('link', { name: 'Clientes e condutores', exact: true }).click();
+  await navegar(page, 'Clientes e condutores');
   await expect(page.getByRole('heading', { name: 'Nenhum cliente cadastrado' })).toBeVisible();
   for (const tipo of ['PF', 'PJ']) {
-    await page.getByRole('button', { name: '＋ Novo cliente', exact: true }).click();
+    await page.getByRole('button', { name: 'Novo cliente', exact: true }).click();
     if (tipo === 'PJ') await page.getByRole('button', { name: 'Pessoa jurídica', exact: true }).click();
     await preencher(page, {
       'nome-cliente': `Cliente ${tipo} ${letra}`, 'documento-cliente': tipo === 'PF' ? '52998224725' : '11222333000181',
@@ -67,7 +67,7 @@ async function prepararEmpresa(page: Page, usuario: string, letra: string): Prom
   }
   await page.getByRole('tab', { name: 'Condutores', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Nenhum condutor cadastrado' })).toBeVisible();
-  await page.getByRole('button', { name: '＋ Novo condutor', exact: true }).click();
+  await page.getByRole('button', { name: 'Novo condutor', exact: true }).click();
   await page.locator('#cliente-condutor').selectOption({ label: `Cliente PF ${letra} — PF` });
   await page.locator('#proprio-condutor').check();
   await expect(page.locator('#cpf-condutor')).toHaveValue('52998224725');
@@ -80,7 +80,7 @@ async function prepararEmpresa(page: Page, usuario: string, letra: string): Prom
 
   await navegar(page, 'Grupos e planos');
   await expect(page.getByRole('heading', { name: 'Nenhum grupo cadastrado' })).toBeVisible();
-  await page.getByRole('button', { name: '＋ Novo grupo', exact: true }).click();
+  await page.getByRole('button', { name: 'Novo grupo', exact: true }).click();
   await page.getByLabel('Nome do grupo', { exact: true }).fill(`Grupo ${letra}`);
   await salvar(page, 'Salvar grupo');
   for (const modalidade of ['Diário', 'Controlado', 'Livre']) {
@@ -108,7 +108,7 @@ async function prepararEmpresa(page: Page, usuario: string, letra: string): Prom
   expect(enviosFoto).toHaveLength(0);
   await navegar(page, 'Preços e serviços');
   await expect(page.getByRole('heading', { name: 'Nenhuma taxa ou serviço cadastrado' })).toBeVisible();
-  await page.getByRole('button', { name: '＋ Nova taxa ou serviço', exact: true }).click();
+  await page.getByRole('button', { name: 'Nova taxa ou serviço', exact: true }).click();
   await preencher(page, { 'nome-taxa': `Taxa ${letra}`, 'preco-taxa': '15' });
   await salvar(page, 'Salvar taxa ou serviço');
   await page.getByRole('tab', { name: 'Seguros', exact: true }).click();
@@ -127,8 +127,19 @@ async function prepararEmpresa(page: Page, usuario: string, letra: string): Prom
 }
 
 async function navegar(page: Page, nome: string): Promise<void> {
-  await page.getByRole('navigation', { name: 'Navegação cadastral' }).getByRole('link', { name: nome, exact: true }).click();
-  await expect(page.getByRole('heading', { name: nome, exact: true })).toBeVisible();
+  const destinos: Record<string, [string, string]> = {
+    'Clientes e condutores': ['Clientes', '/clientes?aba=clientes'],
+    'Grupos e planos': ['Grupos', '/grupos-planos?aba=grupos'],
+    'Preços e serviços': ['Taxas e serviços', '/precos-servicos?aba=taxas'],
+    'Veículos': ['Veículos', '/veiculos'],
+  };
+  const [link, rota] = destinos[nome];
+  if (page.viewportSize()!.width < 768)
+    await page.getByRole('button', { name: 'Abrir menu', exact: true }).click();
+  await page.locator('.sidebar').getByRole('navigation', { name: 'Navegação cadastral' }).getByRole('link', { name: link, exact: true }).click();
+  await expect(page).toHaveURL(url => `${url.pathname}${url.search}` === rota);
+  if (page.viewportSize()!.width < 768) await expect(page.locator('.sidebar')).toBeHidden();
+  await expect(page.getByRole('heading', { name: nome === 'Clientes e condutores' ? 'Clientes' : nome, exact: true })).toBeVisible();
 }
 
 async function preencher(page: Page, dados: Record<string, string>): Promise<void> {

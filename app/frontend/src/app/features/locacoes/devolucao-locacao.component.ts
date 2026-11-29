@@ -16,6 +16,7 @@ import { AlugueisService, ContratoAluguel } from './alugueis.service';
 import { EntradaConclusaoDevolucao, EntradaDevolucao, PreviaDevolucao, ResultadoDevolucao } from './devolucao.contratos';
 import { ApuracaoDevolucaoComponent } from './apuracao-devolucao.component';
 import { SessaoService } from '../../core/sessao.service';
+import { LucideRotateCcw, LucideArrowLeft, LucideX } from '@lucide/angular';
 
 interface ModeloDevolucao { retornoLocal: string; hodometroFinal: string; litrosRestantes: string }
 
@@ -29,7 +30,8 @@ function milesimos(texto: string): bigint | null {
 
 @Component({
   selector: 'app-devolucao-locacao',
-  imports: [ShellCadastralComponent, RouterLink, FormField, MoedaBrlPipe, ResumoErroComponent, ApuracaoDevolucaoComponent, NgTemplateOutlet],
+  imports: [ShellCadastralComponent, RouterLink, FormField, MoedaBrlPipe, ResumoErroComponent, ApuracaoDevolucaoComponent, NgTemplateOutlet,
+    LucideRotateCcw, LucideArrowLeft, LucideX],
   templateUrl: './devolucao-locacao.component.html',
 })
 export class DevolucaoLocacaoComponent implements OnInit {
@@ -41,6 +43,10 @@ export class DevolucaoLocacaoComponent implements OnInit {
   private readonly consultaFinal = viewChild<ElementRef<HTMLDialogElement>>('consultaFinal');
   protected readonly recurso = signal<Recurso<ContratoAluguel> | null>(null);
   protected readonly carregando = signal(true);
+  protected repetirCarga(): void {
+    document.getElementById('titulo-devolucao')?.focus();
+    void this.carregar();
+  }
   protected readonly erroCarga = signal(false);
   protected readonly erro = signal<string | null>(null);
   protected readonly taxas = signal<TaxaServico[]>([]);
@@ -105,6 +111,8 @@ export class DevolucaoLocacaoComponent implements OnInit {
         ? { kind: 'litros', message: 'Informe de zero à capacidade contratada, com até três casas decimais.' } : null;
     });
   });
+
+  readonly verificarSaida = () => !this.navegacaoBloqueada();
 
   constructor() {
     effect(() => {

@@ -1,13 +1,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
 import { PrecosComponent } from './precos.component';
 import { PrecosService, SeguroVersionado, TipoSeguro } from './precos.service';
 
 describe('PrecosComponent', () => {
   let fixture: ComponentFixture<PrecosComponent>;
   let tela: HTMLElement;
+  let query: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   const originais = ['showModal', 'close'].map((nome) => [nome, Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, nome)] as const);
   const taxa = { id: 'taxa-1', nome: 'Assento sintético', preco: '18.123456', modalidade: 'Diaria' };
   const api = {
@@ -17,6 +19,7 @@ describe('PrecosComponent', () => {
 
   beforeEach(async () => {
     vi.resetAllMocks();
+    query = new BehaviorSubject(convertToParamMap({}));
     api.listarTaxas.mockResolvedValue({ items: [taxa], page: 1, pageSize: 20, total: 1 });
     api.taxa.mockResolvedValue({ dados: taxa, etag: '"v1"' });
     api.seguro.mockImplementation((tipo: TipoSeguro) => Promise.resolve({
@@ -37,8 +40,12 @@ describe('PrecosComponent', () => {
     });
     await TestBed.configureTestingModule({
       imports: [PrecosComponent],
-      providers: [provideZonelessChangeDetection(), provideRouter([]), { provide: PrecosService, useValue: api }],
+      providers: [
+        provideZonelessChangeDetection(), provideRouter([]), { provide: PrecosService, useValue: api },
+      ],
     }).compileComponents();
+    Object.defineProperty(TestBed.inject(ActivatedRoute), 'queryParamMap', { configurable: true, value: query });
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     fixture = TestBed.createComponent(PrecosComponent);
     tela = fixture.nativeElement;
     document.body.appendChild(tela);
@@ -59,6 +66,52 @@ describe('PrecosComponent', () => {
     await new Promise((resolve) => setTimeout(resolve, 10));
     await fixture.whenStable();
   }
+
+  it('seleciona seguros e combustíveis por query reutilizada sem reiniciar formulários ou roubar foco', async () => {
+    const aba = tela.querySelector<HTMLButtonElement>('#aba-taxas')!;
+    aba.focus();
+    query.next(convertToParamMap({ aba: 'seguros' }));
+    await estabilizar();
+    expect(tela.querySelector('#aba-seguros')?.getAttribute('aria-selected')).toBe('true');
+    await preencher('seguro-Cliente', '12,34');
+    query.next(convertToParamMap({ aba: 'combustiveis' }));
+    await estabilizar();
+    expect(tela.querySelector('#aba-combustiveis')?.getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(aba);
+    query.next(convertToParamMap({ aba: 'seguros' }));
+    await estabilizar();
+    expect(tela.querySelector<HTMLInputElement>('#seguro-Cliente')?.value).toBe('12,34');
+    query.next(convertToParamMap({ aba: 'invalida' }));
+    await estabilizar();
+    expect(tela.querySelector('#aba-taxas')?.getAttribute('aria-selected')).toBe('true');
+    expect(api.listarTaxas).toHaveBeenCalledTimes(1);
+  });
+
+  it('abre a configuração indicada pela query inicial', async () => {
+    fixture.destroy();
+    tela.remove();
+    query.next(convertToParamMap({ aba: 'combustiveis' }));
+    fixture = TestBed.createComponent(PrecosComponent);
+    tela = fixture.nativeElement;
+    document.body.appendChild(tela);
+    await estabilizar();
+    expect(tela.querySelector('#aba-combustiveis')?.getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('sincroniza a query de preços por clique e teclado preservando outras queries', async () => {
+    await clicar('#aba-seguros');
+    expect(TestBed.inject(Router).navigate).toHaveBeenLastCalledWith([], {
+      relativeTo: TestBed.inject(ActivatedRoute), queryParams: { aba: 'seguros' },
+      queryParamsHandling: 'merge', replaceUrl: true,
+    });
+    tela.querySelector('#aba-seguros')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+    await estabilizar();
+    expect(TestBed.inject(Router).navigate).toHaveBeenLastCalledWith([], {
+      relativeTo: TestBed.inject(ActivatedRoute), queryParams: { aba: 'combustiveis' },
+      queryParamsHandling: 'merge', replaceUrl: true,
+    });
+    expect(document.activeElement).toBe(tela.querySelector('#aba-combustiveis'));
+  });
 
   async function clicar(seletor: string): Promise<void> {
     const elemento = tela.querySelector<HTMLButtonElement>(seletor)!;
@@ -207,6 +260,13 @@ describe('PrecosComponent', () => {
     await estabilizar();
     expect(document.activeElement?.id).toBe('aba-seguros');
     expect(tela.querySelector('#aba-seguros')?.getAttribute('aria-selected')).toBe('true');
+    for (const [tecla, aba] of [['End', 'combustiveis'], ['ArrowRight', 'taxas'], ['ArrowLeft', 'combustiveis'], ['Home', 'taxas']]) {
+      tela.querySelector('[role="tab"][aria-selected="true"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: tecla, bubbles: true }));
+      await estabilizar();
+      expect(document.activeElement?.id).toBe(`aba-${aba}`);
+      expect(tela.querySelectorAll('[role="tab"][aria-selected="true"]')).toHaveLength(1);
+      expect(tela.querySelector(`#painel-${aba}`)?.hasAttribute('hidden')).toBe(false);
+    }
     await clicar('#aba-taxas');
     await clicar('#nova-taxa');
     // JSDOM não calcula layout; a ordem e a visibilidade reais são verificadas em Playwright.
@@ -217,5 +277,21 @@ describe('PrecosComponent', () => {
     primeiro.focus();
     primeiro.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }));
     expect(document.activeElement?.textContent).toContain('Salvar taxa ou serviço');
+  });
+
+  it('mantém seguro zero configurado sem ações artificiais e combustível ausente com ação de rodapé', async () => {
+    await clicar('#aba-seguros');
+    await preencher('seguro-Cliente', '0');
+    await enviar('formulario-seguros');
+    const seguro = tela.querySelector('article[aria-label="Seguro do cliente"]')!;
+    expect(seguro.querySelector('.card-badge')?.textContent).toContain('Configurado');
+    expect(seguro.classList.contains('card-nao-configurado')).toBe(false);
+    expect(seguro.querySelector('.card-preco')?.textContent).toContain('0,00');
+    expect(seguro.querySelector('button')).toBeNull();
+    await clicar('#aba-combustiveis');
+    const combustivel = tela.querySelector('article[aria-label="Gasolina"]')!;
+    expect(combustivel.classList.contains('card-nao-configurado')).toBe(true);
+    expect(combustivel.querySelector('footer button')?.textContent).toContain('Definir primeiro preço');
+    expect(combustivel.querySelector('ol')).toBeNull();
   });
 });

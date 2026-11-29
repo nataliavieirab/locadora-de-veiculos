@@ -1,4 +1,7 @@
-import { Component, computed, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
+import { Component, computed, DestroyRef, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { distinctUntilChanged, map } from 'rxjs';
 import { form, FormRoot, maxLength, required, validate } from '@angular/forms/signals';
 import { ShellCadastralComponent } from '../../shared/shell-cadastral.component';
 import { CampoTextoComponent } from '../../shared/campo-texto.component';
@@ -7,14 +10,19 @@ import { conterTabulacao, focarResumo } from '../../shared/foco';
 import { MoedaBrlPipe } from '../../shared/moeda-brl.pipe';
 import { ResumoErroComponent } from '../../shared/resumo-erro.component';
 import { Grupo, GruposPlanosService, ModalidadePlano, Pagina, Plano, Recurso } from './grupos-planos.service';
+import { LucideLayers, LucideCalendarDays, LucideGauge, LucideInfinity, LucidePencil, LucideTrash2, LucidePlus, LucideX } from '@lucide/angular';
 
 @Component({
   selector: 'app-grupos-planos',
-  imports: [FormRoot, ShellCadastralComponent, CampoTextoComponent, MoedaBrlPipe, ResumoErroComponent],
+  imports: [FormRoot, ShellCadastralComponent, CampoTextoComponent, MoedaBrlPipe, ResumoErroComponent,
+    LucideLayers, LucideCalendarDays, LucideGauge, LucideInfinity, LucidePencil, LucideTrash2, LucidePlus, LucideX],
   templateUrl: './grupos-planos.component.html',
 })
 export class GruposPlanosComponent implements OnInit {
   private readonly api = inject(GruposPlanosService);
+  private readonly rota = inject(ActivatedRoute);
+  private readonly roteador = inject(Router);
+  private readonly destruicao = inject(DestroyRef);
   private readonly editor = viewChild<ElementRef<HTMLDialogElement>>('editor');
   private grupoAtual: Recurso<Grupo> | null = null;
   private planoAtual: Recurso<Plano> | null = null;
@@ -37,6 +45,10 @@ export class GruposPlanosComponent implements OnInit {
   protected readonly modalidade = signal<ModalidadePlano>('Diario');
   protected readonly modalidades: ModalidadePlano[] = ['Diario', 'Controlado', 'Livre'];
   protected readonly rotulos: Record<ModalidadePlano, string> = { Diario: 'Diário', Controlado: 'Controlado', Livre: 'Livre' };
+  protected repetirCarga(): void {
+    document.getElementById('titulo-grupos')?.focus();
+    void this.carregar(this.pagina().page);
+  }
   private readonly modeloGrupo = signal({ nome: '' });
   private readonly modeloPlano = signal({ precoDiario: '', precoKm: '', franquiaDiariaKm: '', precoKmExcedente: '' });
 
@@ -110,6 +122,11 @@ export class GruposPlanosComponent implements OnInit {
   protected readonly salvando = computed(() => this.formularioGrupo().submitting() || this.formularioPlano().submitting());
 
   async ngOnInit(): Promise<void> {
+    this.rota.queryParamMap.pipe(
+      map((query) => query.get('aba') === 'planos' ? 'planos' as const : 'grupos' as const),
+      distinctUntilChanged(),
+      takeUntilDestroyed(this.destruicao),
+    ).subscribe((aba) => this.aba.set(aba));
     await this.carregar();
   }
 
@@ -130,7 +147,14 @@ export class GruposPlanosComponent implements OnInit {
 
   protected mudarAba(aba: 'grupos' | 'planos', teclado = false): void {
     this.aba.set(aba);
-    if (teclado) document.getElementById(`aba-${aba}`)?.focus();
+    void this.roteador.navigate([], {
+      relativeTo: this.rota, queryParams: { aba }, queryParamsHandling: 'merge', replaceUrl: true,
+    });
+    if (teclado) {
+      const controle = document.getElementById(`aba-${aba}`);
+      controle?.focus();
+      controle?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    }
   }
 
   protected teclaAba(evento: KeyboardEvent): void {
