@@ -1,0 +1,124 @@
+/* Integrações dos cadastros e operações: sem alcançar o shell ou a frota. */
+:is(app-grupos-planos, app-pessoas, app-precos, app-alugueis, app-devolucao-locacao) .modulo-conteudo {
+  min-width: 0; padding: 32px; color: var(--floresta);
+}
+.modulo-conteudo .breadcrumb, app-contratacao-locacao .breadcrumb {
+  color: var(--apoio); font-size: 14px; line-height: 1.45;
+}
+.modulo-conteudo .modulo-abas { margin: 0 0 24px; }
+.modulo-conteudo .cabecalho-linha > .botao { flex-shrink: 0; }
+.modulo-conteudo :is(.card-corpo, .card-cabecalho, dl, fieldset) { min-width: 0; }
+.modulo-conteudo .card-identidade { flex: 1 1 160px; }
+.modulo-conteudo .card-identidade > div { min-width: 0; }
+.modulo-conteudo .card-meta { margin-top: 4px; overflow-wrap: anywhere; }
+.modulo-conteudo .card-preco { margin-top: 16px; }
+.grupos-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--card-gap); align-items: start; }
+.grupo-modalidades { display: flex; flex-direction: column; padding: 0 var(--card-padding); }
+.modulo-conteudo .modalidade-integrada { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; margin: 0; padding: 24px 0; border: 0; border-bottom: 1px solid var(--divisoria); }
+.modulo-conteudo .modalidade-integrada:last-child { border-bottom: 0; }
+.modalidade-integrada .card-identidade { display: contents; }
+.modalidade-integrada .card-icone { grid-column: 1; grid-row: 1 / span 2; align-self: start; }
+.modalidade-integrada h3 { grid-column: 2; grid-row: 1; font-weight: 600; }
+.modalidade-integrada > p { grid-column: 2; }
+.modalidade-integrada :is(.card-condicao, .card-preco) { margin: 0; }
+.modalidade-integrada .card-condicao { grid-column: 2 / -1; }
+.modalidade-integrada .configurar-plano { grid-column: 3; grid-row: 1 / span 2; }
+.configurar-plano { min-height: 44px; font-size: 14px; padding: 10px 12px; }
+.planos-selecao { min-width: 0; padding: var(--card-padding); border: 1px solid var(--borda); border-radius: 16px; background: white; box-shadow: var(--sombra-superficie); }
+.planos-selecao > :is(h2, p, label, select) { margin-left: 0; }
+.modulo-conteudo .tabela-rolavel { margin-top: 16px; }
+.modulo-conteudo .tabela-rolavel table { font-size: 14px; }
+.modulo-conteudo .tabela-rolavel td { color: var(--apoio); }
+.modulo-conteudo .tabela-rolavel :is(strong, .font-semibold) { color: var(--floresta); }
+.modulo-conteudo .tabela-rolavel :is(th, td) { padding-inline: 16px; }
+:is(app-grupos-planos, app-pessoas, app-precos, app-alugueis) :is(.acao-editar, .acao-excluir) svg { stroke-width: 1.7px; }
+.pessoas-filtro { display: grid; gap: 8px; width: min(420px, 100%); margin-bottom: 24px; }
+.configuracoes-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--card-gap); align-items: start; }
+.seguros-formulario { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding: var(--card-padding); margin: 24px 0; border: 1px solid var(--borda); border-radius: 16px; background: white; box-shadow: var(--sombra-superficie); }
+.seguros-formulario > button { grid-column: 1 / -1; justify-self: start; }
+.combustivel-card { display: flex; flex-direction: column; }
+.combustivel-resumo { background: var(--salvia); border-bottom: 1px solid var(--borda); border-radius: 16px 16px 0 0; }
+.combustivel-resumo .card-cabecalho { border: 0; border-radius: inherit; }
+.modulo-conteudo .combustivel-resumo .card-preco { margin: 0; padding: 0 var(--card-padding) var(--card-padding); }
+.combustivel-historico { margin: 0; padding: var(--card-padding); list-style: none; }
+.combustivel-historico li { position: relative; display: grid; grid-template-columns: 8px minmax(0, 1fr); gap: 4px 12px; }
+.combustivel-historico li + li { margin-top: 24px; }
+.combustivel-historico li::before { content: ''; grid-column: 1; grid-row: 1; width: 6px; height: 6px; margin-top: 8px; border-radius: 50%; background: #bcc8bf; }
+.combustivel-historico li:first-child::before { background: var(--floresta); box-shadow: 0 0 0 4px var(--salvia); }
+.combustivel-historico li:not(:last-child)::after { content: ''; position: absolute; left: 2px; top: 24px; bottom: -16px; width: 1px; background: var(--borda); }
+.combustivel-historico :is(strong, small) { grid-column: 2; overflow-wrap: anywhere; }
+.combustivel-historico small { font-size: 12px; line-height: 1.35; color: var(--apoio-forte); }
+.alugueis-filtros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 24px; margin-bottom: 24px; border: 1px solid var(--borda); border-radius: 12px; background: white; box-shadow: var(--sombra-superficie); }
+.alugueis-filtros > div { min-width: 0; }
+.alugueis-filtros :is(input, select) { min-width: 0; }
+.alugueis-filtro-acoes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; padding-top: 16px; border-top: 1px solid var(--divisoria); }
+.alugueis-ocultos { margin-right: auto; cursor: pointer; }
+.alugueis-ocultos input { width: 16px; height: 16px; }
+.alugueis-ocultos:has(:checked) { background: var(--salvia); border-color: var(--controle-pressionado-borda); }
+.alugueis-ocultos:has(:focus-visible) { outline: var(--foco-contorno); outline-offset: 2px; box-shadow: var(--foco-halo); }
+.alugueis-acoes { flex-direction: column; align-items: flex-start; width: max-content; }
+.alugueis-acoes > button:not(.acao-editar) { white-space: nowrap; }
+app-contratacao-locacao { display: block; min-width: 0; }
+.contratacao-grade { display: grid; grid-template-columns: minmax(0, 1fr) 336px; gap: 24px; align-items: start; }
+.contratacao-grade > footer { grid-column: 1 / -1; }
+app-contratacao-locacao .cabecalho-acoes { gap: 16px; }
+.devolucao-voltar { min-width: 248px; }
+.devolucao-grade { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr); gap: 24px; align-items: start; }
+.devolucao-grade > footer { grid-column: 1 / -1; }
+:is(app-contratacao-locacao, app-devolucao-locacao) :is(form, section, aside, fieldset, dl, dl > div) { min-width: 0; }
+:is(app-contratacao-locacao, app-devolucao-locacao) :is(p, dd, strong) { overflow-wrap: anywhere; }
+:is(app-contratacao-locacao, app-devolucao-locacao) section.rounded-xl { border-color: var(--borda); border-radius: 12px; background: white; box-shadow: var(--sombra-superficie); }
+app-contratacao-locacao section.p-5, app-devolucao-locacao .devolucao-grade section.p-5 { padding: 24px; }
+app-contratacao-locacao fieldset > section > header { gap: 16px; margin-bottom: 24px; }
+app-contratacao-locacao fieldset > section > header > span { display: grid; place-items: center; min-width: 40px; height: 40px; border-radius: 8px; background: var(--salvia); }
+app-contratacao-locacao fieldset > section > header p { margin-top: 4px; }
+app-contratacao-locacao #planos-grupo { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+:is(app-contratacao-locacao, app-devolucao-locacao) button:not(.acao-editar, .acao-excluir) { min-height: 48px; }
+app-devolucao-locacao .devolucao-grade fieldset > section > header,
+app-devolucao-locacao .devolucao-grade fieldset > section > div { padding: 24px; }
+:is(app-grupos-planos, app-pessoas, app-precos) dialog.left-auto {
+  width: min(560px, 100%); max-width: 100%; overflow: hidden;
+}
+:is(app-grupos-planos, app-pessoas, app-precos) dialog.left-auto[open] {
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+}
+:is(app-grupos-planos, app-pessoas, app-precos) dialog.left-auto > div { min-height: 0; overflow-y: auto; }
+:is(app-grupos-planos, app-pessoas, app-precos) dialog.left-auto > footer { flex-wrap: wrap; }
+:is(app-grupos-planos, app-pessoas, app-precos) dialog.left-auto > :is(header, footer) button { min-height: 48px; }
+app-pessoas dialog [aria-label="Tipo de cliente"] > div { padding: 8px; gap: 8px; margin-bottom: 24px; }
+app-pessoas dialog [aria-label="Tipo de cliente"] button { background: transparent; }
+app-pessoas dialog [aria-label="Tipo de cliente"] button[aria-pressed="true"] { background: var(--floresta); color: white; border-color: var(--floresta); }
+.modulo-conteudo :is(.border-blue-200, .border-blue-300),
+:is(app-grupos-planos, app-pessoas, app-precos) dialog .border-blue-200 { border-color: var(--borda); }
+@media (max-width: 1279px) {
+  .grupos-grade, .planos-selecao > .grade-cards, .contratacao-grade { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1100px) {
+  .alugueis-filtros, .seguros-formulario { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .seguros-formulario { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1023px) { .devolucao-grade { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) {
+  :is(app-grupos-planos, app-pessoas, app-precos, app-alugueis, app-devolucao-locacao) .modulo-conteudo { padding: 24px; }
+  .configuracoes-grade, .alugueis-filtros { grid-template-columns: minmax(0, 1fr); }
+  .modulo-conteudo .modalidade-integrada { padding-block: 16px; }
+  .alugueis-filtros { padding: 16px; }
+  .seguros-formulario { gap: 16px; }
+  .seguros-formulario > button { width: 100%; }
+  .alugueis-acoes { max-width: 240px; }
+  .devolucao-voltar { min-width: min(248px, 100%); }
+  app-contratacao-locacao #planos-grupo { grid-template-columns: minmax(0, 1fr); }
+  app-contratacao-locacao section.p-5, app-devolucao-locacao .devolucao-grade section.p-5 { padding: 16px; }
+  app-devolucao-locacao .devolucao-grade fieldset > section > header,
+  app-devolucao-locacao .devolucao-grade fieldset > section > div { padding: 16px; }
+  app-contratacao-locacao fieldset > section > .grid,
+  app-devolucao-locacao .devolucao-grade fieldset > section > .grid,
+  app-pessoas dialog fieldset.grid { grid-template-columns: minmax(0, 1fr); }
+  app-contratacao-locacao fieldset > section > .grid > *,
+  app-devolucao-locacao .devolucao-grade fieldset > section > .grid > *,
+  app-pessoas dialog fieldset.grid > * { grid-column: 1 / -1; }
+}
+@media (max-width: 420px) {
+  .modulo-conteudo .modalidade-integrada { grid-template-columns: 36px minmax(0, 1fr); }
+  .modalidade-integrada .configurar-plano { grid-column: 1 / -1; grid-row: auto; width: 100%; }
+}
