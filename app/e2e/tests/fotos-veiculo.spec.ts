@@ -19,7 +19,9 @@ async function preparar(page: Page, request: APIRequestContext) {
     modelo: 'Horizonte', cor: 'Prata', ano: 2026, combustivel: 'Gasolina', capacidadeLitros: '50', grupoId } });
   expect(criado.status()).toBe(201);
   const id = (await criado.json()).id;
-  await page.getByRole('link', { name: 'Veículos', exact: true }).click();
+  if (page.viewportSize()!.width < 768)
+    await page.getByRole('button', { name: 'Abrir menu', exact: true }).click();
+  await page.locator('.sidebar').getByRole('navigation', { name: 'Navegação cadastral' }).getByRole('link', { name: 'Veículos', exact: true }).click();
   await page.getByRole('button', { name: 'Editar veículo FIC1A01', exact: true }).click();
   await expect(page.locator('#selecionar-foto')).toBeEnabled();
   const base64 = await page.evaluate(() => {

@@ -24,6 +24,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/frota/veiculos.component').then((modulo) => modulo.VeiculosComponent),
   },
   {
+    path: 'veiculos/:id',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/frota/veiculo-detalhe.component').then((modulo) => modulo.VeiculoDetalheComponent),
+  },
+  {
     path: 'clientes',
     canActivate: [authGuard],
     loadComponent: () => import('./features/pessoas/pessoas.component').then((modulo) => modulo.PessoasComponent),

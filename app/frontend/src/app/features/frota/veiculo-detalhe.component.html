@@ -1,0 +1,43 @@
+<app-shell-cadastral conteudoId="conteudo-veiculo-detalhe">
+  <main id="conteudo-veiculo-detalhe" class="frota-conteudo">
+    <header class="cabecalho-pagina">
+      <p class="breadcrumb tipo-olho">Cadastros / Veículos / {{ veiculo()?.placa || 'Consulta' }}</p>
+      <div class="cabecalho-linha">
+        <div class="cabecalho-identidade">
+          <div class="cabecalho-titulo"><svg lucideCarFront class="icone icone-titulo" aria-hidden="true"></svg><h1 id="titulo-veiculo-detalhe" tabindex="-1">{{ titulo() }}</h1></div>
+          <p class="cabecalho-descricao">Consulta somente leitura do cadastro.</p>
+        </div>
+        <a routerLink="/veiculos" class="botao botao-secundario frota-voltar"><svg lucideArrowLeft class="icone icone-acao" aria-hidden="true"></svg>Voltar para veículos</a>
+      </div>
+    </header>
+    @if (carregando()) { <p class="estado-vazio" role="status">Carregando veículo…</p> }
+    @else if (indisponivel()) { <p class="estado-erro" role="alert">Veículo não disponível para consulta.</p> }
+    @else if (erro()) { <div class="estado-erro" role="alert"><p>{{ erro() }}</p><button type="button" class="botao botao-secundario" (click)="carregar(true)">Tentar novamente</button></div> }
+    @else if (veiculo(); as dados) {
+      <div class="frota-detalhe-grade">
+        <section class="frota-detalhe-card" aria-labelledby="dados-veiculo">
+          <h2 id="dados-veiculo">Dados do veículo</h2>
+          <dl>
+            <div><dt>ID</dt><dd>{{ dados.id }}</dd></div>
+            <div><dt>Placa</dt><dd>{{ dados.placa }}</dd></div>
+            <div><dt>Marca</dt><dd>{{ dados.marca }}</dd></div>
+            <div><dt>Modelo</dt><dd>{{ dados.modelo }}</dd></div>
+            <div><dt>Cor</dt><dd>{{ dados.cor }}</dd></div>
+            <div><dt>Ano</dt><dd>{{ dados.ano }}</dd></div>
+            <div><dt>Combustível</dt><dd>{{ combustiveis[dados.combustivel] }}</dd></div>
+            <div><dt>Capacidade</dt><dd>{{ dados.capacidadeLitros.replace('.', ',') }} litros</dd></div>
+            <div><dt>Grupo</dt><dd>{{ grupo() }}</dd></div>
+          </dl>
+        </section>
+        <section class="frota-detalhe-card" aria-labelledby="foto-veiculo">
+          <h2 id="foto-veiculo">Foto do veículo</h2>
+          @if (!dados.foto) { <div class="estado-vazio"><h3>Veículo sem foto</h3><p>A ausência de foto não impede o uso do veículo.</p></div> }
+          @else if (carregandoFoto()) { <p class="estado-vazio" role="status">Carregando foto…</p> }
+          @else if (erroFoto()) { <div class="estado-erro" role="alert"><h3>Não foi possível carregar a foto</h3><p>Os dados do veículo continuam disponíveis.</p><button type="button" class="botao botao-secundario" (click)="carregarFoto(true)">Tentar novamente</button></div> }
+          @else if (imagem(); as url) { <figure><img [src]="url" [alt]="'Foto do veículo ' + dados.placa" (error)="falharImagem()" /><figcaption>Fotografia privada obtida pela API autenticada.</figcaption></figure> }
+        </section>
+      </div>
+    }
+    <p class="frota-nota">Criar e editar continuam no drawer da listagem. A foto permanece opcional e privada.</p>
+  </main>
+</app-shell-cadastral>

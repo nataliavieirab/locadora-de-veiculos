@@ -1,4 +1,4 @@
-import { Component, computed, effect, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
+import { Component, computed, DestroyRef, effect, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { form, FormField, FormRoot, maxLength, required, validate } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { ShellCadastralComponent } from '../../shared/shell-cadastral.component';
@@ -9,6 +9,7 @@ import { ResumoErroComponent } from '../../shared/resumo-erro.component';
 import { Grupo, Pagina, Recurso } from './grupos-planos.service';
 import { Combustivel, Veiculo, VeiculosService } from './veiculos.service';
 import { FotoVeiculoComponent } from './foto-veiculo.component';
+import { LucideCarFront, LucidePlus, LucideEye, LucidePencil, LucideTrash2, LucideX } from '@lucide/angular';
 
 const vazio = () => ({
   placa: '', marca: '', cor: '', modelo: '', combustivel: 'Gasolina', capacidadeLitros: '', ano: '', grupoId: '',
@@ -16,11 +17,13 @@ const vazio = () => ({
 
 @Component({
   selector: 'app-veiculos',
-  imports: [RouterLink, ShellCadastralComponent, FormRoot, FormField, CampoTextoComponent, ResumoErroComponent, FotoVeiculoComponent],
+  imports: [RouterLink, ShellCadastralComponent, FormRoot, FormField, CampoTextoComponent, ResumoErroComponent, FotoVeiculoComponent,
+    LucideCarFront, LucidePlus, LucideEye, LucidePencil, LucideTrash2, LucideX],
   templateUrl: './veiculos.component.html',
 })
 export class VeiculosComponent implements OnInit {
   private readonly api = inject(VeiculosService);
+  private readonly destruicao = inject(DestroyRef);
   private readonly editor = viewChild<ElementRef<HTMLDialogElement>>('editor');
   private readonly fotoEditor = viewChild(FotoVeiculoComponent);
   protected readonly cadastroNovo = signal(true);
@@ -41,6 +44,8 @@ export class VeiculosComponent implements OnInit {
   protected readonly grupos = signal<Grupo[]>([]);
   protected readonly filtro = signal('');
   protected readonly agrupado = signal(false);
+  protected readonly somenteDisponiveis = signal(false);
+  protected readonly totalPaginas = computed(() => Math.max(1, Math.ceil(this.pagina().total / this.pagina().pageSize)));
   protected readonly carregando = signal(true);
   protected readonly erroLista = signal<string | null>(null);
   protected readonly erroEditor = signal<string | null>(null);
@@ -151,19 +156,19 @@ export class VeiculosComponent implements OnInit {
     await this.carregar();
   }
 
-  protected async carregar(page = 1): Promise<void> {
+  protected async carregar(page = 1, preservarFoco = false): Promise<void> {
     const consulta = ++this.consulta;
     this.carregando.set(true);
     this.erroLista.set(null);
     try {
-      const [pagina, grupos] = await Promise.all([this.api.listar(page, this.filtro()), this.api.listarGrupos()]);
-      if (consulta !== this.consulta) return;
+      const [pagina, grupos] = await Promise.all([this.api.listar(page, this.filtro(), this.somenteDisponiveis()), this.api.listarGrupos()]);
+      if (consulta !== this.consulta || this.destruicao.destroyed) return;
       this.pagina.set(pagina);
       this.grupos.set(grupos);
     } catch (erro) {
-      if (consulta !== this.consulta) return;
+      if (consulta !== this.consulta || this.destruicao.destroyed) return;
       this.erroLista.set(problemaCadastro(erro).title!);
-      await focarResumo('erro-lista-veiculos');
+      if (!preservarFoco) await focarResumo('erro-lista-veiculos');
     } finally {
       if (consulta === this.consulta) this.carregando.set(false);
     }
@@ -171,7 +176,23 @@ export class VeiculosComponent implements OnInit {
 
   protected async filtrar(evento?: Event): Promise<void> {
     this.filtro.set(evento ? (evento.target as HTMLSelectElement).value : '');
+    if (!evento) this.somenteDisponiveis.set(false);
     await this.carregar();
+  }
+
+  protected async filtrarDisponiveis(evento: Event): Promise<void> {
+    this.somenteDisponiveis.set((evento.target as HTMLInputElement).checked);
+    await this.carregar();
+  }
+
+  protected async tentarNovamente(): Promise<void> {
+    document.getElementById('titulo-veiculos')?.focus();
+    await this.carregar(this.pagina().page, true);
+  }
+
+  protected async paginar(page: number): Promise<void> {
+    document.getElementById('titulo-veiculos')?.focus();
+    await this.carregar(page, true);
   }
 
   protected alternarAgrupamento(evento: Event): void {
