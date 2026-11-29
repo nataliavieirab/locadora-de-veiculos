@@ -39,6 +39,11 @@ A tabela SHALL apresentar placa, condutor, modalidade, retorno previsto e totalC
 - **WHEN** o administrador escolhe Nova locação, Ver todas as locações ou Registrar devolução
 - **THEN** abre /alugueis/nova, /alugueis ou a lista em EmAberto, respectivamente, sem iniciar devolução sem selecionar contrato
 
+#### Scenario: Resumir a lista sem limitar os indicadores
+- **WHEN** a consulta completa encontra mais aluguéis em aberto do que o tamanho padrão de página já utilizado pela listagem
+- **THEN** a tabela mostra somente a primeira página, com até 20 itens na ordem retornada pela API, indicação “Exibindo X de Y” e acesso a “Ver todas as locações”, sem novos controles de paginação, filtro ou ordenação no painel
+- **AND** os indicadores continuam usando todas as páginas necessárias; o resumo da tabela não limita as contagens
+
 ### Requirement: F6-VG-04 — Estados e falha parcial explícitos
 O painel SHALL distinguir zero, vazio, carregamento e erro. Falha ao percorrer páginas MUST aparecer como erro e MUST NOT apresentar acumulado parcial como total completo.
 

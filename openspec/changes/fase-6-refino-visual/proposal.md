@@ -1,5 +1,11 @@
 # Proposal
 
+## Preparação anterior ao Apply — 28/11/2026
+
+Via `question`, a solicitante aprovou integralmente todos os protótipos da change, inclusive as seis composições antes pendentes. Autorizou preservar o estado em commits locais separados, reconciliar estes artefatos e criar a retomada, iniciar somente o SQL Server existente pelo preflight e revisar o plano de verificações, sem implementação, push ou Apply. A aprovação dos protótipos não é aceite da aplicação nem aprovação inferida da SDD reconciliada.
+
+No produto, manter a logo SVG (2) e usar `@lucide/angular` para ícones. Não foi autorizada a incorporação de recursos nos HTMLs: referências locais em `icons/`, `assets/` e na documentação continuam uma divergência do requisito de arquivo único do schema, registrada na retomada. Os arquivos aprovados foram preservados sem alterações nesta preparação.
+
 ## Why
 
 A interface precisa adotar a identidade Vértice e o sistema visual já definido no PRD, no TDD e nas referências Figma, sem redesenhar regras e jornadas existentes. A F6 entrega refinamento e aceite exclusivamente locais; não constitui publicação nem conclusão da v1.
@@ -23,8 +29,8 @@ A interface precisa adotar a identidade Vértice e o sistema visual já definido
 - Todas as ações existentes de Editar e Excluir SHALL seguir os botões dos cards de `grupos-planos.html`, inclusive nas colunas de ações das tabelas e no drawer de consulta de aluguel: Editar branco com borda discreta e texto floresta; Excluir transparente com texto vermelho; ícone de 18 px, texto de 14 px semibold, raio de 8 px e alvo mínimo de 44 px. Compartilhar geometria, estados e foco conforme decisão 6.4 do design e F6-IN-05/06/07/08/10, preservando rótulos, bloqueios e handlers. Não alterar Visualizar/Consultar/Configurar/Ocultar nem criar ações ausentes. Revisão dos protótipos autorizada pela solicitante após aprovação do planejamento; obrigação futura de 1.3/1.4/1.5, 4.x/5.x e 6.4, sem iniciar Apply ou concluir tarefas.
 - Na lista de aluguéis, manter o checkbox “Incluir Ocultos” com o estilo de botão secundário de “Agrupar por grupo” da frota e restaurar os textos “Limpar Filtros” e “Aplicar Filtros”. Os três controles ficam na linha abaixo dos campos, com separador, checkbox à esquerda e ações à direita, permitindo quebra responsiva legível. Esta composição substitui a orientação anterior de ações na mesma linha dos campos e é obrigatória no Apply (F6-IN-06/07, tarefa 5.4), sem mudar filtros ou regras de consulta.
 - Na devolução, padronizar “Voltar para aluguéis” com o botão secundário e a posição no cabeçalho de `veiculo-detalhe.html`; ampliar a prévia e reduzir o formulário, mantendo o formulário ligeiramente mais largo (52%/48% do espaço útil em duas colunas). Refinamento de apresentação obrigatório no Apply (F6-IN-07, tarefa 5.6), sem reorganizar o fluxo.
-- Doze protótipos HTML autocontidos já existentes: onze superfícies de produto e o padrão `listagem-drawer.html`. Revisados: login, registro, visão geral, veículos/lista, veículos/detalhe e o padrão. Shell aprovado em `visao-geral.html` e propagado aos nove outros HTMLs autenticados. As seis composições de grupos/planos, pessoas/vínculos, preços, aluguéis, contratação e devolução estão geradas, mas sua revisão integral continua pendente; não criar duplicatas por estado ou aba. PNG são fonte visual, não substitutos desses HTML. O procedimento está em `plano-prototipos.md`.
-- Plano de 36 tarefas de implementação, em seis blocos, com verificação dirigida e uma única execução completa do Playwright na tarefa 6.1. A cobertura dos protótipos fica fora dessas tarefas.
+- Doze protótipos HTML existentes e integralmente aprovados via `question`: onze superfícies de produto e o padrão `listagem-drawer.html`. Incluem grupos/planos, pessoas/vínculos, preços, aluguéis, contratação e devolução. Shell aprovado em `visao-geral.html` e propagado aos nove outros HTMLs autenticados. Permanecem referências a SVGs locais, portanto não são arquivos únicos autocontidos conforme o schema; não criar duplicatas por estado ou aba. PNG são fonte visual, não substitutos desses HTML. O procedimento está em `plano-prototipos.md`.
+- Plano de 36 tarefas de implementação, em seis blocos, com verificação dirigida, build frontend por bloco com alteração produtiva e uma única execução de toda a suíte Playwright produtiva na tarefa 6.1, excluindo por filtro os dois testes históricos de protótipos, sem apagá-los. Adaptar testes existentes para navegação mobile/queries/títulos e cobertura real de painel/detalhe, sem nova suíte. A passagem manual por teclado precede o aceite 6.5. A cobertura dos protótipos fica fora dessas tarefas.
 
 ## Capabilities
 
@@ -43,4 +49,4 @@ Implementação futura restrita ao frontend em `app/`: estilos globais, recursos
 
 Fora do recorte: busca textual, tipo de cliente, ordenação por coluna, detalhe de cliente, contratação em três passos, reorganização da devolução, resumo único, enriquecimento de aluguéis, listagem `GET /planos?grupoId`, publicação e provisionamento. Commit, push, PR, Sync e Archive não integram esta sessão de planejamento.
 
-A aprovação integral da SDD espera a revisão das composições ainda pendentes. A aprovação do shell e o status completo do OpenSpec não a substituem, nem autorizam o Apply. O Apply começa somente com autorização explícita.
+Os protótipos estão integralmente aprovados; a SDD reconciliada ainda deve receber aprovação explícita, com tratamento da divergência de autocontenção. O status completo do OpenSpec não substitui esses gates. O Apply começa somente com autorização explícita em sessão futura.
