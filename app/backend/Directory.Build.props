@@ -7,4 +7,10 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
+
+  <!-- Projetos de src participam do restore padrão e do empacotamento Windows. -->
+  <PropertyGroup Condition="'$([MSBuild]::NormalizeDirectory($(MSBuildProjectDirectory), ..))' == '$([MSBuild]::NormalizeDirectory($(MSBuildThisFileDirectory), src))'">
+    <NuGetLockFilePath Condition="'$(RuntimeIdentifiers)' == 'win-x64' Or '$(RuntimeIdentifier)' == 'win-x64'">$(MSBuildProjectDirectory)/packages.win-x64.lock.json</NuGetLockFilePath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);**/packages.win-x64.lock.json</DefaultItemExcludes>
+  </PropertyGroup>
 </Project>
