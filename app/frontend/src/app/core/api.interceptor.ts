@@ -3,14 +3,14 @@ import { inject } from '@angular/core';
 import { URL_API } from './configuracao';
 import { MemoriaSessao } from './memoria-sessao';
 
-export const apiInterceptor: HttpInterceptorFn = (req, next) => {
+export const criarInterceptorApi = (origem: string): HttpInterceptorFn => (req, next) => {
   let destino: URL;
   try {
-    destino = new URL(req.url, globalThis.location?.origin ?? URL_API);
+    destino = new URL(req.url, globalThis.location?.origin ?? origem);
   } catch {
     return next(req);
   }
-  if (destino.origin !== new URL(URL_API).origin || !destino.pathname.startsWith('/api/v1/')) {
+  if (destino.origin !== new URL(origem).origin || !destino.pathname.startsWith('/api/v1/')) {
     return next(req);
   }
 
@@ -25,3 +25,5 @@ export const apiInterceptor: HttpInterceptorFn = (req, next) => {
     }),
   );
 };
+
+export const apiInterceptor = criarInterceptorApi(URL_API);

@@ -1,7 +1,7 @@
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { apiInterceptor } from './api.interceptor';
+import { apiInterceptor, criarInterceptorApi } from './api.interceptor';
 import { authGuard } from './auth.guard';
 import { MemoriaSessao } from './memoria-sessao';
 import { URL_API } from './configuracao';
@@ -52,5 +52,31 @@ describe('Isolamento de sessão no frontend', () => {
     expect(TestBed.inject(Router).serializeUrl(destino)).toBe('/entrar');
     TestBed.inject(MemoriaSessao).accessToken.set('novo-token');
     expect(TestBed.runInInjectionContext(() => authGuard({} as never, {} as never))).toBe(true);
+  });
+});
+
+describe('Interceptor com origem HTTPS produtiva', () => {
+  const origem = 'https://locadora-sintetica.azurewebsites.net';
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(withInterceptors([criarInterceptorApi(origem)])), provideHttpClientTesting()],
+    });
+    TestBed.inject(MemoriaSessao).accessToken.set('token-apenas-memoria');
+  });
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
+  it.each([
+    [`${origem}/api/v1/veiculos`, true],
+    [`${origem}.externo.invalid/api/v1/veiculos`, false],
+    [`${origem}:444/api/v1/veiculos`, false],
+    ['http://locadora-sintetica.azurewebsites.net/api/v1/veiculos', false],
+    [`${origem}/api/v10/veiculos`, false],
+    [`${origem}/api/v1/../../publico`, false],
+    ['https://externo.invalid/api/v1/veiculos', false],
+  ])('limita bearer à origem/caminho: %s', (url, autorizado) => {
+    TestBed.inject(HttpClient).get(url).subscribe();
+    const pedido = TestBed.inject(HttpTestingController).expectOne(url);
+    expect(pedido.request.headers.has('Authorization')).toBe(autorizado);
+    expect(pedido.request.withCredentials).toBe(false);
+    pedido.flush({});
   });
 });

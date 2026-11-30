@@ -1,0 +1,56 @@
+name: Frontend manual
+'on':
+  workflow_dispatch:
+    inputs:
+      backend_run_id:
+        description: Execução backend publicada com health aprovado no mesmo SHA
+        required: true
+        type: string
+      backend_compativel_aprovado:
+        description: Compatibilidade e publicação frontend autorizadas pelo operador
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: locadora-frontend-producao
+  cancel-in-progress: false
+jobs:
+  publicar:
+    if: ${{ github.ref == 'refs/heads/main' && inputs.backend_compativel_aprovado && vars.F7_PUBLICACAO_LIBERADA == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Conferir evidência backend antes do build e token SWA
+        env:
+          LOCADORA_BACKEND_RUN_ID: ${{ inputs.backend_run_id }}
+          GH_TOKEN: ${{ github.token }}
+        run: python app/frontend/scripts/conferir_backend.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: app/frontend/.node-version
+      - name: Compilar origem pública e verificar saída
+        working-directory: app/frontend
+        env:
+          URL_API_PUBLICA: ${{ vars.LOCADORA_API_ORIGEM }}
+        run: |
+          npm ci
+          npm run build
+          node scripts/verificar-bundle.mjs
+      - name: Upload somente estático já compilado
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.LOCADORA_SWA_DEPLOY_TOKEN }}
+          action: upload
+          app_location: app/frontend/dist/frontend/browser
+          api_location: ''
+          output_location: ''
+          skip_app_build: true
+          skip_api_build: true
+          production_branch: main

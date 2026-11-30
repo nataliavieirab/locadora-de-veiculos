@@ -1,4 +1,4 @@
-export const URL_API = 'http://127.0.0.1:5285';
+export { URL_API } from './origem-api';
 
 export const MENSAGEM_CREDENCIAL = 'Não foi possível entrar. Verifique os dados e tente de novo.';
 export const MENSAGEM_LIMITE = 'Não foi possível entrar agora. Tente de novo em instantes.';

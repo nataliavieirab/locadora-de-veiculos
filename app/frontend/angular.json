@@ -31,6 +31,15 @@
           },
           "configurations": {
             "production": {
+              "define": {
+                "ORIGEM_API_PUBLICA": "\"\""
+              },
+              "fileReplacements": [
+                {
+                  "replace": "src/app/core/origem-api.ts",
+                  "with": "src/app/core/origem-api.production.ts"
+                }
+              ],
               "budgets": [
                 {
                   "type": "initial",

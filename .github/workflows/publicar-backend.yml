@@ -1,0 +1,128 @@
+name: Backend manual
+'on':
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: Publicar após autorização operacional separada
+        type: boolean
+        default: false
+      gates_aprovados:
+        description: Blocos 1–4 e oferta/destino revisados pelo operador
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: locadora-backend-producao
+  cancel-in-progress: false
+jobs:
+  empacotar:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: app/backend/global.json
+      - name: Pacote e inventário do mesmo SHA
+        shell: pwsh
+        run: ./app/backend/operacao/empacotar-windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backend-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/locadora-pacote/api.zip
+            ${{ runner.temp }}/locadora-pacote/api.sha256
+          retention-days: 1
+          if-no-files-found: error
+  publicar:
+    needs: empacotar
+    if: ${{ inputs.publicar && inputs.gates_aprovados && github.ref == 'refs/heads/main' && needs.empacotar.result == 'success' && vars.F7_PUBLICACAO_LIBERADA == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AZURE_CORE_OUTPUT: none
+      LOCADORA_OPERACAO_AUTORIZADA: 'true'
+      LOCADORA_SQL_RESOURCE_ID: ${{ vars.LOCADORA_SQL_RESOURCE_ID }}
+      LOCADORA_FIREWALL_DIARIO: ${{ runner.temp }}/firewall-${{ github.run_id }}-${{ github.run_attempt }}.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: backend-${{ github.sha }}
+          path: ${{ runner.temp }}/backend
+      - name: Conferir pacote transferido
+        working-directory: ${{ runner.temp }}/backend
+        run: |
+          sha256sum --check api.sha256
+          unzip -q api.zip -d api
+          python "$GITHUB_WORKSPACE/app/backend/operacao/verificar-pacote.py" api
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: app/backend/global.json
+      - name: Compilar somente manutenção antes de acessar Azure
+        run: dotnet build app/backend/operacao/banco-producao/Locadora.Manutencao.csproj -c Release -p:RestoreLockedMode=true
+      - id: login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - id: firewall
+        name: Abrir regra própria
+        run: python app/backend/operacao/firewall_temporario.py abrir
+      - id: manutencao
+        name: Migrations e validação runtime (sem retry do job)
+        env:
+          LOCADORA_MANUTENCAO_AMBIENTE: Production
+          LOCADORA_MANUTENCAO_SERVIDOR_AUTORIZADO: ${{ vars.LOCADORA_SQL_HOST }}
+          LOCADORA_MANUTENCAO_BANCO_AUTORIZADO: ${{ vars.LOCADORA_SQL_BANCO }}
+          LOCADORA_MANUTENCAO_CONEXAO: ${{ secrets.LOCADORA_MANUTENCAO_CONEXAO }}
+          LOCADORA_RUNTIME_CONEXAO: ${{ secrets.LOCADORA_RUNTIME_CONEXAO }}
+        run: |
+          sleep 30
+          dotnet app/backend/operacao/banco-producao/bin/Release/net10.0/Locadora.Manutencao.dll
+      - id: cleanup
+        name: Remover e confirmar regra própria mesmo após falha
+        if: ${{ always() && steps.login.outcome == 'success' && steps.firewall.outcome != 'skipped' }}
+        run: python app/backend/operacao/firewall_temporario.py limpar
+      - id: configuracao
+        name: Mesclar configuração sem imprimir payload
+        if: ${{ success() && steps.manutencao.outcome == 'success' && steps.cleanup.outcome == 'success' }}
+        env:
+          LOCADORA_CONFIGURACAO_AUTORIZADA: 'true'
+          LOCADORA_APP_RESOURCE_ID: ${{ vars.LOCADORA_APP_RESOURCE_ID }}
+          LOCADORA_APP_NOME: ${{ vars.LOCADORA_APP_NOME }}
+          LOCADORA_APP_SETTINGS_JSON: ${{ secrets.LOCADORA_APP_SETTINGS_JSON }}
+          LOCADORA_RUNTIME_CONEXAO: ${{ secrets.LOCADORA_RUNTIME_CONEXAO }}
+        run: python app/backend/operacao/configurar_publicacao.py
+      - id: deploy
+        name: Publicar exatamente o ZIP inspecionado
+        if: ${{ success() && steps.configuracao.outcome == 'success' && steps.cleanup.outcome == 'success' }}
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.LOCADORA_APP_NOME }}
+          package: ${{ runner.temp }}/backend/api.zip
+      - id: health
+        name: Health finito não equivale a homologação
+        env:
+          LOCADORA_API_ORIGEM: ${{ vars.LOCADORA_API_ORIGEM }}
+        run: python app/backend/operacao/health_publicacao.py
+      - name: Registrar estado parcial sem payload
+        if: ${{ always() }}
+        env:
+          RESULTADO_SQL: ${{ steps.manutencao.outcome }}
+          RESULTADO_CLEANUP: ${{ steps.cleanup.outcome }}
+          RESULTADO_CONFIG: ${{ steps.configuracao.outcome }}
+          RESULTADO_DEPLOY: ${{ steps.deploy.outcome }}
+          RESULTADO_HEALTH: ${{ steps.health.outcome }}
+        run: python app/backend/operacao/resumir_publicacao.py
