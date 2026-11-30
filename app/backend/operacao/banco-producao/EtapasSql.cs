@@ -12,10 +12,10 @@ public sealed class EtapasSql(ConfiguracaoManutencao configuracao) : IEtapasManu
     public async Task AbrirAsync(CancellationToken token)
     {
         try { await _manutencao.OpenAsync(token); }
-        catch (SqlException erro) when (erro.Number == AberturaIndisponivelException.NumeroSql)
+        catch (SqlException erro) when (AberturaIndisponivelException.PodeRepetir(erro.Number))
         {
             await _manutencao.CloseAsync();
-            throw new AberturaIndisponivelException();
+            throw new AberturaIndisponivelException(erro.Number);
         }
     }
 

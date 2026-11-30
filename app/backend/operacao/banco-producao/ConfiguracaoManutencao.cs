@@ -13,7 +13,7 @@ public sealed class ConfiguracaoManutencao
 
     private ConfiguracaoManutencao(SqlConnectionStringBuilder manutencao, SqlConnectionStringBuilder runtime)
     {
-        // Desabilita reconexões implícitas do driver: só a abertura 40613 tem retry explícito.
+        // A manutenção controla as novas tentativas de abertura; o driver não repete por conta própria.
         manutencao.ConnectRetryCount = runtime.ConnectRetryCount = 0;
         manutencao.Pooling = runtime.Pooling = false;
         ConexaoManutencao = manutencao.ConnectionString;

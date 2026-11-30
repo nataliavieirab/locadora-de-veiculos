@@ -54,7 +54,7 @@ Matriz delimitada pelos acessos atuais:
 
 Tabela/coluna exata do grant acompanha o mapeamento e os comandos EF atuais, com teste de permissões reais antes de publicar; isso é materialização da matriz, não licença para escolher roles amplas. Falta de grant interrompe a manutenção/validação, não inicia ampliação automática. Grant de auditoria/OUTPUT e lock exigem teste real, não somente revisão de SQL.
 
-Retry de disponibilidade apenas para abertura da conexão: até duas reconexões em SQL 40613, 15/30 s, como a referência. Não envolver migrations já iniciadas em retry cego. Falha após commit de manutenção é estado parcial durável. Usuário existente não tem senha trocada silenciosamente; rotação é procedimento manual coordenado, sem registrar valor ou comando sensível. Há risco residual de tracing do CREATE USER no SQL.
+Retry de disponibilidade apenas para abrir a conexão de manutenção: até duas reconexões, após 15 e 30 s, para SQL `40613` ou timeout `-2` observado em 5.4. O limite é compartilhado entre os códigos. Cancelamento, outros erros e qualquer falha após a abertura, inclusive no login de runtime, não são repetidos. Falha após commit de manutenção é estado parcial durável. Usuário existente não tem senha trocada silenciosamente; rotação é procedimento manual coordenado, sem registrar valor ou comando sensível. Há risco residual de tracing do CREATE USER no SQL.
 
 Alternativa: identidade gerenciada pode eliminar a senha e não implica serviço pago, mas foi preterida pela simplicidade/semelhança com a referência. OIDC de publicação é outra identidade e não decide autenticação SQL.
 

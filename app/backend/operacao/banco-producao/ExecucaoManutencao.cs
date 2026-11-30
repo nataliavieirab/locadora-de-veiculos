@@ -11,9 +11,11 @@ public interface IEtapasManutencao
     Task ValidarRuntimeAsync(CancellationToken token);
 }
 
-public sealed class AberturaIndisponivelException : Exception
+public sealed class AberturaIndisponivelException(int numeroSql) : Exception
 {
-    public const int NumeroSql = 40613;
+    public int NumeroSql { get; } = numeroSql;
+
+    public static bool PodeRepetir(int numeroSql) => numeroSql is 40613 or -2;
 }
 
 public static class ExecucaoManutencao
@@ -27,11 +29,12 @@ public static class ExecucaoManutencao
         {
             for (var tentativa = 0; ; tentativa++)
             {
+                token.ThrowIfCancellationRequested();
                 try { await etapas.AbrirAsync(token); break; }
-                catch (AberturaIndisponivelException) when (tentativa < 2)
+                catch (AberturaIndisponivelException erro) when (tentativa < 2 && !token.IsCancellationRequested)
                 {
                     var segundos = 15 * (tentativa + 1);
-                    await saida.WriteLineAsync($"Abertura SQL: código {AberturaIndisponivelException.NumeroSql}; nova tentativa em {segundos} s.");
+                    await saida.WriteLineAsync($"Abertura SQL: código {erro.NumeroSql}; nova tentativa em {segundos} s.");
                     await esperar(TimeSpan.FromSeconds(segundos), token);
                 }
             }
@@ -53,7 +56,7 @@ public static class ExecucaoManutencao
             int? numeroSql = erro switch
             {
                 SqlException sql => sql.Number,
-                AberturaIndisponivelException => AberturaIndisponivelException.NumeroSql,
+                AberturaIndisponivelException abertura => abertura.NumeroSql,
                 _ => null
             };
             await saida.WriteLineAsync($"Falha sanitizada na fase: {fase}. " +
