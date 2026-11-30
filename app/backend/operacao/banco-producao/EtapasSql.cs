@@ -12,11 +12,15 @@ public sealed class EtapasSql(ConfiguracaoManutencao configuracao) : IEtapasManu
     public async Task AbrirAsync(CancellationToken token)
     {
         try { await _manutencao.OpenAsync(token); }
-        catch (SqlException erro) when (erro.Number == 40613)
+        catch (SqlException erro) when (erro.Number == AberturaIndisponivelException.NumeroSql)
         {
             await _manutencao.CloseAsync();
             throw new AberturaIndisponivelException();
         }
+    }
+
+    public async Task ValidarDestinoAsync(CancellationToken token)
+    {
         await using var comando = _manutencao.CreateCommand();
         comando.CommandText = "SELECT CASE WHEN DB_NAME()=@banco AND SERVERPROPERTY('EngineEdition')=5 THEN 1 ELSE 0 END";
         comando.Parameters.AddWithValue("@banco", configuracao.Banco);

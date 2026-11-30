@@ -62,11 +62,14 @@ Não há tentativa de “corrigir” senha ou ampliar grants fora da matriz.
 `CREATE USER` pode ser capturado por tracing SQL administrativo: é risco residual,
 não garantia de que o segredo jamais exista na infraestrutura do provedor.
 
-Falha retorna código 1 e fase sanitizada, sem mensagem SQL, stack, inner
-exception, usuário, conexão ou senha; sucesso retorna 0. O aviso de estado parcial
-é conservador. Migrations confirmadas, usuário criado ou grants anteriores à falha
-podem continuar duráveis. Não há downgrade, transação única envolvendo todas as
-etapas nem repetição automática de migration iniciada. Antes de reexecutar,
+Falha retorna código 1, fase sanitizada e, quando disponível, somente o número
+do erro SQL, sem mensagem do driver, stack, inner exception, usuário, conexão
+ou senha; sucesso retorna 0. A abertura e a validação do destino têm fases
+distintas. As reconexões autorizadas para `40613` registram o número e a espera.
+O aviso de estado parcial é conservador. Migrations confirmadas, usuário criado
+ou grants anteriores à falha podem continuar duráveis. Não há downgrade,
+transação única envolvendo todas as etapas nem repetição automática de
+migration iniciada. Antes de reexecutar,
 conferir histórico/schema, principal, grants e resultado da conexão runtime.
 Nova execução explícita só aplica migrations pendentes; não usar a idempotência
 do histórico como autorização para replay cego de uma migration interrompida.
