@@ -112,6 +112,8 @@ jobs:
         name: Publicar exatamente o ZIP inspecionado
         if: ${{ success() && steps.configuracao.outcome == 'success' && steps.cleanup.outcome == 'success' }}
         uses: azure/webapps-deploy@v3
+        env:
+          AZURE_CORE_OUTPUT: json
         with:
           app-name: ${{ vars.LOCADORA_APP_NOME }}
           package: ${{ runner.temp }}/backend/api.zip
