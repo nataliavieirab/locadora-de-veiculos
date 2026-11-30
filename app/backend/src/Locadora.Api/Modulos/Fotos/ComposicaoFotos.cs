@@ -58,10 +58,7 @@ public static class ComposicaoFotos
             services.AddSingleton(new DestinoFotos(ProvedorFoto.Local, "desabilitado"));
             services.AddSingleton<IArmazenamentoObjeto, FotosIndisponiveis>();
         }
-        services.AddSingleton<IProcessadorImagem>(_ =>
-            new ProcessadorImagemIsolado(new(fotos["Processador:Executavel"] ?? "",
-                fotos["Processador:Assembly"] ?? "", fotos["Processador:Cgroups"] ?? "",
-                fotos["Processador:Temporarios"] ?? "")));
+        services.AddSingleton<IProcessadorImagem, ProcessadorImagemSkia>();
         return services;
     }
 

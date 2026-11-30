@@ -17,9 +17,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../operacao/banco-producao/Locadora.Manutencao.csproj" />
     <ProjectReference Include="..\..\src\Locadora.Api\Locadora.Api.csproj" />
     <ProjectReference Include="..\..\src\Locadora.Infrastructure\Locadora.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\src\Locadora.ProcessadorImagens\Locadora.ProcessadorImagens.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
 </Project>

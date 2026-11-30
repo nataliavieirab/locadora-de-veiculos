@@ -24,16 +24,15 @@ public sealed class FotosController(CasosFotos casos, ConsultaFotos consultas, I
     [ProducesResponseType(415), ProducesResponseType(428), ProducesResponseType(503)]
     public async Task<IActionResult> Enviar(Guid id, CancellationToken cancelamento)
     {
-        await casos.AutorizarAsync(id, Request.Headers.IfMatch, cancelamento);
-        var (arquivo, mime) = await LeitorMultipartFoto.LerAsync(Request, cancelamento);
-        using (arquivo)
+        var veiculo = await casos.EnviarAsync(id, Request.Headers.IfMatch, async token =>
         {
-            var veiculo = await casos.EnviarAsync(id, Request.Headers.IfMatch, arquivo, mime, cancelamento);
-            var foto = await fotos.ConsultarAsync(veiculo.FotoAtivaId!.Value, cancelamento);
-            Response.Headers.ETag = VersaoCadastro.Etag(veiculo.RowVersion);
-            Response.Headers.Location = $"/api/v1/veiculos/{id}/foto";
-            return Ok(new SaidaMutacaoFoto(SaidaFoto.De(foto)!));
-        }
+            var (arquivo, mime) = await LeitorMultipartFoto.LerAsync(Request, token);
+            return new EntradaImagem(arquivo, mime);
+        }, cancelamento);
+        var foto = await fotos.ConsultarAsync(veiculo.FotoAtivaId!.Value, cancelamento);
+        Response.Headers.ETag = VersaoCadastro.Etag(veiculo.RowVersion);
+        Response.Headers.Location = $"/api/v1/veiculos/{id}/foto";
+        return Ok(new SaidaMutacaoFoto(SaidaFoto.De(foto)!));
     }
 
     [HttpDelete]

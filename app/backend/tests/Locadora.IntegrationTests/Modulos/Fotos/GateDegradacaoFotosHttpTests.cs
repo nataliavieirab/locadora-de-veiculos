@@ -91,8 +91,12 @@ public sealed class GateDegradacaoFotosHttpTests
     }
     private sealed class Processador : IProcessadorImagem
     {
-        public Task<ImagemSaneada> ProcessarAsync(Stream arquivo, string mime, CancellationToken token) =>
-            Task.FromResult(new ImagemSaneada([1, 2, 3], "image/png", 1, 1));
+        public async Task<ImagemSaneada> ProcessarAsync(
+            Func<CancellationToken, Task<EntradaImagem>> ler, CancellationToken token)
+        {
+            using var entrada = await ler(token);
+            return new ImagemSaneada([1, 2, 3], "image/png", 1, 1);
+        }
     }
     private sealed class SemRetomada : IRetomadaFotos
     {

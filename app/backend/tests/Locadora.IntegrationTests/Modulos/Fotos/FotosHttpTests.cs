@@ -10,6 +10,7 @@ using Locadora.Domain.Modulos.Fotos;
 using Locadora.Infrastructure.Modulos.Fotos;
 using Locadora.IntegrationTests.Suporte;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -18,6 +19,99 @@ namespace Locadora.IntegrationTests.Modulos.Fotos;
 [TestClass]
 public sealed class FotosHttpTests
 {
+    [TestMethod]
+    public async Task ProcessadorOcupadoNegaHttpSemLerMultipart()
+    {
+        var objetos = new Objetos();
+        using var fabrica = Fabrica(objetos, new ProcessadorImagemSkia());
+        using var cliente = await ClienteAsync(fabrica);
+        var (id, etag) = await VeiculoAsync(cliente);
+        var iniciou = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var liberar = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var ocupante = new ProcessadorImagemSkia().ProcessarAsync(async token =>
+        {
+            iniciou.SetResult();
+            await liberar.Task.WaitAsync(token);
+            return new EntradaImagem(new MemoryStream(ProcessamentoImagemTests.Imagem()), "image/png");
+        }, CancellationToken.None);
+        try
+        {
+            await iniciou.Task;
+            using var corpo = new CorpoEspiao();
+            var contexto = await fabrica.Server.SendAsync(c =>
+            {
+                c.Request.Method = "PUT";
+                c.Request.Path = $"/api/v1/veiculos/{id}/foto";
+                c.Request.Headers.Authorization = cliente.DefaultRequestHeaders.Authorization!.ToString();
+                c.Request.Headers.IfMatch = etag;
+                c.Request.ContentType = "multipart/form-data; boundary=sintetico";
+                c.Request.ContentLength = 1024;
+                c.Request.Body = corpo;
+            });
+            Assert.AreEqual(503, contexto.Response.StatusCode);
+            Assert.AreEqual(0, corpo.Leituras);
+            Assert.AreEqual(0, objetos.Chamadas);
+        }
+        finally
+        {
+            liberar.TrySetResult();
+            await ocupante;
+        }
+    }
+
+    [TestMethod]
+    public async Task PrazoVencidoDepoisDoCodecNaoPreparaNemEnviaEPreservaFotoAnterior()
+    {
+        var objetos = new Objetos();
+        var tempo = new AdmissaoImagemTests.TempoControlado();
+        var vencer = false;
+        var processador = new ProcessadorImagemSkia(tempo, (_, _, _) =>
+        {
+            if (vencer) tempo.Avancar(TimeSpan.FromSeconds(15));
+            return new([1, 2, 3], "image/png", 1, 1);
+        });
+        using var fabrica = Fabrica(objetos, processador);
+        using var cliente = await ClienteAsync(fabrica);
+        var (id, etag) = await VeiculoAsync(cliente);
+        using var primeira = await EnviarAsync(cliente, id, etag);
+        Assert.AreEqual(200, (int)primeira.StatusCode);
+        etag = primeira.Headers.ETag!.ToString();
+        var antes = objetos.Chamadas;
+        vencer = true;
+        using var segunda = await EnviarAsync(cliente, id, etag);
+        Assert.AreEqual(503, (int)segunda.StatusCode);
+        Assert.AreEqual(antes, objetos.Chamadas);
+        Assert.AreEqual(1, objetos.Dados.Count);
+        using var detalhe = await cliente.GetAsync($"/api/v1/veiculos/{id}");
+        Assert.AreEqual(etag, detalhe.Headers.ETag!.ToString());
+        using var leitura = await cliente.GetAsync($"/api/v1/veiculos/{id}/foto");
+        CollectionAssert.AreEqual(new byte[] { 1, 2, 3 }, await leitura.Content.ReadAsByteArrayAsync());
+        using var escopo = fabrica.Services.CreateScope();
+        var banco = escopo.ServiceProvider.GetRequiredService<Locadora.Infrastructure.Persistencia.LocadoraDbContext>();
+        Assert.AreEqual(1, banco.FotosObjetos.IgnoreQueryFilters().Count(f => f.VeiculoId == id),
+            "O resultado cancelado não pode criar nova pendência durável.");
+    }
+
+    private sealed class CorpoEspiao : MemoryStream
+    {
+        public int Leituras { get; private set; }
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken token = default)
+        {
+            Leituras++;
+            throw new InvalidOperationException("Multipart não deve ser lido enquanto ocupado.");
+        }
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken token)
+        {
+            Leituras++;
+            throw new InvalidOperationException("Multipart não deve ser lido enquanto ocupado.");
+        }
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            Leituras++;
+            throw new InvalidOperationException("Multipart não deve ser lido enquanto ocupado.");
+        }
+    }
+
     [TestMethod]
     public async Task VolumeInacessivelNaoImpedeConsultarOuCadastrarSemArquivo()
     {
@@ -293,7 +387,7 @@ public sealed class FotosHttpTests
         Assert.IsTrue(put.GetProperty("parameters").EnumerateArray().Any(p => p.GetProperty("name").GetString() == "If-Match"));
     }
 
-    internal static FabricaApi Fabrica(IArmazenamentoObjeto objetos, Processador? processador = null,
+    internal static FabricaApi Fabrica(IArmazenamentoObjeto objetos, IProcessadorImagem? processador = null,
         bool negar = false, Ocupacao? ocupacao = null, DestinoFotos? destino = null,
         TimeProvider? tempo = null, bool retomar = false) =>
         new(AmbienteIntegracao.Conexao, AmbienteIntegracao.Chave, servicos: servicos =>
@@ -378,11 +472,13 @@ public sealed class FotosHttpTests
     {
         public int Chamadas { get; private set; }
         public FalhaProcessamentoImagem? Falha { get; set; }
-        public Task<ImagemSaneada> ProcessarAsync(Stream arquivo, string mime, CancellationToken cancelamento)
+        public async Task<ImagemSaneada> ProcessarAsync(
+            Func<CancellationToken, Task<EntradaImagem>> ler, CancellationToken cancelamento)
         {
+            using var entrada = await ler(cancelamento);
             Chamadas++;
             if (Falha is { } falha) throw new ProcessamentoImagemException(falha);
-            return Task.FromResult(new ImagemSaneada([1, 2, 3], mime, 1, 1));
+            return new ImagemSaneada([1, 2, 3], entrada.Mime, 1, 1);
         }
     }
 

@@ -1,5 +1,9 @@
 # Qualificação local da F5
 
+> Registro histórico. As provas de cgroup/TurboJPEG abaixo não qualificam o alvo
+> in-process F7. O código anterior preservado em `historico/` fica excluído do
+> build deste ensaio. Nenhum desses ensaios precisa ser executado para a API atual.
+
 Ensaio técnico offline (DT-12/29), não prova do R2 nem configuração de produção.
 Autorizado via `question` em 25/11/2026. Executar em Linux com cgroup v2
 delegado ao usuário; não usar sudo nem mudar o grupo dos processos do host.

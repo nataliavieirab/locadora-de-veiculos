@@ -20,7 +20,8 @@ internal sealed class CenarioLocacoesSql : IAsyncDisposable
     internal CenarioLocacoesSql(ContextoEmpresa contexto, LocadoraDbContext banco, DadosContratacao dados)
         => (Contexto, Banco, Dados) = (contexto, banco, dados);
 
-    public static async Task<CenarioLocacoesSql> CriarAsync(string? conexao = null, bool schemaFase2 = false)
+    public static async Task<CenarioLocacoesSql> CriarAsync(string? conexao = null, bool schemaFase2 = false,
+        Func<ContextoEmpresa, string?, LocadoraDbContext>? criarBanco = null)
     {
         var empresa = Empresa.Nova();
         var nome = "locacao_" + Guid.NewGuid().ToString("N");
@@ -32,7 +33,7 @@ internal sealed class CenarioLocacoesSql : IAsyncDisposable
         {
             EmpresaId = empresa.Id, ContaId = conta.Id, CorrelacaoId = Guid.NewGuid(), PermiteCriarEmpresa = true,
         };
-        var banco = AmbienteIntegracao.CriarContextoComGuarda(contexto, conexao);
+        var banco = criarBanco is null ? AmbienteIntegracao.CriarContextoComGuarda(contexto, conexao) : criarBanco(contexto, conexao);
         var cliente = Cliente.Novo(empresa.Id, new(TipoCliente.PF, "Cliente sintético", "123.000.000-32",
             null, "RG-SINTETICO", "CNH-SINTETICA", "000000000", new("Estado", "Cidade", "Bairro", "Rua", "S/N"), null), Agora);
         var condutor = Condutor.Novo(empresa.Id, new(cliente.Id, "Condutor sintético", "teste@example.invalid",

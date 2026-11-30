@@ -21,11 +21,16 @@ public sealed class CasosFotos(IRepositorioVeiculos veiculos, IRepositorioFotos 
         return await unidade.ExecutarAsync(token => ExigirVeiculoAsync(veiculoId, versao, token), cancelamento);
     }
 
-    public async Task<Veiculo> EnviarAsync(Guid veiculoId, string? versao, Stream arquivo, string mime,
-        CancellationToken cancelamento)
+    public Task<Veiculo> EnviarAsync(Guid veiculoId, string? versao, Stream arquivo, string mime,
+        CancellationToken cancelamento) =>
+        EnviarAsync(veiculoId, versao, _ => Task.FromResult(new EntradaImagem(arquivo, mime)), cancelamento);
+
+    public async Task<Veiculo> EnviarAsync(Guid veiculoId, string? versao,
+        Func<CancellationToken, Task<EntradaImagem>> ler, CancellationToken cancelamento)
     {
         await AutorizarAsync(veiculoId, versao, cancelamento);
-        var imagem = await processador.ProcessarAsync(arquivo, mime, cancelamento);
+        var imagem = await processador.ProcessarAsync(ler, cancelamento);
+        cancelamento.ThrowIfCancellationRequested();
         var pendencia = await PrepararAsync(veiculoId, versao, imagem, cancelamento);
         // Não compensar no catch: o PUT ou o commit podem ter resultado incerto.
         // O registro durável da pendência precede qualquer I/O.
