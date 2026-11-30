@@ -51,7 +51,6 @@ jobs:
       AZURE_CORE_OUTPUT: none
       LOCADORA_OPERACAO_AUTORIZADA: 'true'
       LOCADORA_SQL_RESOURCE_ID: ${{ vars.LOCADORA_SQL_RESOURCE_ID }}
-      LOCADORA_FIREWALL_DIARIO: ${{ runner.temp }}/firewall-${{ github.run_id }}-${{ github.run_attempt }}.json
     steps:
       - uses: actions/checkout@v4
         with:
@@ -79,6 +78,8 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - id: firewall
         name: Abrir regra própria
+        env:
+          LOCADORA_FIREWALL_DIARIO: ${{ runner.temp }}/firewall-${{ github.run_id }}-${{ github.run_attempt }}.json
         run: python app/backend/operacao/firewall_temporario.py abrir
       - id: manutencao
         name: Migrations e validação runtime (sem retry do job)
@@ -94,6 +95,8 @@ jobs:
       - id: cleanup
         name: Remover e confirmar regra própria mesmo após falha
         if: ${{ always() && steps.login.outcome == 'success' && steps.firewall.outcome != 'skipped' }}
+        env:
+          LOCADORA_FIREWALL_DIARIO: ${{ runner.temp }}/firewall-${{ github.run_id }}-${{ github.run_attempt }}.json
         run: python app/backend/operacao/firewall_temporario.py limpar
       - id: configuracao
         name: Mesclar configuração sem imprimir payload
