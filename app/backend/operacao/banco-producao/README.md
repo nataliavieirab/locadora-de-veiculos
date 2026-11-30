@@ -41,9 +41,10 @@ contra catálogo vazio.
 ## Sequência, retry e recuperação
 
 1. Validar toda a configuração antes de conectar.
-2. Abrir a conexão de manutenção; somente erro SQL **40613 durante a abertura**
-   admite duas novas tentativas, após 15 e 30 segundos. Outros erros,
-   cancelamento, verificação do destino, grants e conexão runtime não repetem.
+2. Abrir a conexão de manutenção; somente SQL **40613** (indisponibilidade)
+   ou **-2** (timeout) nessa abertura admite até duas novas tentativas no total,
+   após 15 e 30 segundos. Outros erros, cancelamento, verificação do destino,
+   grants e conexão runtime não repetem.
    `ConnectRetryCount=0` e pooling desativado impedem reconexão implícita.
 3. Aplicar as migrations existentes com conexão aberta e sem
    `EnableRetryOnFailure`, logging sensível ou transação externa ao migrator.
@@ -65,7 +66,7 @@ não garantia de que o segredo jamais exista na infraestrutura do provedor.
 Falha retorna código 1, fase sanitizada e, quando disponível, somente o número
 do erro SQL, sem mensagem do driver, stack, inner exception, usuário, conexão
 ou senha; sucesso retorna 0. A abertura e a validação do destino têm fases
-distintas. As reconexões autorizadas para `40613` registram o número e a espera.
+distintas. As reconexões autorizadas registram somente o número e a espera.
 O aviso de estado parcial é conservador. Migrations confirmadas, usuário criado
 ou grants anteriores à falha podem continuar duráveis. Não há downgrade,
 transação única envolvendo todas as etapas nem repetição automática de

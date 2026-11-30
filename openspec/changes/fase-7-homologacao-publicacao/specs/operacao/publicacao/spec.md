@@ -87,6 +87,11 @@ A entrega MUST impedir sobreposição de migrations e publicar somente após os 
 - **WHEN** a manutenção do banco termina e a publicação da API falha
 - **THEN** o resultado informa estado parcial, mantém a evidência do schema aplicado e exige procedimento compatível, sem executar downgrade destrutivo automático
 
+#### Scenario: Timeout ou indisponibilidade ao abrir a conexão de manutenção
+- **WHEN** a abertura da conexão de manutenção retorna SQL `-2` ou `40613`
+- **THEN** a manutenção tenta abrir novamente no máximo duas vezes no total, após 15 e 30 s, sem repetir em caso de cancelamento, de outro código ou de falha depois da abertura
+- **AND** se não conseguir abrir a conexão, encerra sem iniciar migrations e sem expor dados da conexão
+
 ### Requirement: F7-PU-08 — Homologar além do health
 A F7 MUST ter evidências das jornadas J-01–J-05, CA-01–CA-12 e F7-01–05 na superfície publicada, com fotos, isolamento e falhas pertinentes. Health de processo ou pipeline verde MUST NOT ser apresentados como aceite integral, uso operacional autorizado ou cumprimento de metas não aprovadas.
 
