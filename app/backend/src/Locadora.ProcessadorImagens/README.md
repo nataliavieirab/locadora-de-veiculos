@@ -1,5 +1,11 @@
 # Processador isolado de imagens — F5
 
+> Histórico: na F7 este projeto saiu da solution e das referências da API/testes.
+> Não é o processador vigente nem pré-requisito de build. O supervisor e os testes
+> anteriores foram preservados em `ensaios/Fotos.Qualificacao/historico/`.
+> O contrato atual está em `../Locadora.Api/Modulos/Fotos/Contrato.md`.
+> As instruções e garantias abaixo descrevem a F5, não o alvo in-process.
+
 Executável técnico .NET 10, sem referência à API, EF, SDK S3, configuração de
 host ou regras de locação. Não executar como serviço nem decodificar no host.
 O supervisor em Infrastructure/Fotos implementa a porta de Application/Fotos.

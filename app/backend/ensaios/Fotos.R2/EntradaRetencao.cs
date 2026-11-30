@@ -105,14 +105,7 @@ internal static class EntradaRetencao
             }
             var atualizados = new AtualizacaoAntesDeRemover(objetos, AtualizarAsync);
             etapa = "processador-local";
-            var atual = File.ReadAllLines("/proc/self/cgroup").Single(l => l.StartsWith("0::", StringComparison.Ordinal))[3..];
-            var cgroups = Directory.GetParent(Path.Combine("/sys/fs/cgroup", atual.TrimStart('/')))!.FullName;
-            var temporarios = Path.Combine(Path.GetDirectoryName(manifesto.Caminho)!, "temporarios");
-            Directory.CreateDirectory(temporarios, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-            var processador = new ProcessadorImagemIsolado(new(
-                File.ResolveLinkTarget("/usr/bin/dotnet", true)!.FullName,
-                Path.Combine(backend, "src/Locadora.ProcessadorImagens/bin/Debug/net10.0/Locadora.ProcessadorImagens.dll"),
-                cgroups, temporarios));
+            var processador = new ProcessadorImagemSkia();
             using var bitmap = new SKBitmap(32, 24);
             bitmap.Erase(SKColors.CornflowerBlue);
             using var imagem = SKImage.FromBitmap(bitmap);

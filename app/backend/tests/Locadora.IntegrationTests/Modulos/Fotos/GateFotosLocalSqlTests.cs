@@ -237,7 +237,12 @@ public sealed class GateFotosLocalSqlTests
 
     private sealed class Processador : IProcessadorImagem
     {
-        public Task<ImagemSaneada> ProcessarAsync(Stream arquivo, string mime, CancellationToken cancelamento) => Task.FromResult(Imagem);
+        public async Task<ImagemSaneada> ProcessarAsync(
+            Func<CancellationToken, Task<EntradaImagem>> ler, CancellationToken cancelamento)
+        {
+            using var entrada = await ler(cancelamento);
+            return Imagem;
+        }
     }
 
     private sealed class Fronteiras(IArmazenamentoObjeto volume, CenarioLocacoesSql c) : IArmazenamentoObjeto

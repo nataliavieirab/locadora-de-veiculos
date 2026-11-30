@@ -128,20 +128,13 @@ internal static class Entrada
                 catalogo = new SqlConnectionStringBuilder(AmbienteIntegracao.Conexao).InitialCatalog;
                 Registrar();
 
-                var atual = File.ReadAllLines("/proc/self/cgroup").Single(l => l.StartsWith("0::", StringComparison.Ordinal))[3..];
-                var cgroups = Directory.GetParent(Path.Combine("/sys/fs/cgroup", atual.TrimStart('/')))!.FullName;
-                var temporarios = Path.Combine(pasta, "temporarios");
-                Directory.CreateDirectory(temporarios, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-                var processador = new ProcessadorImagemIsolado(new(
-                    File.ResolveLinkTarget("/usr/bin/dotnet", true)!.FullName,
-                    Path.Combine(backend.FullName, "src/Locadora.ProcessadorImagens/bin/Debug/net10.0/Locadora.ProcessadorImagens.dll"),
-                    cgroups, temporarios));
+                var processador = new ProcessadorImagemSkia();
                 // Pré-qualificar imagem/processador antes de qualquer I/O remoto.
                 var png = Imagem();
                 var saneada = await processador.ProcessarAsync(new MemoryStream(png), "image/png", default);
                 var outroPng = Imagem(outra: true);
                 var outraSaneada = await processador.ProcessarAsync(new MemoryStream(outroPng), "image/png", default);
-                verificacoes.Add("processador-real-cgroup");
+                verificacoes.Add("processador-real-skia-in-process");
 
                 etapa = "host-http-isolado";
                 await using var fabrica = new FabricaApi(AmbienteIntegracao.Conexao, AmbienteIntegracao.Chave,

@@ -1,3 +1,4 @@
+// Histórico F5, excluído dos alvos executáveis F7.
 using System.Diagnostics;
 using Locadora.Application.Modulos.Fotos;
 using Locadora.ProtocoloFotos;

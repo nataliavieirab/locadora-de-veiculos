@@ -12,5 +12,19 @@ public sealed class ProcessamentoImagemException(FalhaProcessamentoImagem falha)
 
 public interface IProcessadorImagem
 {
-    Task<ImagemSaneada> ProcessarAsync(Stream arquivo, string mime, CancellationToken cancelamento);
+    // A leitura só ocorre após admissão. A posse do stream retornado passa ao processador.
+    Task<ImagemSaneada> ProcessarAsync(
+        Func<CancellationToken, Task<EntradaImagem>> ler, CancellationToken cancelamento);
+}
+
+public sealed record EntradaImagem(Stream Arquivo, string Mime) : IDisposable
+{
+    public void Dispose() => Arquivo.Dispose();
+}
+
+public static class ExtensoesProcessadorImagem
+{
+    public static Task<ImagemSaneada> ProcessarAsync(this IProcessadorImagem processador,
+        Stream arquivo, string mime, CancellationToken cancelamento) =>
+        processador.ProcessarAsync(_ => Task.FromResult(new EntradaImagem(arquivo, mime)), cancelamento);
 }

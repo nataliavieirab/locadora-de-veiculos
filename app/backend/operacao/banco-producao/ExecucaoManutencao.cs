@@ -1,0 +1,47 @@
+namespace Locadora.Manutencao;
+
+public interface IEtapasManutencao
+{
+    Task AbrirAsync(CancellationToken token);
+    Task MigrarAsync(CancellationToken token);
+    Task PrepararRuntimeAsync(CancellationToken token);
+    Task ValidarRuntimeAsync(CancellationToken token);
+}
+
+public sealed class AberturaIndisponivelException : Exception;
+
+public static class ExecucaoManutencao
+{
+    public static async Task<int> ExecutarAsync(IEtapasManutencao etapas, TextWriter saida,
+        Func<TimeSpan, CancellationToken, Task>? esperar = null, CancellationToken token = default)
+    {
+        esperar ??= Task.Delay;
+        var fase = "abertura";
+        try
+        {
+            for (var tentativa = 0; ; tentativa++)
+            {
+                try { await etapas.AbrirAsync(token); break; }
+                catch (AberturaIndisponivelException) when (tentativa < 2)
+                {
+                    await esperar(TimeSpan.FromSeconds(15 * (tentativa + 1)), token);
+                }
+            }
+            fase = "migrations iniciadas";
+            await etapas.MigrarAsync(token);
+            await saida.WriteLineAsync("Migrations confirmadas.");
+            fase = "preparação do runtime";
+            await etapas.PrepararRuntimeAsync(token);
+            fase = "validação do runtime";
+            await etapas.ValidarRuntimeAsync(token);
+            await saida.WriteLineAsync("Manutenção e validação concluídas.");
+            return 0;
+        }
+        catch (Exception)
+        {
+            await saida.WriteLineAsync($"Falha sanitizada na fase: {fase}. " +
+                "Estado pode ser parcial; conferir schema e permissões antes de nova execução. Sem downgrade ou replay automático.");
+            return 1;
+        }
+    }
+}
