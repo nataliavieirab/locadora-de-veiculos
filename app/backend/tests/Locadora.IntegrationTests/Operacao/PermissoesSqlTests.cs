@@ -400,6 +400,7 @@ public sealed class PermissoesSqlTests
     {
         public int Migrations { get; private set; }
         public Task AbrirAsync(CancellationToken token) => Task.CompletedTask;
+        public Task ValidarDestinoAsync(CancellationToken token) => Task.CompletedTask;
         public async Task MigrarAsync(CancellationToken token)
         {
             Migrations++;

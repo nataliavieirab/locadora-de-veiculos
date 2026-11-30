@@ -1,14 +1,20 @@
+using Microsoft.Data.SqlClient;
+
 namespace Locadora.Manutencao;
 
 public interface IEtapasManutencao
 {
     Task AbrirAsync(CancellationToken token);
+    Task ValidarDestinoAsync(CancellationToken token);
     Task MigrarAsync(CancellationToken token);
     Task PrepararRuntimeAsync(CancellationToken token);
     Task ValidarRuntimeAsync(CancellationToken token);
 }
 
-public sealed class AberturaIndisponivelException : Exception;
+public sealed class AberturaIndisponivelException : Exception
+{
+    public const int NumeroSql = 40613;
+}
 
 public static class ExecucaoManutencao
 {
@@ -24,9 +30,13 @@ public static class ExecucaoManutencao
                 try { await etapas.AbrirAsync(token); break; }
                 catch (AberturaIndisponivelException) when (tentativa < 2)
                 {
-                    await esperar(TimeSpan.FromSeconds(15 * (tentativa + 1)), token);
+                    var segundos = 15 * (tentativa + 1);
+                    await saida.WriteLineAsync($"Abertura SQL: código {AberturaIndisponivelException.NumeroSql}; nova tentativa em {segundos} s.");
+                    await esperar(TimeSpan.FromSeconds(segundos), token);
                 }
             }
+            fase = "validação do destino";
+            await etapas.ValidarDestinoAsync(token);
             fase = "migrations iniciadas";
             await etapas.MigrarAsync(token);
             await saida.WriteLineAsync("Migrations confirmadas.");
@@ -37,9 +47,17 @@ public static class ExecucaoManutencao
             await saida.WriteLineAsync("Manutenção e validação concluídas.");
             return 0;
         }
-        catch (Exception)
+        catch (Exception erro)
         {
+            // Nunca registrar mensagens do driver, dados da exceção ou detalhes da conexão.
+            int? numeroSql = erro switch
+            {
+                SqlException sql => sql.Number,
+                AberturaIndisponivelException => AberturaIndisponivelException.NumeroSql,
+                _ => null
+            };
             await saida.WriteLineAsync($"Falha sanitizada na fase: {fase}. " +
+                (numeroSql is int numero ? $"Código SQL: {numero}. " : "") +
                 "Estado pode ser parcial; conferir schema e permissões antes de nova execução. Sem downgrade ou replay automático.");
             return 1;
         }
