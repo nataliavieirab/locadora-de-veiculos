@@ -103,6 +103,20 @@ class WorkflowsTests(unittest.TestCase):
             if "run" in step:
                 self.assertNotIn("${{ inputs.", step["run"])
 
+    def test_contexto_runner_somente_em_step(self):
+        # GitHub recusa o arquivo inteiro quando `runner` aparece em
+        # jobs.<job_id>.env; o contexto só é válido em steps.
+        for w in (self.backend, self.frontend):
+            for job in w["jobs"].values():
+                for valor in job.get("env", {}).values():
+                    self.assertNotIn("runner.", valor)
+        publicar = self.backend["jobs"]["publicar"]
+        steps = {s["id"]: s for s in publicar["steps"] if "id" in s}
+        diario = ("${{ runner.temp }}/firewall-${{ github.run_id }}-"
+                  "${{ github.run_attempt }}.json")
+        for id in ("firewall", "cleanup"):
+            self.assertEqual(diario, steps[id]["env"]["LOCADORA_FIREWALL_DIARIO"])
+
     def test_confirmacoes_fechadas_e_checkout_sem_credenciais(self):
         for nome in ("publicar", "gates_aprovados"):
             entrada = self.backend["on"]["workflow_dispatch"]["inputs"][nome]
