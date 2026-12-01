@@ -11,7 +11,7 @@ namespace Locadora.Ensaios.FotosR2.Retencao;
 
 // Atestados SQL são fornecidos pelo chamador; esta classe não consulta nem altera o banco.
 [SupportedOSPlatform("linux")]
-internal sealed class ManifestoRetencao
+internal sealed class ManifestoRetencao : IEscopoRetomadaFotos
 {
     internal const string Bucket = "locadora-veiculos-dev";
     internal static readonly string[] PastasAntigas =
@@ -36,6 +36,15 @@ internal sealed class ManifestoRetencao
     internal bool FalharPublicacaoParaQualificacao { private get; set; }
     internal bool FalharSincronizacaoParaQualificacao { private get; set; }
     public string Caminho { get; }
+
+    public string[] ObterChaves()
+    {
+        lock (trava)
+        {
+            ConferirDisco();
+            return registros.Keys.ToArray();
+        }
+    }
 
     private sealed record Registro(string Chave, string Mime, int TamanhoBytes, string Sha256,
         Guid Empresa, EstadoFoto Estado = EstadoFoto.Pendente, Guid? FotoId = null,

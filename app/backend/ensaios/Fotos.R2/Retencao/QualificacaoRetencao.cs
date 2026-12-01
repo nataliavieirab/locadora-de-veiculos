@@ -30,6 +30,7 @@ internal static class QualificacaoRetencao
         var manifesto = cenario.Criar();
         var empresa = Guid.NewGuid();
         manifesto.AutorizarEmpresa(empresa);
+        Exigir(manifesto.ObterChaves().Length == 0);
         var memoria = new ObjetosMemoria(manifesto);
         var objetos = new ObjetosRetencao(memoria, manifesto);
         var terminal = new Terminal();
@@ -39,6 +40,7 @@ internal static class QualificacaoRetencao
         var objeto = Objeto(foto);
         var trabalho = TrabalhoObjeto.Criar(foto, inicio);
         await objetos.GravarAsync(objeto, Bytes, default);
+        Exigir(manifesto.ObterChaves().SequenceEqual([objeto.Chave]));
         Exigir(memoria.Gravacoes == 1 && memoria.ManifestoPrecedeuPut && objetos.Escritos.Count == 1);
         await objetos.GravarAsync(objeto, Bytes, default);
         Exigir(memoria.Gravacoes == 2 && objetos.Escritos.Count == 1);
@@ -105,6 +107,8 @@ internal static class QualificacaoRetencao
         }
 
         var desconhecido = NovoObjeto(empresa);
+        Exigir(manifesto.ObterChaves().ToHashSet(StringComparer.Ordinal)
+            .SetEquals([objeto.Chave, objetoAbandonado.Chave]));
         await NegarAsync(() => objetos.LerAsync(desconhecido, default), contagem);
         await NegarAsync(() => objetos.RemoverAsync(desconhecido, default), contagem);
         await NegarAsync(() => objetos.ConfirmarAusenciaAsync(desconhecido, default), contagem);
