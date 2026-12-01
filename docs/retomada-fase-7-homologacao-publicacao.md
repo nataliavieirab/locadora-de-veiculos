@@ -1,5 +1,38 @@
 # Retomada — `fase-7-homologacao-publicacao`
 
+## Bloco 5 — 01/12/2026 (UTC) — backend no novo SHA; 5.5 bloqueada no SWA
+
+- **Change / fase:** `fase-7-homologacao-publicacao` / F7, schema
+  `prototype-first`, modelo `openai/gpt-6.2-sol-fast`, sem variante informada.
+  Registros locais em `fix/publicacao-swa-f7`, baseada no merge
+  do [PR #14](https://github.com/nataliavieirab/locadora-de-veiculos/pull/14).
+- **SHA integrado:** `c327d8a3f1939ad561ebf8f614336f7ef18bb885`. O PR
+  corrigiu o lockfile e versionou evidências anteriores. O diff não altera
+  backend ou workflows.
+- **Backend:** após autorização via `question`, a solicitante disparou
+  [run `46551436369`](https://github.com/nataliavieirab/locadora-de-veiculos/actions/runs/46551436369)
+  na `main`, tentativa 1. Sucesso: pacote/checksum, migrations, grants/login
+  contido, App Settings e cleanup. A abertura SQL recuperou após duas
+  ocorrências `-2`; não houve replay de migrations. Deploy OneDeploy
+  `703e53f621c74f88a123e3aecb4f35bc` ativo, `/health` HTTP 200 e nenhuma
+  regra temporária do run ou regra geral Azure. Gate restaurado e lido em `false`.
+- **5.5:** após autorização separada via `question`, a solicitante disparou
+  [run `46552454837`](https://github.com/nataliavieirab/locadora-de-veiculos/actions/runs/46552454837),
+  no mesmo SHA com referência ao backend `46551436369`. `npm ci`, build e
+  inspeção do bundle passaram no runner; o upload falhou na validação de
+  `navigationFallback.exclude` porque `/*.*` tem dois curingas.
+  Os inputs `skip_api_build` e `production_branch` geraram aviso separado.
+  SWA Free ainda `WaitingForDeployment`. Gate voltou a `false`, confirmado
+  em leitura com `main` no SHA acima. Ver
+  [evidências](../app/docs/validacao-fase-7-bloco-5.md#nova-tentativa-após-o-pr-14--build-aprovado-swa-rejeitou-a-configuração).
+- **Correção local:** fallback com um curinga por exclusão, preservando
+  assets e rotas da SPA; verificador atualizado e inputs não reconhecidos
+  removidos. Build, inspeção de 34 arquivos, três cenários negativos
+  do verificador e 15 testes de publicação passaram em ambiente local.
+- **Progresso:** **28/36**, 5.5–5.6 abertas. Após revisão e integração da
+  correção, publicar backend/frontend no mesmo SHA, com autorizações
+  separadas. 5.6 e bloco 6 não iniciados; sem alterações manuais no Azure.
+
 ## Bloco 5 — 01/12/2026 (UTC) — correção local de 5.5 validada
 
 - **Change / fase:** `fase-7-homologacao-publicacao` / F7, schema `prototype-first`.
