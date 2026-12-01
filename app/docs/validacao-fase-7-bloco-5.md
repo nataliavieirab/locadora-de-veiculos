@@ -73,6 +73,61 @@ da API configurada. O inspetor verificou 34 arquivos, origem, fallback e
 ausência de padrões privados conhecidos. A evidência é de bundle local;
 o SWA não recebeu o pacote neste recorte.
 
+## Nova tentativa após o PR #14 — build aprovado, SWA rejeitou a configuração
+
+- O [PR #14](https://github.com/nataliavieirab/locadora-de-veiculos/pull/14)
+  foi integrado às `2026-12-01T01:08:57Z`. A `main` passou para
+  `c327d8a3f1939ad561ebf8f614336f7ef18bb885`. O diff desde o backend
+  anterior contém o lockfile do frontend e registros, sem alterações
+  no backend ou nos workflows.
+- **Backend compatível:** a solicitante autorizou via `question` e
+  disparou [Backend manual `46551436369`](https://github.com/nataliavieirab/locadora-de-veiculos/actions/runs/46551436369)
+  na `main` no novo SHA, tentativa 1, `success` às `01:16:54Z`.
+  Pacote Release `win-x64`, 58 arquivos, SHA256 do `api.zip`
+  `eec0d982cb3602fbb311b29c398b3fce67ba0ef077861f3b9943fc4ec5ac9018`;
+  `api.zip: OK` e digest de artefato coincidente no upload/download.
+  Na abertura SQL houve dois timeouts `-2`, seguidos das esperas de
+  15 e 30 s e de abertura bem-sucedida. Migrations, grants/login contido,
+  cleanup e conferência de App Settings passaram. Em leitura, OneDeploy
+  `703e53f621c74f88a123e3aecb4f35bc` ativo (`status=4`), `/health` HTTP 200,
+  uma regra SQL restante, nenhuma do run e nenhuma regra geral Azure.
+  A solicitante restaurou o gate; o GitHub confirmou `false` às `01:18:12Z`
+  com `main` no SHA do backend.
+- **Frontend:** com autorização separada via `question`, a solicitante
+  disparou [Frontend manual `46552454837`](https://github.com/nataliavieirab/locadora-de-veiculos/actions/runs/46552454837),
+  tentativa 1, `workflow_dispatch` na `main` no mesmo SHA. A guarda validou
+  o run `46551436369`. `npm ci`, build e inspeção dos 34 arquivos do bundle
+  passaram no runner do GitHub.
+- **Bloqueio no upload:** a action encontrou o diretório compilado,
+  pulou o Oryx e recusou `staticwebapp.config.json`: `navigationFallback.exclude`
+  contém `/*.*`, com dois curingas onde o validador aceita no máximo um.
+  Também houve aviso para `skip_api_build` e `production_branch`: os dois
+  inputs não estão no manifesto da action resolvida pelo run
+  (`1a947af9992250f3bc2e68ad0754c0b0c11566c9`). O aviso é distinto da falha
+  que encerrou o run às `01:20:44Z`. SWA Free `locadora-web-f7` permaneceu
+  `WaitingForDeployment`; sem SPA distribuída para verificar assets, rotas,
+  chamadas HTTPS e conteúdo do bundle público.
+- **Encerramento:** a solicitante fechou o gate após a tentativa.
+  GitHub confirmou `F7_PUBLICACAO_LIBERADA=false` às `01:22:05Z` e
+  `main` ainda em `c327d8a3f1939ad561ebf8f614336f7ef18bb885`. 5.5 continua
+  aberta. A [documentação do SWA](https://learn.microsoft.com/en-us/azure/static-web-apps/configuration#fallback-routes)
+  descreve exclusões por pasta e extensão com um único curinga.
+
+### Correção local do fallback
+
+O `staticwebapp.config.json` usa exclusões por pasta e por extensão com
+um único curinga, incluindo os assets da raiz do build. O verificador
+confere a sintaxe, a cobertura dos arquivos gerados e se rotas da SPA
+permanecem elegíveis ao fallback. O workflow mantém a guarda da `main`,
+`skip_app_build=true` e `api_location` vazio, removendo os dois inputs
+que o manifesto da action usada no run não declarava.
+
+O build de produção e a inspeção dos 34 arquivos passaram em cópia
+temporária. O inspetor recusou a configuração antiga `/*.*`, um bundle
+sem exclusão para JavaScript e uma configuração que excluía `/entrar`.
+Os 15 testes dirigidos de publicação também passaram. A resposta
+real do fallback e o deploy de produção continuam pendentes.
+
 ## Estado do levantamento em 30/11/2026
 
 - Change: `fase-7-homologacao-publicacao`; somente bloco 5 (5.1–5.6).
