@@ -1,5 +1,14 @@
 # Tasks
 
+**Atualização do bloco 5: 28/36.** A tarefa 5.4 foi verificada no run
+`46540223516`; evidências em `app/docs/validacao-fase-7-bloco-5.md`. 5.5–5.6 e
+bloco 6 continuam abertos. Os estados anteriores abaixo são históricos.
+
+**Atualização de 30/11/2026 — bloco 5 parcial: 25/36.** Somente 5.1 concluída
+por consulta Azure/GitHub e evidências manuais R2 atribuídas à solicitante;
+`app/docs/validacao-fase-7-bloco-5.md`. 5.2–5.6 e bloco 6 abertos.
+O registro de 24/36 abaixo descreve a entrega anterior dos blocos 1–4.
+
 **Execução parcial: 24/36 tarefas marcadas; consultar retomada e evidências.** Em 30/11/2026, a solicitante aprovou retirar a qualificação Windows separada e verificar fotos na aplicação publicada (5.6/6.4), aceitando descobrir incompatibilidades somente após deploy. A revisão documental não concluiu tarefas por si só; 3.2/4.5 foram posteriormente implementadas/verificadas no recorte autorizado, conforme `app/docs/validacao-fase-7-pendencias-3.2-4.5.md`. Não autoriza aquisição de dependências, Azure/R2 remoto, commit, push, PR, merge ou dispatch. As seções 1–6 correspondem a blocos de no máximo seis tarefas; não executar outro bloco na mesma sessão.
 
 Diretrizes transversais:
@@ -58,10 +67,10 @@ DT-35/37; F7-PU-04/07/09/10. Código de scripts em `app/`; YAML de entrada em `.
 
 DT-16/34–37; F7-01–04, F7-PU-01–07/09/10. Requer código/workflows integrados por PR autorizado; não criar recurso, inserir secret ou fazer dispatch nesta sessão de planejamento.
 
-- [ ] 5.1 Após autorização específica de consulta da conta, confirmar oferta Windows F1/x64/.NET10, SWA Free, SQL gratuito/AutoPause e condições Azure/R2/GitHub, sem criar recurso; registrar data/limites/região e decisão de parar se não couber, sem assumir gratuidade ilimitada ou usar plano pago.
-- [ ] 5.2 Obter autorização operacional explícita e criar/configurar manualmente somente os recursos elegíveis e necessários, com nomes/regiões aprovados; verificar inventário real, SKU/worker x64, SQL `useFreeLimit=true`/`AutoPause`, nunca `BillOverUsage`, sem serviço adicional ou cópia de dados pessoais locais.
-- [ ] 5.3 Configurar federação OIDC main/permissões de controle restritas, IPs de saída atuais no firewall e secrets fora de Git/chat, confirmando R2 privado e destino autorizado; verificar escopos, ausência de regra geral Azure e ausência de credencial de migrations no runtime, sem publicar valores nas evidências.
-- [ ] 5.4 Após autorização de dispatch, executar backend manual na main: build/inspeção do pacote, manutenção/grants/login contido runtime, cleanup, App Settings e deploy, sem exigir qualificação Windows separada; verificar SHA/pacote, permissões SQL reais, regra temporária removida e health finito, interrompendo em falha sem downgrade/replay cego.
+- [x] 5.1 Após autorização específica de consulta da conta, confirmar oferta Windows F1/x64/.NET10, SWA Free, SQL gratuito/AutoPause e condições Azure/R2/GitHub, sem criar recurso; registrar data/limites/região e decisão de parar se não couber, sem assumir gratuidade ilimitada ou usar plano pago.
+- [x] 5.2 Obter autorização operacional explícita e criar/configurar manualmente somente os recursos elegíveis e necessários, com nomes/regiões aprovados; verificar inventário real, SKU/worker x64, SQL `useFreeLimit=true`/`AutoPause`, nunca `BillOverUsage`, sem serviço adicional ou cópia de dados pessoais locais.
+- [x] 5.3 Configurar federação OIDC main/permissões de controle restritas, IPs de saída atuais no firewall e secrets fora de Git/chat, confirmando R2 privado e destino autorizado; verificar escopos, ausência de regra geral Azure e ausência de credencial de migrations no runtime, sem publicar valores nas evidências.
+- [x] 5.4 Após autorização de dispatch, executar backend manual na main: build/inspeção do pacote, manutenção/grants/login contido runtime, cleanup, App Settings e deploy, sem exigir qualificação Windows separada; verificar SHA/pacote, permissões SQL reais, regra temporária removida e health finito, interrompendo em falha sem downgrade/replay cego.
 - [ ] 5.5 Após backend confirmado e autorização de dispatch, publicar frontend compatível no SWA Free; verificar URL pública, assets e abertura direta/recarga de rotas, API HTTPS correta sem cookie/proxy e ausência de localhost/segredos no bundle distribuído.
 - [ ] 5.6 Executar smoke finito de registro/login, CORS/preflight/ETag, sessão SQL, upload e leitura autorizada de JPEG/PNG sintéticos saneados na aplicação publicada, comprovando carregamento real do processador Windows, e negações anônimo/A/B/direto ao R2 com dados sintéticos próprios, sob autorização delimitada; registrar versão/ambiente/resultados/parcialidades em evidências e retomada, sem usar health como homologação nem modificar objetos antigos protegidos. Falha de fotos bloqueia conclusão do smoke e aceite F7; não provocar ausência de nativos ou crash/OOM no serviço.
 

@@ -78,12 +78,15 @@ O token ARM é capturado por subprocesso em memória, sem imprimir ou persistir 
 `GITHUB_ENV`. Settings não são passados por argumentos ou artefatos.
 
 OIDC: issuer `https://token.actions.githubusercontent.com`, audience
-`api://AzureADTokenExchange`, subject
-`repo:nataliavieirab/locadora-de-veiculos:ref:refs/heads/main`. Não adicionar
-environment ao job sem revisar o subject da federação (ele mudaria).
+`api://AzureADTokenExchange`, subject imutável
+`repo:nataliavieirab@87043761/locadora-de-veiculos@1463213205:ref:refs/heads/main`.
+O repositório usa o [formato padrão com IDs públicos do GitHub][oidc-sub].
+Não adicionar environment ao job sem revisar o subject da federação (ele mudaria).
 Não federar curingas, PRs ou feature branches. `id-token: write` é exclusivo do
 job remoto backend, não do workflow inteiro. Checkout não persiste credenciais.
 Frontend usa `actions: read` para conferir a execução e não recebe OIDC.
+
+[oidc-sub]: https://docs.github.com/en/actions/reference/security/oidc#immutable-subject-claims
 
 ## RBAC e rede mínimos
 
