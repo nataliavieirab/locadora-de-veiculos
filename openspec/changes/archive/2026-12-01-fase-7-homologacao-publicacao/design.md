@@ -1,5 +1,30 @@
 # Design
 
+## Decisão de encerramento reduzido — 01/12/2026
+
+**Aprovada via `question`:** entrega publicada para TCC com cobertura parcial,
+sem novas homologações. Esta decisão prevalece sobre os gates de 6.4 e de aceite
+integral mencionados no histórico abaixo; não altera arquitetura, código, limites,
+autorização, retenção mínima de 30 dias ou proteção de ativos/histórico.
+
+- Base publicada evidenciada: `9b66751e2bd759eab3ab22143721fcb5b0540420`,
+  backend `46553970661`, frontend `46554622117`; smoke JPEG/PNG privado
+  Windows/R2 de 5.6 preservado. Não é nova consulta ou execução.
+- 6.1/6.2/6.4 originais ficam retiradas do escopo de execução restante,
+  com resultados parciais e verificações dispensadas conservados em `tasks.md`
+  e na consolidação final de `app/docs/validacao-fase-7-bloco-6.md`.
+- 6.5 exige matriz fiel, incluindo lacunas; 6.6 exige aceite do recorte TCC.
+  Não se afirma ausência de lacunas nem homologação integral de F7-05/CA-01–12.
+- Isolamento do harness de fotos permanece patch **local**, já verificado
+  anteriormente, não integrado/publicado por esta revisão. Os cinco objetos
+  antigos e os demais dados não serão acessados ou alterados.
+- Riscos aceitos: negativos/limites de fotos e expurgo/recuperação R2 não
+  requalificados na publicação; teclado/auditoria e listagem publicados
+  incompletos. Mantêm-se os riscos do codec in-process e os gates de uso real
+  do PRD/TDD. Dispensa de ensaio não é garantia de funcionamento.
+- Encerrar documentalmente, sincronizar os deltas e arquivar localmente após
+  validação. Sem build, novos testes, serviços, operações remotas, commit ou merge.
+
 **Revisão aprovada em 30/11/2026:** qualificação Windows separada deixa de ser gate; fotos serão verificadas na aplicação publicada em 5.6/6.4 antes do aceite F7. Risco aceito: incompatibilidade nativa pode ser descoberta somente após deploy. A revisão é documental, sem execução Windows, autorização operacional ou alteração de workflows. O estado inicial abaixo é histórico; consultar a retomada para implementação posterior.
 
 **Estado:** planejamento completo para revisão, sem aprovação integral da Change ou autorização de Apply. Em 29/11/2026, via `question`, a solicitante aprovou as cinco direções abaixo. Nenhum código, dependência, recurso ou workflow foi criado por este documento.
@@ -104,6 +129,12 @@ Frontend: build com URL pública validada, teste/bundle/fallback e upload no SWA
 Nenhum workflow cria infraestrutura automaticamente. Criação manual dos recursos/identidades/grants de controle, inserção de secrets e primeiro dispatch só depois de autorização operacional própria e verificação F7-01. Não usar publish profile/basic auth como atalho. Nunca misturar connection string administrativa nas App Settings ou expor secrets como argumentos/logs/traces.
 
 ## Risks / Trade-offs
+
+**Ensaio de 6.4 (F7-PU-06):** somente os hosts protegidos fornecem à retomada as
+chaves já registradas pelo protetor ou manifesto. Filtrar no banco antes do TOP
+e conferir a chave antes da posse; manter as guardas de transporte do harness.
+Não expor o filtro por HTTP ou configuração pública. Testar em catálogo
+descartável com transporte controlado; isso não qualifica o deploy atual.
 
 - [Codec compartilha memória/segredos e pode derrubar host] → risco aceito; uma vaga, conteúdo limitado, reencode e descarte; sem vender cancelamento/GC como isolamento.
 - [Saturação/cold start/quotas] → F1 não tem SLA/Always On; SQL AutoPause indisponibiliza sessão; health não consulta SQL continuamente. Sem keep-alive, teste de carga ou SLO inventado.

@@ -1,5 +1,36 @@
 # Tasks
 
+**Revisão aprovada em 01/12/2026 — encerramento reduzido do TCC.**
+**Progresso revisado: 33/33**, incluindo duas entregas documentais concluídas,
+não três ensaios dispensados nem os critérios antigos de homologação integral.
+Das 36 tarefas originais, 31 estavam comprovadas. As tarefas originais 6.1,
+6.2 e 6.4 foram retiradas do escopo restante, **não aprovadas**: seus enunciados
+e lacunas permanecem abaixo sem checkbox. O checklist revisado contém 33
+tarefas; 6.5/6.6 são entregas documentais com critérios novos e explícitos.
+O contador revisado não significa 36 verificações executadas nem homologação
+integral de F7/v1. Sem novas provas publicadas ou R2, código ou operação remota.
+**Arquivo local em 01/12/2026:** deltas sincronizados nas specs principais;
+validação estrita das 15 specs aprovada, sem commit/push/PR/merge.
+Os registros datados abaixo são históricos; esta revisão prevalece sobre seus
+gates de homologação integral. Aceite e dispensas em
+`app/docs/validacao-fase-7-bloco-6.md`, seção de encerramento reduzido.
+
+**Retomada do bloco 6: 31/36.** 6.3 comprovada pela combinação de
+negativos na aplicação publicada com combustível vigente e das
+evidências publicadas e locais de cálculo e consistência. A correção
+local de 6.4 foi verificada, mas não conclui a homologação de fotos.
+Ver `app/docs/validacao-fase-7-bloco-6.md`.
+
+**Atualização do bloco 5: 30/36.** A tarefa 5.6 foi demonstrada no ambiente
+publicado no mesmo SHA dos runs de 5.4/5.5 mais recentes. As evidências,
+incluindo a limitação do GET direto no S3 e a confirmação do painel R2,
+estão em `app/docs/validacao-fase-7-bloco-5.md`. Bloco 6 não iniciado.
+
+**Atualização do bloco 5: 29/36.** A tarefa 5.5 foi verificada no run
+`46554622117`, com backend `46553970661` no mesmo SHA e validação na URL
+pública. Evidências em `app/docs/validacao-fase-7-bloco-5.md`. 5.6 e bloco 6
+continuam abertos. Os estados anteriores abaixo são históricos.
+
 **Atualização do bloco 5: 28/36.** A tarefa 5.4 foi verificada no run
 `46540223516`; evidências em `app/docs/validacao-fase-7-bloco-5.md`. 5.5–5.6 e
 bloco 6 continuam abertos. Os estados anteriores abaixo são históricos.
@@ -71,19 +102,37 @@ DT-16/34–37; F7-01–04, F7-PU-01–07/09/10. Requer código/workflows integra
 - [x] 5.2 Obter autorização operacional explícita e criar/configurar manualmente somente os recursos elegíveis e necessários, com nomes/regiões aprovados; verificar inventário real, SKU/worker x64, SQL `useFreeLimit=true`/`AutoPause`, nunca `BillOverUsage`, sem serviço adicional ou cópia de dados pessoais locais.
 - [x] 5.3 Configurar federação OIDC main/permissões de controle restritas, IPs de saída atuais no firewall e secrets fora de Git/chat, confirmando R2 privado e destino autorizado; verificar escopos, ausência de regra geral Azure e ausência de credencial de migrations no runtime, sem publicar valores nas evidências.
 - [x] 5.4 Após autorização de dispatch, executar backend manual na main: build/inspeção do pacote, manutenção/grants/login contido runtime, cleanup, App Settings e deploy, sem exigir qualificação Windows separada; verificar SHA/pacote, permissões SQL reais, regra temporária removida e health finito, interrompendo em falha sem downgrade/replay cego.
-- [ ] 5.5 Após backend confirmado e autorização de dispatch, publicar frontend compatível no SWA Free; verificar URL pública, assets e abertura direta/recarga de rotas, API HTTPS correta sem cookie/proxy e ausência de localhost/segredos no bundle distribuído.
-- [ ] 5.6 Executar smoke finito de registro/login, CORS/preflight/ETag, sessão SQL, upload e leitura autorizada de JPEG/PNG sintéticos saneados na aplicação publicada, comprovando carregamento real do processador Windows, e negações anônimo/A/B/direto ao R2 com dados sintéticos próprios, sob autorização delimitada; registrar versão/ambiente/resultados/parcialidades em evidências e retomada, sem usar health como homologação nem modificar objetos antigos protegidos. Falha de fotos bloqueia conclusão do smoke e aceite F7; não provocar ausência de nativos ou crash/OOM no serviço.
+- [x] 5.5 Após backend confirmado e autorização de dispatch, publicar frontend compatível no SWA Free; verificar URL pública, assets e abertura direta/recarga de rotas, API HTTPS correta sem cookie/proxy e ausência de localhost/segredos no bundle distribuído.
+- [x] 5.6 Executar smoke finito de registro/login, CORS/preflight/ETag, sessão SQL, upload e leitura autorizada de JPEG/PNG sintéticos saneados na aplicação publicada, comprovando carregamento real do processador Windows, e negações anônimo/A/B/direto ao R2 com dados sintéticos próprios, sob autorização delimitada; registrar versão/ambiente/resultados/parcialidades em evidências e retomada, sem usar health como homologação nem modificar objetos antigos protegidos. Falha de fotos bloqueia conclusão do smoke e aceite F7; não provocar ausência de nativos ou crash/OOM no serviço.
 
-## 6. Homologação integrada e aceite F7
+## 6. Evidências existentes e encerramento reduzido do TCC
 
-F7-05; RF-01–19, RN-01–09, RNF-01–07, J-01–05 e CA-01–12. Reutilizar roteiros/specs existentes, não inventar módulos ou novas jornadas. Bloqueado até bloco 5 concluído e autorização de homologação.
+F7-05; RF-01–19, RN-01–09, RNF-01–07, J-01–05 e CA-01–12 continuam
+rastreáveis, sem declaração de homologação integral. Bloco 5 e 6.3 comprovados;
+solicitante aprovou via `question` a dispensa de novas homologações e o aceite
+restrito ao TCC. Os critérios atuais são F7-PU-06/08 revisados.
 
-- [ ] 6.1 Homologar J-01/J-02, CA-01–05 e CA-11 na superfície publicada: acesso, preparação/cadastros, negativos, bloqueios, duas empresas, teclado/foco e erros; registrar por cenário ações realmente atingidas e limitações, usando dados sintéticos e limites reais de registro/login sem relaxá-los no ambiente publicado.
-- [ ] 6.2 Homologar J-03 e CA-06/07 com criação/edição, preços mantidos/novos, estimativas e tentativa concorrente de locação sob principal SQL restrito; comprovar uma única locação aberta e consistência, sem teste de carga nem alterar relógio/valores produtivos para fabricar prova.
-- [ ] 6.3 Homologar J-04 e CA-08/09/12 com cálculos, caução separada, combustível, atraso, inválidos e repetição/resultado incerto; comprovar final preservado e veículo liberado atomicamente, registrando mecanismos de teste reais e sem confundir injeção local com falha do provedor.
-- [ ] 6.4 Homologar J-05 e CA-10/12 com ocultação e histórico após alterações/exclusões permitidas; na aplicação publicada, validar foto opcional/privada, saneamento JPEG/PNG, negativos de formato/MIME e limites conforme F5-FT revisados, sem ensaio destrutivo. Verificar recuperação/retenção com relógio controlado no harness para os 30 dias e R2 somente em chaves sintéticas novas autorizadas, distinguindo provas do harness das publicadas, sem esperar prazo real nem tocar os cinco objetos antigos. Registrar falhas/limitações e impedir aceite F7 sem as evidências de fotos; não exigir qualificação Windows separada.
-- [ ] 6.5 Consolidar matriz final requisito/cenário/versão/ambiente/evidência para F7-01–05 e CA-01–12; verificar ausência de lacunas, distinguir provas locais/Windows/R2/publicação, riscos aceitos do codec e gates operacionais antes de uso real, sem afirmar testes não executados ou prazo/SLO novo.
-- [ ] 6.6 Obter aceite humano explícito da homologação F7 via question após apresentar as evidências/limitações e documentá-lo com scanner/diff/progresso/retomada; se faltar prova ou aceite, manter a tarefa aberta e não declarar F7 ou v1 prontas nem autorizar uso operacional por inferência.
+- [x] 6.3 Homologar J-04 e CA-08/09/12 com cálculos, caução separada, combustível, atraso, inválidos e repetição/resultado incerto; comprovar final preservado e veículo liberado atomicamente, registrando mecanismos de teste reais e sem confundir injeção local com falha do provedor.
+- [x] 6.5 Consolidar documentalmente requisito/cenário/versão/ambiente/evidência para F7-01–05 e CA-01–12, identificando cobertura parcial, não executados e dispensas aprovadas de 6.1/6.2/6.4; conferir rastreabilidade e preservar riscos do codec/gates de uso real. Verificação: consolidação final em app/docs/validacao-fase-7-bloco-6.md e validação OpenSpec estrita, sem novos testes.
+- [x] 6.6 Registrar aceite humano explícito via question do encerramento reduzido para TCC, não da homologação integral; documentar dispensas e limites no PRD/TDD, evidências e retomada, com scanner, diff e progresso reais antes de Sync/Archive locais autorizados. Não declarar F7/v1 integralmente homologadas nem uso operacional autorizado.
+
+### Tarefas originais retiradas — não executadas integralmente, não aprovadas
+
+Preservação dos enunciados para auditoria da redução, sem participação no
+checklist revisado. Dispensa apenas do trabalho adicional: os cenários já
+executados continuam válidos nas evidências, sem criar cobertura nova.
+
+- **6.1 original:** Homologar J-01/J-02, CA-01–05 e CA-11 na superfície publicada: acesso, preparação/cadastros, negativos, bloqueios, duas empresas, teclado/foco e erros; registrar por cenário ações realmente atingidas e limitações, usando dados sintéticos e limites reais de registro/login sem relaxá-los no ambiente publicado.
+  **Retirado:** conclusão do percurso de cadastro/data por teclado e inspeção da auditoria publicada. Evidências parciais preservadas nas seções 6.1 e complemento do lote substituto.
+- **6.2 original:** Homologar J-03 e CA-06/07 com criação/edição, preços mantidos/novos, estimativas e tentativa concorrente de locação sob principal SQL restrito; comprovar uma única locação aberta e consistência, sem teste de carga nem alterar relógio/valores produtivos para fabricar prova.
+  **Retirado:** conferência publicada restante de todos os campos e rótulos estimativa/total final da listagem e reprodução publicada dos exemplos exatos locais. Corrida 201/409, preços e contratação já comprovados não são repetidos.
+- **6.4 original:** Homologar J-05 e CA-10/12 com ocultação e histórico após alterações/exclusões permitidas; na aplicação publicada, validar foto opcional/privada, saneamento JPEG/PNG, negativos de formato/MIME e limites conforme F5-FT revisados, sem ensaio destrutivo. Verificar recuperação/retenção com relógio controlado no harness para os 30 dias e R2 somente em chaves sintéticas novas autorizadas, distinguindo provas do harness das publicadas, sem esperar prazo real nem tocar os cinco objetos antigos. Registrar falhas/limitações e impedir aceite F7 sem as evidências de fotos; não exigir qualificação Windows separada.
+  **Retirado:** negativos de formato/MIME e limites publicados, recuperação/retenção/expurgo reais R2. Smoke 5.6 e provas locais de 30 dias permanecem com seus limites; os cinco objetos antigos não são tocados.
+
+**Critérios substituídos:** 6.5 original exigia ausência de lacunas; agora exige
+registrá-las fielmente. 6.6 original exigia aceite de homologação F7 integral;
+agora exige aceite documental restrito ao TCC. Não se declara cumprimento dos
+critérios originais por esta substituição.
 
 ## Workflow follow-up
 

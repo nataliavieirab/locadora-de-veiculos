@@ -1,5 +1,265 @@
 # Retomada — `fase-7-homologacao-publicacao`
 
+## Entrega por PR e republicação — autorização posterior em 01/12/2026
+
+- Solicitante autorizou explicitamente commit, push, PR, integração por PR,
+  abertura do gate, dispatch backend/frontend na main e fechamento do gate.
+  Autorizou depois excluir branches `fix/*` locais/remotas somente se já
+  incorporadas à main. Preservar feature/chore e todo trabalho não incorporado.
+- Branch de entrega renomeada de `docs/evidencias-swa-f7` para
+  `chore/encerramento-fase-7`, sem mudar arquivos ou base. Autorizações
+  negativas e estados “sem commit” abaixo descrevem etapas anteriores.
+- Código preexistente revisto: filtro opcional de ensaio antes do limite SQL,
+  reconferência ordinal e proteções do transporte/manifesto; log real
+  `.tmp/verificacao/20261130-223521-111118/backend-integracao.log`
+  confirma **20/20**, zero falhas/ignorados. Sem alteração desde essas provas,
+  sem repetir integração apenas para preparar a entrega.
+- Atenção operacional: a allowlist existe apenas no harness. O startup da
+  composição normal pode processar trabalhos antigos elegíveis do destino.
+  Não interpretar este patch como bloqueio de expurgo na aplicação publicada.
+  Preservação dos cinco objetos antigos continua restrição; resolver a
+  compatibilidade dessa restrição antes de abrir o gate para republicação.
+- Resultados posteriores de PR, merge, runs, fechamento do gate e exclusões
+  devem ser registrados no próprio PR com IDs/SHAs/estado real; a autorização
+  aqui não é evidência de execução ou de sucesso dessas operações.
+
+## Encerramento documental reduzido — 01/12/2026
+
+- **Change / fase:** `fase-7-homologacao-publicacao` / entrega F7 para TCC,
+  schema `prototype-first`; não homologação integral de F7/v1.
+- **Branch/worktree:** `docs/evidencias-swa-f7`,
+  `.tmp/worktrees/evidencias-swa-f7/`, HEAD
+  `9b66751e2bd759eab3ab22143721fcb5b0540420`. Checkout inicial
+  `feat/fase-7-publicacao` estava desatualizado e foi preservado.
+- **Modelo:** `openai/gpt-6.1-sol`; variante não exposta, sem troca.
+- **Decisão:** após recusar o lote de novos ensaios, a solicitante aprovou
+  via `question` **“Aprovar escopo e aceite TCC”** e
+  **“Sincronizar e arquivar”**, com artefatos e dispensas especificados.
+  Substitui o aceite adiado apenas para o encerramento acadêmico.
+- **Escopo:** 31/36 tarefas originais comprovadas; 6.1/6.2/6.4 originais
+  retiradas, preservadas sem checkbox/aprovação. 6.5/6.6 revisadas para
+  consolidação fiel e aceite documental reduzido; checklist passa a 33.
+  6.3 e todas as evidências anteriores permanecem.
+- **Dispensado:** provas restantes de cadastro/data por teclado,
+  auditoria publicada, campos/rótulos e exemplos exatos da listagem publicada,
+  negativos/limites de fotos publicados e recuperação/retenção/expurgo reais R2.
+  Não executados não se tornam aprovados nem provas locais se tornam remotas.
+- **Documentos:** proposta, design, F7-PU-06/08, tarefas, PRD, TDD (DT-39)
+  e consolidação final de `app/docs/validacao-fase-7-bloco-6.md`.
+  Cruzamento CA-02/CA-04 corrigido na matriz final, sem alterar evidências.
+- **Verificações anteriores ao Sync:** OpenSpec strict e `git diff --check`
+  aprovados; scanner oficial pelo `verificador` aprovado,
+  `.tmp/verificacao/20261201-123050-20758`. Hash do diff backend
+  `fc527e793ded2209fc7dea2abcb6c6002929cab8e08a883ca212c0e94f6a7fb1`
+  idêntico antes/depois: patch local preexistente preservado, não publicado.
+- **Ambiente:** preflight feito no checkout inicial detectou SQL parado/porta
+  fechada. Lote de execução foi recusado; não houve `--subir`, Apply de código,
+  novos builds/testes de aplicação ou tentativa de reparar ambiente.
+  A revisão e validação documental não dependem de SQL ativo.
+- **Operações anteriores à mudança de estratégia:** somente consultas GitHub
+  em leitura e abertura da tela pública de login; sem mutação. Após a decisão,
+  nenhuma operação remota, upload, teste publicado ou acesso a banco/Azure/R2.
+- **Limites:** preservar dados e cinco objetos antigos; manter regras do PRD,
+  retenção de 30 dias, privacidade/histórico, riscos do codec e gates de uso real.
+  Aceite TCC não autoriza operação real nem comprova F7-05 integral.
+- **Conclusão real:** checklist revisado **33/33**, confirmado por OpenSpec
+  `list --json`; `scripts/progresso-apply.sh ... --bloco 6 --conferir`
+  aprovado, sem alteração de tarefas externas ao bloco. É fechamento do
+  escopo reduzido, não execução de 36 ensaios.
+- **Sync concluído:** `operacao/publicacao` criada com dez requisitos;
+  `frota/fotos-privadas` atualizada somente em F5-FT-02/08. Comparação dos
+  doze blocos com os deltas confirmou igualdade, título/Purpose preservados
+  e demais requisitos inalterados. A primeira versão do comparador auxiliar
+  falhou por regex gulosa; corrigida para cabeçalho de uma linha, passou.
+  Nenhum conteúdo de spec precisou ser corrigido por essa falha do comparador.
+  `openspec validate --specs --strict`: **15/15**, zero falhas.
+  Validação estrita da change antes do arquivo aprovada.
+- **Archive concluído localmente:** pasta
+  `openspec/changes/archive/2026-12-01-fase-7-homologacao-publicacao/`,
+  com `.openspec.yaml`, deltas, tarefas e demais artefatos preservados.
+  Specs principais sincronizadas em `openspec/specs/operacao/publicacao/`
+  e `openspec/specs/frota/fotos-privadas/`.
+- **Estado Git:** sem commit, push, PR ou merge; alterações documentais e
+  patch preexistente continuam locais. A change está encerrada/arquivada
+  neste worktree, não integrada à main por esta sessão.
+  Não retomar os ensaios dispensados por consequência deste encerramento.
+
+## Bloco 6 — 01/12/2026 (UTC) — devolução concluída; fotos verificadas localmente
+
+- **Change / fase:** `fase-7-homologacao-publicacao` / F7,
+  schema `prototype-first`. Worktree `.tmp/worktrees/evidencias-swa-f7/`,
+  branch `docs/evidencias-swa-f7`, base `9b66751e2bd759eab3ab22143721fcb5b0540420`.
+  Modelo `openai/gpt-6.2-sol`, variante não exposta.
+- **Progresso:** **30/36 → 31/36**; somente **6.3** marcada.
+  5.5 e 5.6 preservadas. 6.1, 6.2, 6.4, 6.5 e 6.6 abertas.
+- **Decisões via `question`:** correção F7-PU-06 e testes locais com catálogo
+  descartável aprovados. Ensaio R2 real adiado pela decisão de manter só
+  local. Dois lotes publicados autorizados separadamente: o segundo foi
+  substituto do primeiro, sem fotos e com tratamento só dos IDs criados.
+- **Local — 6.4:** `RetomadaFotos` aplica a lista exata do
+  protetor/manifesto antes do limite de dez; guarda ordinal antes da
+  posse e guardas de storage preservadas. Os testes mostraram que 11
+  trabalhos externos, incluindo cinco antigos sintéticos, não mudaram
+  estado/posse e não geraram chamadas. A lista vazia não processou
+  nenhum; a única chave autorizada avançou. A composição padrão continua
+  sem o filtro de ensaio.
+- **Publicado:** `main`, runs de backend/frontend e bundle
+  `main-ZE5VKTL7.js` conferidos no SHA acima; gate
+  `F7_PUBLICACAO_LIBERADA=false` antes e depois. O lote `bada36294e`
+  ficou sem resultado de registro, sem reenvio; conta/empresa pode existir.
+  O lote `f1ac53c253` comprovou agrupamento por teclado, contratação
+  `201` com offset `-03:00` e os três negativos de devolução `400`
+  com combustível vigente, ETag preservado e conclusão `200`.
+  A verificação da listagem parou por asserção incorreta no executor
+  sobre o tamanho do resumo do CPF; não demonstra falha da aplicação.
+- **Resíduos:** no lote substituto, uma sessão revogada e recusada,
+  um contrato ocultado e cinco cadastros inativados. Conta/empresa,
+  preço, plano contratado, grupo vinculado, trilhas e histórico
+  permanecem. IDs e logs sanitizados no
+  [documento de evidências](../app/docs/validacao-fase-7-bloco-6.md).
+- **Verificações:** preflight passou com três avisos; SQL local já
+  saudável. Snapshot e conferência do bloco aprovados. OpenSpec strict
+  aprovado antes da implementação e no fechamento. Integrações dirigidas
+  de retomada e retenção **20/20**, com SQL descartável e transporte
+  controlado (`.tmp/verificacao/20261130-223521-111118/`).
+  Build do harness sem erros/avisos; qualificação offline com sete
+  bloqueios no protetor e 134 negações na retenção; três remoções em
+  memória. Scanner oficial passou (`.tmp/verificacao/20261130-224311-117433/`)
+  e `git diff --check` passou.
+- **Pendências:** 6.1 — confirmação de cadastro por teclado e trilha
+  publicada; 6.2 — retomar listagem com máscara de dois dígitos e
+  conferir todos os campos e os rótulos de valor; 6.4 — resolver
+  separadamente a passagem transversal do deploy antes de exercitar
+  PUT/DELETE e provar retenção em R2 somente em chaves novas autorizadas.
+  6.5 tem matriz parcial; 6.6 continua sem aceite e não foi reapresentada.
+- **Estado real:** patch, evidências e OpenSpec somente no worktree.
+  Nenhuma requisição de foto, operação R2, commit, push, PR, merge,
+  republicação, abertura do gate, Sync ou Archive. Os cinco objetos
+  antigos e os registros remotos preexistentes não foram tocados.
+
+## Bloco 6 — 01/12/2026 (UTC) — homologação parcial; aceite adiado
+
+- **Change / fase:** `fase-7-homologacao-publicacao` / F7, schema
+  `prototype-first`. Worktree `.tmp/worktrees/evidencias-swa-f7/`,
+  branch `docs/evidencias-swa-f7`, HEAD `9b66751e2bd759eab3ab22143721fcb5b0540420`.
+  Modelo `openai/gpt-6.2-sol-fast`, sem variante informada. Evidências locais
+  de 5.5/5.6 preservadas.
+- **Progresso e escopo:** **30/36 → 30/36**, snapshot oficial para 6.1–6.6.
+  Nenhum checkbox alterado. A próxima tarefa pendente segue 6.1.
+- **Decisões via `question`:** homologar com um par sintético novo,
+  inativar/ocultar pela API e revogar as sessões. Autorização separada
+  para preparar o `.env` local existente e iniciar SQL do compose.
+  Nova autorização para somente mais um par após corrigir a data do
+  executor, sem novos uploads. Após apresentação dos resultados e das
+  lacunas, a solicitante escolheu **Adiar aceite F7**.
+- **Publicado:** `main`, runs backend `46553970661`/frontend `46554622117`,
+  OneDeploy ativo `a149caae1be74808b51baa3e87df0e87` e bundle `main-ZE5VKTL7.js`
+  vinculados ao SHA esperado. SWA `Ready`, raiz e health `200`. SHA, deploy,
+  bundle e gate em `false` reconferidos ao final. No lote corrigido,
+  dois pedidos simultâneos deram `201`/`409`, com uma única locação
+  aberta. Devolução/replay preservaram o mesmo demonstrativo, veículo
+  disponível e histórico íntegro após ocultação e alterações. Primeiro
+  lote não contratou porque usou `Z` em vez do offset de São Paulo.
+  Resultados por critério: [evidências do bloco 6](../app/docs/validacao-fase-7-bloco-6.md).
+- **Local:** preflight inicial falhou por `.env` ausente/SQL parado/porta
+  fechada. Preflight `--subir` aprovado após preparo autorizado; SQL local
+  ficou em execução. Restore travado pelo cache passou; `scripts/verificar.sh
+  --backend` passou (build sem erros/avisos, domínio **102/102**, aplicação
+  **66/66**); integração filtrada `--sem-build` **258/258**, incluindo
+  rollback, resultado incerto e retenção/recuperação de fotos com relógio
+  controlado. Os logs e limites estão no documento de evidências.
+- **Tratamento:** lotes `33f2656dc9` e `04cc0d9d6a`; quatro sessões
+  revogadas e bearers recusados. Um contrato ocultado e 27 cadastros
+  inativados. Permaneceram quatro empresas/contas, configurações,
+  auditoria e histórico, mais o plano Livre usado e seu grupo, protegidos
+  por bloqueios da API. Nenhuma foto criada ou removida neste bloco.
+- **Pendências:** cobertura publicada de teclado/listagem/agrupamento e
+  negativos de devolução; prova publicada dos negativos/limites de fotos
+  e ensaio R2 com chaves novas restritas. PUT/DELETE de foto acionam
+  retomada transversal que pode processar objetos preexistentes; resolver
+  esse bloqueio antes de novo ensaio publicado. A matriz é parcial e o
+  aceite explícito deve ser reavaliado após demonstrar os critérios.
+- **Encerramento:** OpenSpec strict, conferência do snapshot e verificação
+  de diff executadas; scanner oficial sem achados. Sem commit, push, PR,
+  merge, Sync, Archive, abertura do gate, republicação ou alterações
+  manuais no Azure.
+
+## Bloco 5 — 01/12/2026 (UTC) — smoke 5.6 verificado
+
+- **Change / fase:** `fase-7-homologacao-publicacao` / F7, schema
+  `prototype-first`. Branch `docs/evidencias-swa-f7`, worktree
+  `.tmp/worktrees/evidencias-swa-f7/`, modelo `openai/gpt-6.2-sol-fast`,
+  sem variante informada. Alterações locais de 5.5 preservadas.
+- **Escopo e progresso:** somente 5.6, de **29/36 para 30/36**. Confirmados
+  em leitura `main` no SHA `9b66751e2bd759eab3ab22143721fcb5b0540420`,
+  backend `46553970661`, frontend `46554622117` e gate em `false` antes
+  e depois. SWA `Ready`, OneDeploy ativo e health HTTP 200.
+- **Decisões via `question`:** smoke com duas empresas sintéticas, inativação
+  de veículos/grupo e revogação de sessões. Uma única nova tentativa com
+  outro par foi autorizada após a primeira falha de coleta. A solicitante
+  confirmou no painel R2 do bucket publicado `r2.dev` desativado e nenhum
+  domínio personalizado ativo.
+- **Verificações:** `scripts/preflight.sh` saiu com código 1 por `.env`
+  ausente, SQL local parado e porta 1433 fechada. O smoke usou somente
+  a aplicação publicada; nenhum serviço local iniciado. Snapshot oficial
+  do bloco 5: **29/36** e 5.6 única tarefa pendente do bloco. Conferência
+  do snapshot, OpenSpec `validate --strict` e `git diff --check` passaram;
+  `instructions apply` confirmou 5.6 marcada e **30/36**.
+  `scripts/verificar.sh --segredos` passou; sem senha SA disponível, a
+  varredura por esse valor foi ignorada (`.tmp/verificacao/20261130-201406-45195`).
+- **Execução:** lote `6f86bb531c`: registro **201**, login e sessão SQL
+  **200** em ambas as empresas; preflight da origem aprovada e ausência
+  de CORS para origem indevida; ETag exposto e atualizado. JPEG orientado
+  e PNG com alpha reencodificados e lidos pela empresa A no App Service
+  Windows, com metadados/nome originais removidos e dados dos veículos
+  preservados. API anônima **401** e empresa B **404** para as duas fotos;
+  R2 S3 direto **400 `InvalidArgument`** em ambas, sem imagens/redirect,
+  complementado pela confirmação do painel. Os cookies de afinidade
+  do App Service foram emitidos, mas não armazenados nem enviados pelo
+  Chromium nas chamadas verificadas.
+- **Tratamento e limitações:** dois veículos e um grupo inativados
+  (**204**, depois **404**); sessões revogadas (**204**, depois **401**).
+  Contas e empresas do lote permanecem. O lote `cf84ceaf2e` pode ter
+  deixado duas contas/empresas: o verificador interrompeu a coleta dos
+  status dos dois registros ao encontrar cookies de afinidade; nenhum
+  login ou cadastro de frota foi tentado nesse lote. Objetos do smoke
+  seguem a retenção da aplicação; expurgo físico não foi verificado.
+  [Evidências completas](../app/docs/validacao-fase-7-bloco-5.md#56--smoke-da-aplicação-publicada).
+- **Estado real:** somente registros locais sem commit, push, PR ou merge.
+  Sem alteração manual no Azure, republicação ou mudança no gate. Bloco 6
+  e aceite F7 pendentes de sessão e autorização próprias.
+
+## Bloco 5 — 01/12/2026 (UTC) — 5.5 publicada e verificada
+
+- **Change / fase:** `fase-7-homologacao-publicacao` / F7, schema
+  `prototype-first`, modelo `openai/gpt-6.2-sol-fast`, sem variante informada.
+  Registros locais em `docs/evidencias-swa-f7`; checkout anterior preservado.
+- **Merge:** autorizado via `question`; o
+  [PR #15](https://github.com/nataliavieirab/locadora-de-veiculos/pull/15)
+  foi integrado por rebase em `2026-12-01T01:30:40Z`. A `main` passou a
+  `9b66751e2bd759eab3ab22143721fcb5b0540420`, com a correção do SWA.
+- **Backend:** autorização separada via `question`; o agente disparou
+  [Backend manual `46553970661`](https://github.com/nataliavieirab/locadora-de-veiculos/actions/runs/46553970661)
+  na `main`, no SHA integrado. Passaram checksum, migrations, grants/login
+  contido, App Settings, OneDeploy ativo e `/health` HTTP 200. Regra
+  temporária removida; gate fechado e confirmado antes do frontend.
+- **Frontend:** após autorização própria via `question`, o agente publicou
+  pelo [run `46554622117`](https://github.com/nataliavieirab/locadora-de-veiculos/actions/runs/46554622117),
+  no mesmo SHA, com `backend_run_id=46553970661`. SWA Free em `Ready`,
+  [URL pública](https://yellow-ground-054423910.3.azurestaticapps.net/) com
+  HTTP 200, assets e rotas verificadas; API e assets ausentes retornaram 404.
+  O bundle distribuído passou pela busca de URLs locais e padrões de
+  credenciais. O Chromium confirmou destinação HTTPS direta sem cookies
+  por uma chamada interceptada; nenhuma autenticação real foi executada.
+- **Encerramento:** GitHub confirmou `F7_PUBLICACAO_LIBERADA=false` e o
+  mesmo SHA da `main`. **29/36**; 5.5 marcada, 5.6 e bloco 6 não iniciados.
+  [Evidências do bloco](../app/docs/validacao-fase-7-bloco-5.md).
+  Registros locais sem commit ou PR de evidências; publicação não equivale
+  a homologação.
+- **Preflight e progresso inicial:** snapshot oficial do bloco 5, **28/36**.
+  SQL local parado e porta 1433 fechada no preflight; nenhum serviço local
+  iniciado. A etapa remota não usa o SQL local.
+
 ## Bloco 5 — 01/12/2026 (UTC) — backend no novo SHA; 5.5 bloqueada no SWA
 
 - **Change / fase:** `fase-7-homologacao-publicacao` / F7, schema
