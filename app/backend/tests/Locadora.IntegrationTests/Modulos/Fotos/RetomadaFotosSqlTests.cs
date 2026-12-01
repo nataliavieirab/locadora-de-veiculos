@@ -15,7 +15,8 @@ namespace Locadora.IntegrationTests.Modulos.Fotos;
 [TestClass]
 public sealed class RetomadaFotosSqlTests
 {
-    private static ServiceProvider Escopos(CenarioLocacoesSql c, CasosFotosSqlTests.ObjetosControlados objetos)
+    private static ServiceProvider Escopos(CenarioLocacoesSql c, CasosFotosSqlTests.ObjetosControlados objetos,
+        IEscopoRetomadaFotos? escopo = null)
     {
         var servicos = new ServiceCollection();
         servicos.AddScoped<ContextoEmpresa>();
@@ -23,6 +24,7 @@ public sealed class RetomadaFotosSqlTests
             p.GetRequiredService<ContextoEmpresa>(), c.Banco.Database.GetConnectionString()));
         servicos.AddSingleton(new DestinoFotos(ProvedorFoto.Local, objetos.Bucket));
         servicos.AddSingleton<IArmazenamentoObjeto>(objetos);
+        if (escopo is not null) servicos.AddSingleton<IEscopoRetomadaFotos>(escopo);
         return servicos.BuildServiceProvider(validateScopes: true);
     }
 
@@ -236,6 +238,93 @@ public sealed class RetomadaFotosSqlTests
         c.Banco.ChangeTracker.Clear();
         Assert.AreEqual(EstadoTrabalhoObjeto.Concluido, (await c.Banco.TrabalhosObjetos.SingleAsync()).Estado);
         Assert.AreEqual(2, objetos.Remocoes);
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task EscopoFiltraAntesDoTopESemChavesNaoTomaPosse(bool autorizar)
+    {
+        await using var empresa = await CenarioLocacoesSql.CriarAsync();
+        await using var outra = await CenarioLocacoesSql.CriarAsync(empresa.Banco.Database.GetConnectionString());
+        var objetos = new CasosFotosSqlTests.ObjetosControlados(empresa);
+        var inicio = CenarioLocacoesSql.Agora.AddDays(1);
+        // Cinco fixtures retidas de uma execução anterior da mesma empresa.
+        for (var i = 0; i < 5; i++)
+            await CriarParaRetomadaAsync(empresa, objetos, inicio.AddMinutes(i), retida: true);
+        // Seis compensações de outra empresa, com posse vencida e PUT confirmado.
+        for (var i = 0; i < 6; i++)
+            await CriarParaRetomadaAsync(outra, objetos, inicio.AddMinutes(i), retida: false);
+        var nova = await CriarParaRetomadaAsync(empresa, objetos, inicio.AddDays(1), retida: true);
+        var tempo = new RelogioFixo(inicio.AddDays(32));
+
+        Guid? excluirDaComparacao = autorizar ? nova.Id : null;
+        var anteriores = await EstadoPersistidoAsync(empresa, excluirDaComparacao);
+        var alheias = await EstadoPersistidoAsync(outra, null);
+        Assert.AreEqual(autorizar ? 5 : 6, anteriores.Length);
+        Assert.AreEqual(6, alheias.Length);
+        using var servicos = Escopos(empresa, objetos, new ChavesDoEnsaio(autorizar ? [nova.Chave] : []));
+        await new RetomadaFotos(servicos.GetRequiredService<IServiceScopeFactory>(), tempo).RetomarAsync(default);
+
+        CollectionAssert.AreEqual(anteriores, await EstadoPersistidoAsync(empresa, excluirDaComparacao));
+        CollectionAssert.AreEqual(alheias, await EstadoPersistidoAsync(outra, null));
+        (string, string)[] esperadas = autorizar ? [("DELETE", nova.Chave), ("HEAD", nova.Chave)] : [];
+        CollectionAssert.AreEqual(esperadas, objetos.Chamadas.ToArray());
+        Assert.AreEqual(!autorizar, objetos.Dados.ContainsKey(nova.Chave));
+        var trabalho = await empresa.Banco.TrabalhosObjetos.AsNoTracking().SingleAsync(t => t.FotoObjetoId == nova.Id);
+        Assert.AreEqual(autorizar ? EstadoTrabalhoObjeto.Concluido : EstadoTrabalhoObjeto.Pendente, trabalho.Estado);
+    }
+
+    private sealed class RelogioFixo(DateTimeOffset instante) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => instante.ToUniversalTime();
+    }
+
+    private sealed record ChavesDoEnsaio(string[] Chaves) : IEscopoRetomadaFotos
+    {
+        public string[] ObterChaves() => Chaves;
+    }
+
+    private static async Task<FotoObjeto> CriarParaRetomadaAsync(CenarioLocacoesSql c,
+        CasosFotosSqlTests.ObjetosControlados objetos, DateTimeOffset agora, bool retida)
+    {
+        var veiculo = c.Dados.Veiculo;
+        byte[] bytes = [1];
+        var foto = FotoObjeto.Preparar(veiculo, "image/png", bytes.Length, 1, 1,
+            System.Security.Cryptography.SHA256.HashData(bytes), veiculo.RowVersion,
+            ProvedorFoto.Local, objetos.Bucket, c.Contexto.ContaId!.Value, "ensaio", agora);
+        if (retida) veiculo.DefinirFoto(foto, null, agora);
+        var trabalho = TrabalhoObjeto.Criar(foto, agora);
+        if (retida)
+        {
+            veiculo.RemoverFoto(foto, agora);
+            trabalho.AgendarRetencao(foto, agora);
+        }
+        else
+        {
+            var posse = trabalho.Adquirir(agora, foto);
+            trabalho.ConfirmarEnvio(posse, agora);
+        }
+        await using var tx = await c.Banco.Database.BeginTransactionAsync();
+        c.Banco.AddRange(foto, trabalho);
+        await c.Banco.SaveChangesAsync();
+        await tx.CommitAsync();
+        objetos.Dados[foto.Chave] = bytes;
+        return foto;
+    }
+
+    private static async Task<(Guid, string, string, Guid?, DateTimeOffset?)[]> EstadoPersistidoAsync(
+        CenarioLocacoesSql c, Guid? exceto)
+    {
+        // rowversion muda a cada UPDATE, mesmo quando o valor antigo é reposto.
+        var linhas = await (from f in c.Banco.FotosObjetos
+                            join t in c.Banco.TrabalhosObjetos on f.Id equals t.FotoObjetoId
+                            where f.Id != exceto
+                            orderby f.Id
+                            select new { f.Id, Foto = f.RowVersion, Trabalho = t.RowVersion, t.TokenPosse, t.LeaseAteUtc })
+            .ToListAsync();
+        return linhas.Select(l => (l.Id, Convert.ToHexString(l.Foto), Convert.ToHexString(l.Trabalho),
+            l.TokenPosse, l.LeaseAteUtc)).ToArray();
     }
 
     private sealed class RetomadaControlada : IRetomadaFotos

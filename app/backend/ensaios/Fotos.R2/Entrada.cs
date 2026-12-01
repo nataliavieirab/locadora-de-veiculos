@@ -148,6 +148,7 @@ internal static class Entrada
                         // Sem credenciais no ambiente global do FabricaApi; somente DI.
                         services.RemoveAll<IArmazenamentoObjeto>();
                         services.AddSingleton<IArmazenamentoObjeto>(objetos);
+                        services.AddSingleton<IEscopoRetomadaFotos>(protecao);
                         services.RemoveAll<IProcessadorImagem>();
                         services.AddSingleton<IProcessadorImagem>(processador);
                         services.AddLogging(logging => logging.ClearProviders());

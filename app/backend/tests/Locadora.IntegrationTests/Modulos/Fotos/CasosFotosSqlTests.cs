@@ -308,6 +308,7 @@ public sealed class CasosFotosSqlTests
     {
         public string Bucket { get; } = "ensaio-" + Guid.NewGuid().ToString("N");
         public Dictionary<string, byte[]> Dados { get; } = [];
+        public System.Collections.Concurrent.ConcurrentQueue<(string Operacao, string Chave)> Chamadas { get; } = new();
         public Func<Task>? AposGravar { get; set; }
         public Func<Task>? AntesRemover { get; set; }
         public int Remocoes { get; private set; }
@@ -315,26 +316,32 @@ public sealed class CasosFotosSqlTests
         public bool FalharLeitura { get; set; }
         public async Task GravarAsync(ObjetoFoto objeto, ReadOnlyMemory<byte> bytes, CancellationToken cancelamento)
         {
+            Chamadas.Enqueue(("PUT", objeto.Chave));
             Assert.IsNull(c.Banco.Database.CurrentTransaction);
             Dados[objeto.Chave] = bytes.ToArray();
             if (AposGravar is not null) await AposGravar();
         }
         public Task<byte[]> LerAsync(ObjetoFoto objeto, CancellationToken cancelamento)
         {
+            Chamadas.Enqueue(("GET", objeto.Chave));
             Assert.IsNull(c.Banco.Database.CurrentTransaction);
             if (FalharLeitura) throw new ArmazenamentoObjetoException();
             return Task.FromResult(Dados[objeto.Chave]);
         }
         public async Task RemoverAsync(ObjetoFoto objeto, CancellationToken cancelamento)
         {
+            Chamadas.Enqueue(("DELETE", objeto.Chave));
             Assert.IsNull(c.Banco.Database.CurrentTransaction);
             Remocoes++;
             if (AntesRemover is not null) await AntesRemover();
             if (FalharRemocao) throw new ArmazenamentoObjetoException();
             Dados.Remove(objeto.Chave);
         }
-        public Task<bool> ConfirmarAusenciaAsync(ObjetoFoto objeto, CancellationToken cancelamento) =>
-            Task.FromResult(!Dados.ContainsKey(objeto.Chave));
+        public Task<bool> ConfirmarAusenciaAsync(ObjetoFoto objeto, CancellationToken cancelamento)
+        {
+            Chamadas.Enqueue(("HEAD", objeto.Chave));
+            return Task.FromResult(!Dados.ContainsKey(objeto.Chave));
+        }
     }
 
     private sealed class ProcessadorControlado : IProcessadorImagem

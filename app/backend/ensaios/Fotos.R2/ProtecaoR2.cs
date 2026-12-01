@@ -1,13 +1,16 @@
 using Amazon.Runtime;
 using Locadora.Application.Modulos.Fotos;
+using Locadora.Infrastructure.Modulos.Fotos;
 
 namespace Locadora.Ensaios.FotosR2;
 
 // Defesa de transporte independente da retomada e do decorador de objetos.
-internal sealed class ProtecaoR2(Uri endpoint, string bucket)
+internal sealed class ProtecaoR2(Uri endpoint, string bucket) : IEscopoRetomadaFotos
 {
     public HashSet<string> Empresas { get; } = [];
-    public HashSet<string> Chaves { get; } = [];
+    private readonly HashSet<string> chaves = new(StringComparer.Ordinal);
+    public string[] ObterChaves() { lock (chaves) return chaves.ToArray(); }
+    public bool Permite(string chave) { lock (chaves) return chaves.Contains(chave); }
     public int Enviadas { get; private set; }
     public int Bloqueadas { get; private set; }
 
@@ -19,7 +22,7 @@ internal sealed class ProtecaoR2(Uri endpoint, string bucket)
         if (uri is null || uri.Scheme != "https" || uri.Authority != endpoint.Authority
             || uri.UserInfo.Length != 0 || uri.Fragment.Length != 0 || !permitida
             || !uri.AbsolutePath.StartsWith(prefixo, StringComparison.Ordinal)
-            || !Chaves.Contains(uri.AbsolutePath[prefixo.Length..])
+            || !Permite(uri.AbsolutePath[prefixo.Length..])
             || uri.Query is not ("" or "?x-id=PutObject" or "?x-id=GetObject" or "?x-id=HeadObject"))
         {
             Bloqueadas++;
@@ -31,9 +34,12 @@ internal sealed class ProtecaoR2(Uri endpoint, string bucket)
     {
         objeto.Validar();
         var partes = objeto.Chave.Split('/');
-        if (partes.Length != 2 || !Empresas.Contains(partes[0])
-            || !Guid.TryParseExact(partes[1], "N", out _) || Chaves.Count >= 6 || !Chaves.Add(objeto.Chave))
-            throw new ArmazenamentoObjetoException();
+        lock (chaves)
+        {
+            if (partes.Length != 2 || !Empresas.Contains(partes[0])
+                || !Guid.TryParseExact(partes[1], "N", out _) || chaves.Count >= 6 || !chaves.Add(objeto.Chave))
+                throw new ArmazenamentoObjetoException();
+        }
     }
 
     public void ProvarBloqueios()
@@ -41,7 +47,7 @@ internal sealed class ProtecaoR2(Uri endpoint, string bucket)
         var terminal = new TerminalSintetico();
         using var cliente = new HttpClient(new Transporte(this) { InnerHandler = terminal });
         var propria = $"{Guid.NewGuid():N}/{Guid.NewGuid():N}";
-        Chaves.Add(propria);
+        lock (chaves) chaves.Add(propria);
         var baseUri = new Uri(endpoint, bucket + "/" + propria);
         var proibidas = new[]
         {
@@ -66,7 +72,7 @@ internal sealed class ProtecaoR2(Uri endpoint, string bucket)
         if (Enviadas != 0 || Bloqueadas != proibidas.Length || terminal.Chamadas != 0) throw new InvalidOperationException();
         using var permitido = cliente.GetAsync(baseUri).GetAwaiter().GetResult();
         if (Enviadas != 1 || terminal.Chamadas != 1) throw new InvalidOperationException();
-        Chaves.Remove(propria);
+        lock (chaves) chaves.Remove(propria);
         // O único encaminhamento acima terminou em memória, sem rede.
         Enviadas = 0;
     }
@@ -121,7 +127,7 @@ internal sealed class ObjetosProtegidos(IArmazenamentoObjeto real, ProtecaoR2 pr
 
     public Task<byte[]> LerAsync(ObjetoFoto objeto, CancellationToken token)
     {
-        if (!protecao.Chaves.Contains(objeto.Chave) || FalharLeitura) throw new ArmazenamentoObjetoException();
+        if (!protecao.Permite(objeto.Chave) || FalharLeitura) throw new ArmazenamentoObjetoException();
         return real.LerAsync(objeto, token);
     }
 
@@ -133,7 +139,7 @@ internal sealed class ObjetosProtegidos(IArmazenamentoObjeto real, ProtecaoR2 pr
 
     public Task<bool> ConfirmarAusenciaAsync(ObjetoFoto objeto, CancellationToken token)
     {
-        if (!protecao.Chaves.Contains(objeto.Chave)) throw new ArmazenamentoObjetoException();
+        if (!protecao.Permite(objeto.Chave)) throw new ArmazenamentoObjetoException();
         return real.ConfirmarAusenciaAsync(objeto, token);
     }
 }

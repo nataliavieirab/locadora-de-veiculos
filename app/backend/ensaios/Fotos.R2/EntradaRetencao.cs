@@ -95,7 +95,10 @@ internal static class EntradaRetencao
                 // usar configuração de catálogo de Development.
                 await using var consulta = AmbienteIntegracao.CriarContexto(AmbienteIntegracao.Conexao,
                     new ContextoEmpresa { EmpresaId = empresa.Id });
-                foreach (var foto in await consulta.FotosObjetos.AsNoTracking().ToListAsync())
+                var chaves = manifesto.ObterChaves().Select(chave => chave + "/").ToArray();
+                if (chaves.Length == 0) return;
+                foreach (var foto in await consulta.FotosObjetos.AsNoTracking()
+                    .Where(f => chaves.Contains(EF.Functions.Collate(f.Chave + "/", "Latin1_General_100_BIN2"))).ToListAsync())
                 {
                     var trabalho = await consulta.TrabalhosObjetos.AsNoTracking().SingleAsync(t => t.FotoObjetoId == foto.Id);
                     var semReferencia = !await consulta.Veiculos.IgnoreQueryFilters()
@@ -136,6 +139,7 @@ internal static class EntradaRetencao
                     p.GetRequiredService<ContextoEmpresa>(), AmbienteIntegracao.Conexao));
                 servicos.AddSingleton(new DestinoFotos(ProvedorFoto.R2, Bucket));
                 servicos.AddSingleton<IArmazenamentoObjeto>(atualizados);
+                servicos.AddSingleton<IEscopoRetomadaFotos>(manifesto);
                 using var provedor = servicos.BuildServiceProvider(validateScopes: true);
                 await new RetomadaFotos(provedor.GetRequiredService<IServiceScopeFactory>(), tempo).RetomarAsync(default);
                 await AtualizarAsync();

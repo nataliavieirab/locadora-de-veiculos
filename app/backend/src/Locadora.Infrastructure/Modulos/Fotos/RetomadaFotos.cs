@@ -10,6 +10,12 @@ using Microsoft.Extensions.Logging;
 
 namespace Locadora.Infrastructure.Modulos.Fotos;
 
+// Implementado pelos hosts de ensaio a partir das chaves admitidas pelo transporte.
+public interface IEscopoRetomadaFotos
+{
+    string[] ObterChaves();
+}
+
 /// <summary>Uma passagem finita; sem timer, retry em loop ou ativação automática.</summary>
 public sealed class RetomadaFotos(IServiceScopeFactory escopos, TimeProvider tempo) : IRetomadaFotos
 {
@@ -23,11 +29,26 @@ public sealed class RetomadaFotos(IServiceScopeFactory escopos, TimeProvider tem
         var banco = descoberta.ServiceProvider.GetRequiredService<LocadoraDbContext>();
         var agora = tempo.GetUtcNow();
         var provedor = destino.Provedor.ToString();
+        var escopoEnsaio = descoberta.ServiceProvider.GetService<IEscopoRetomadaFotos>();
+        var chaves = escopoEnsaio?.ObterChaves();
+        if (chaves is { Length: 0 }) return;
         // Consulta transversal exclusiva de trabalho técnico: não desliga o filtro
         // de empresa genericamente, não devolve registros/imagens ao HTTP.
-        var itens = await banco.Database.SqlQuery<ItemDescoberto>(
-            $"SELECT TOP (10) t.Id, t.EmpresaId FROM TrabalhosObjetos t INNER JOIN FotosObjetos f ON f.EmpresaId=t.EmpresaId AND f.Id=t.FotoObjetoId WHERE t.Estado IN (0,1) AND (t.Tipo=0 OR (t.Tipo=1 AND f.Estado=2 AND f.ExcluirAposUtc<={agora})) AND t.ProximoProcessamentoUtc<={agora} AND (t.LeaseAteUtc IS NULL OR t.LeaseAteUtc<={agora}) AND f.Provedor={provedor} AND f.Bucket={destino.Bucket} ORDER BY t.ProximoProcessamentoUtc, t.Id")
-            .ToListAsync(cancelamento);
+        var candidatos = banco.Database.SqlQuery<ItemDescoberto>($"""
+            SELECT t.Id, t.EmpresaId, t.ProximoProcessamentoUtc, f.Chave
+            FROM TrabalhosObjetos t INNER JOIN FotosObjetos f ON f.EmpresaId=t.EmpresaId AND f.Id=t.FotoObjetoId
+            WHERE t.Estado IN (0,1) AND (t.Tipo=0 OR (t.Tipo=1 AND f.Estado=2 AND f.ExcluirAposUtc<={agora}))
+              AND t.ProximoProcessamentoUtc<={agora} AND (t.LeaseAteUtc IS NULL OR t.LeaseAteUtc<={agora})
+              AND f.Provedor={provedor} AND f.Bucket={destino.Bucket}
+            """);
+        if (chaves is not null)
+        {
+            // O sufixo torna espaços finais significativos também na igualdade SQL.
+            var exatas = chaves.Select(chave => chave + "/").ToArray();
+            candidatos = candidatos.Where(i => exatas.Contains(EF.Functions.Collate(i.Chave + "/", "Latin1_General_100_BIN2")));
+        }
+        var itens = await candidatos.OrderBy(i => i.ProximoProcessamentoUtc).ThenBy(i => i.Id)
+            .Take(10).Select(i => new { i.Id, i.EmpresaId }).ToListAsync(cancelamento);
         foreach (var item in itens)
         {
             cancelamento.ThrowIfCancellationRequested();
@@ -46,6 +67,7 @@ public sealed class RetomadaFotos(IServiceScopeFactory escopos, TimeProvider tem
                 var foto = await db.FotosObjetos.SingleAsync(f => f.Id == trabalho.FotoObjetoId, token);
                 // Configuração mudou: nunca enviar chave de outro destino ao adaptador atual.
                 if (foto.Provedor != destino.Provedor || foto.Bucket != destino.Bucket) return null;
+                if (chaves is not null && !chaves.Contains(foto.Chave, StringComparer.Ordinal)) return null;
                 if (trabalho.Tipo == TipoTrabalhoObjeto.CompensarNuncaAtivo
                     ? foto.Estado is not (EstadoFoto.Pendente or EstadoFoto.Abandonada)
                     : !foto.ElegivelParaRemocao(tempo.GetUtcNow())) return null;
@@ -99,6 +121,8 @@ public sealed class RetomadaFotos(IServiceScopeFactory escopos, TimeProvider tem
     {
         public Guid Id { get; set; }
         public Guid EmpresaId { get; set; }
+        public DateTimeOffset ProximoProcessamentoUtc { get; set; }
+        public string Chave { get; set; } = "";
     }
     private sealed record Posse(Guid FotoId, Guid Token, ObjetoFoto Objeto, bool EnvioConfirmado);
 }
