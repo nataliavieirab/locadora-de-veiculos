@@ -1,5 +1,428 @@
 # Retomada — `fase-7-homologacao-publicacao`
 
+## Bloco 5 — 01/12/2026 (UTC) — correção local de 5.5 validada
+
+- **Change / fase:** `fase-7-homologacao-publicacao` / F7, schema `prototype-first`.
+  Modelo `openai/gpt-6.2-sol-fast`, sem variante informada.
+- **Correção:** `app/frontend/package-lock.json` regenerado com a resolução
+  padrão de peer dependencies do npm. A alteração reposiciona dependências
+  `@emnapi/*` sem introduzir versões nem alterar `package.json` ou workflows.
+- **Validação em cópia limpa:** Node `24.21.0`, npm `11.19.0`, configuração de
+  usuário desativada e `legacy-peer-deps=false`. `npm ci --offline` instalou
+  284 pacotes pelo cache; `scripts/verificar.sh --front-build` e o inspetor
+  do bundle passaram (34 arquivos). O build usou a origem HTTPS aprovada da
+  API. Essas verificações são locais.
+- **Preservação:** a solicitante autorizou via `question` copiar a correção e
+  os registros versionáveis para `fix/publicacao-frontend-f7`, criada de
+  `origin/main` em `45d8c3cf1d40d60d3612fdb84982ab7dbbf28585`, e fazer dois
+  commits locais. O checkout `feat/fase-7-publicacao` e seus arquivos locais
+  foram preservados; `.playwright-mcp/` não faz parte da entrega.
+- **Próxima etapa:** integrar por PR autorizado. A 5.5 permanece aberta;
+  publicar o backend no novo SHA integrado e comprovar a 5.5 no mesmo SHA,
+  com autorizações independentes. Última leitura: gate fechado.
+  Sem novo dispatch, alteração manual no Azure, 5.6 ou bloco 6 neste recorte.
+
+## Bloco 5 — 01/12/2026 (UTC) — 5.4 concluída, 5.5 bloqueada no `npm ci`
+
+- **Change / fase:** `fase-7-homologacao-publicacao` / F7, schema `prototype-first`.
+  Checkout `feat/fase-7-publicacao`, HEAD `36aa484`; modelo `openai/gpt-6.2-sol-fast`,
+  sem variante informada. Alterações preexistentes preservadas.
+- **Escopo e progresso:** 5.4 e primeira tentativa de 5.5; **28/36**, antes 27/36.
+  Somente 5.4 marcada nesta etapa. 5.6 e bloco 6 não iniciados.
+- **5.4:** [Backend manual `46540223516`](https://github.com/nataliavieirab/locadora-de-veiculos/actions/runs/46540223516),
+  tentativa 1, sucesso na `main`, SHA `45d8c3cf1d40d60d3612fdb84982ab7dbbf28585`.
+  Checksum do ZIP, migrations, grants, login contido, mescla e conferência de
+  App Settings e cleanup confirmados pelos logs. Em leitura independente:
+  OneDeploy `7bdae18f9a5f4e8cbe9a68091e9e8066` ativo, `/health` HTTP 200,
+  nenhuma regra do run ou regra geral Azure. Ver
+  [evidências do bloco 5](../app/docs/validacao-fase-7-bloco-5.md#54--backend-publicado).
+  Nenhuma republicação do backend.
+- **5.5:** GitHub confirmou inicialmente `F7_PUBLICACAO_LIBERADA=false` e `main`
+  no mesmo SHA do backend. Após autorização separada via `question`, a
+  solicitante liberou o gate e disparou
+  [Frontend manual `46548627538`](https://github.com/nataliavieirab/locadora-de-veiculos/actions/runs/46548627538)
+  na `main`, no mesmo SHA. O job passou pelo gate e confirmou
+  `backend_run_id=46540223516`, mas `npm ci` falhou com `EUSAGE` no lockfile
+  (`@emnapi/*`); o upload foi pulado. SWA Free `locadora-web-f7` permaneceu
+  `WaitingForDeployment`. A URL respondeu HTTP 200 sem a SPA; assets, rotas,
+  chamadas HTTPS e conteúdo do bundle distribuído seguem sem comprovação.
+- **Gate e retomada:** a solicitante restaurou `F7_PUBLICACAO_LIBERADA=false`
+  via `question`, confirmado em leitura, com a `main` ainda no SHA acima.
+  Diagnosticar/corrigir `npm ci` em recorte autorizado; se a correção mudar
+  o SHA da `main`, manter o gate fechado até autorização própria e evidência
+  de backend publicado naquele SHA. Não repetir o run falho às cegas.
+- **Verificações locais:** snapshot oficial delimitou 5.1–5.6. O preflight
+  falhou com SQL local parado e porta 1433 fechada, além do aviso sobre o
+  working tree preexistente. Nenhum serviço local iniciado; o registro de
+  evidências remotas não depende de SQL local. OpenSpec strict,
+  `--conferir` do bloco, `git diff --check` e o scanner oficial de segredos
+  aprovados (log do scanner: `.tmp/verificacao/20261130-185337-12261`).
+- **Estado real:** sem commit, push, merge ou alteração manual no Azure.
+  Health de processo não substitui smoke ou homologação.
+
+## Bloco 5 — 30/11/2026 — SQL e App Settings aprovados, deploy do ZIP bloqueado
+
+- **Escopo:** nova execução de 5.4 na `main`. A solicitante operou o GitHub;
+  o agente consultou GitHub e Azure em leitura. Checkout `feat/fase-7-publicacao`,
+  modelo `openai/gpt-6.2-sol`, variante não exposta.
+- **Diagnóstico SQL:** PR #11 pronto para revisão após build, 102/102 testes
+  de domínio, 66/66 de aplicação, 40/40 de integração dirigidos e 34/34 de
+  operação local. A solicitante integrou o PR; GitHub confirmou a `main` no
+  SHA `8e5875cba7cb9cc4cf7e3353781143604b57d29f`.
+- **Execução:** com autorizações de 5.4 e de dispatch via `question`, a
+  solicitante definiu a variável como `true` e iniciou o
+  [run `46535714975`](https://github.com/nataliavieirab/locadora-de-veiculos/actions/runs/46535714975),
+  tentativa 1, no SHA acima. Empacotamento, verificação do ZIP, login OIDC,
+  abertura da regra, migrations, grants, login runtime, cleanup e mescla
+  de App Settings aprovados. O backend atingiu estado parcial durável no SQL
+  e nos settings. A action `azure/webapps-deploy@v3` falhou na obtenção do
+  contexto CLI (`No credentials found`), antes do envio do ZIP; health pulado.
+- **Causa do erro atual:** `AZURE_CORE_OUTPUT=none` no job suprime a saída
+  de `az account show` e `az cloud show`. A action usa `JSON.parse` nessas
+  saídas capturadas internamente, sem solicitar `--output json`. O bundle
+  upstream da action confirma esse fluxo; a CLI local retornou zero bytes
+  com `none` e JSON quando solicitado explicitamente. A configuração deve
+  ser corrigida somente no step de deploy, preservando os demais controles.
+- **Encerramento:** cleanup verificado também por inventário Azure (uma
+  regra restante, nenhuma regra deste run e nenhuma regra geral Azure).
+  A solicitante voltou a variável para `false` via `question`, valor
+  confirmado em leitura. **27/36**; 5.4–5.6 abertas, bloco 6 não iniciado.
+  Retomar pelo ajuste do step e pela conferência do estado parcial antes
+  de autorizar outro dispatch. Sem rollback, reexecução, frontend ou smoke.
+
+## Bloco 5 — 30/11/2026 — manutenção SQL avançou até a abertura
+
+- **Escopo:** nova tentativa de 5.4 após redefinição autorizada da senha do
+  administrador SQL no Azure e atualização manual dos dois secrets de conexão
+  no GitHub. A solicitante operou os portais; o agente confirmou os horários
+  dos secrets em leitura, sem acesso aos valores. Checkout `feat/fase-7-publicacao`,
+  modelo `openai/gpt-6.2-sol`, variante não exposta.
+- **Execução:** após autorização via `question`, a solicitante liberou a
+  variável e disparou o
+  [run `46533191809`](https://github.com/nataliavieirab/locadora-de-veiculos/actions/runs/46533191809)
+  na `main`, SHA `e7115e7e825a5b1347612e4941805eea65ff4e95`, tentativa 1.
+  Pacote, verificação do ZIP, login OIDC e abertura da regra temporária
+  aprovados. A manutenção passou pela validação inicial das strings e falhou
+  na fase `abertura`, que inclui conexão de manutenção e verificação do
+  catálogo/EngineEdition. A execução não entrou na fase de migrations nem
+  iniciou preparação do usuário runtime. Settings, deploy e health pulados.
+- **Diagnóstico somente leitura:** Azure Monitor registrou um `40613` na
+  janela da tentativa, compatível com indisponibilidade transitória/retomada
+  do serverless. A métrica agregada não identifica o erro final do runner;
+  não retornou pontos positivos para erros do usuário ou bloqueios de firewall
+  na janela consultada. O banco foi encontrado `Online` após a execução, com
+  `useFreeLimit=true` e `AutoPause`. A rotina já repete somente `40613` na
+  abertura; o log não informa número SQL da exceção final nem distingue a
+  abertura da conferência do destino.
+- **Cleanup e encerramento:** step de cleanup aprovado e leitura Azure
+  confirmou nenhuma regra do run, uma regra restante e nenhuma regra geral
+  Azure. A solicitante restaurou `F7_PUBLICACAO_LIBERADA=false` via `question`;
+  o valor foi confirmado. Progresso **27/36**, 5.4–5.6 abertas. Sem nova
+  tentativa, deploy, frontend, smoke ou início do bloco 6. Retomar pelo
+  diagnóstico da abertura SQL antes de autorizar outro dispatch.
+
+## Bloco 5 — 30/11/2026 — pacote Windows aprovado, 5.4 bloqueada na manutenção SQL
+
+- **Escopo:** a solicitante operou o GitHub; o agente consultou GitHub e Azure
+  em leitura. Checkout local `feat/fase-7-publicacao`, HEAD `36aa484`; modelo
+  `openai/gpt-6.2-sol`, variante não exposta. Progresso **27/36**, 5.4–5.6 abertas.
+- **Correção do empacotamento:** PR #10 integrado na `main` em
+  `e7115e7e825a5b1347612e4941805eea65ff4e95`. Com a variável de publicação em
+  `false`, a solicitante autorizou, disparou e confirmou o
+  [run `46528723397`](https://github.com/nataliavieirab/locadora-de-veiculos/actions/runs/46528723397)
+  só para empacotar. Job Windows `empacotar` e upload do artefato aprovados;
+  job `publicar` pulado. Isso resolveu o bloqueio `NU1004` anterior.
+- **5.4 — tentativa de publicação:** após autorização separada via `question`,
+  a solicitante salvou `F7_PUBLICACAO_LIBERADA=true` e disparou o
+  [run `46529390255`](https://github.com/nataliavieirab/locadora-de-veiculos/actions/runs/46529390255)
+  na `main`, no mesmo SHA (tentativa 1). Empacotamento, verificação do ZIP
+  transferido, build da manutenção, login Azure e abertura da regra temporária
+  passaram. O step de migrations/runtime emitiu `Configuração ou inicialização
+  de manutenção inválida; valores privados omitidos.` antes de reportar
+  qualquer fase SQL. Nenhuma migration foi confirmada. Configuração, deploy
+  e health foram pulados.
+- **Cleanup e encerramento:** o step de remoção da regra temporária passou.
+  A leitura do firewall do SQL confirmou uma regra restante, nenhuma regra
+  do run e nenhuma regra geral Azure. Via `question`, a solicitante restaurou
+  `F7_PUBLICACAO_LIBERADA=false`; o valor foi confirmado no GitHub.
+- **Retomada:** conferir em canal privado a sintaxe dos secrets
+  `LOCADORA_MANUTENCAO_CONEXAO` e `LOCADORA_RUNTIME_CONEXAO` contra a
+  allowlist de `ConfiguracaoManutencao.cs`, antes de qualquer novo dispatch.
+  O formato do administrador cadastrado no Azure é compatível, mas os valores
+  dos secrets não foram lidos e a opção ou campo rejeitado não pôde ser
+  identificado pelo log. Nenhum secret foi alterado nesta sessão, e não
+  houve nova tentativa, frontend, smoke ou início do bloco 6.
+
+## Bloco 5 — 30/11/2026 — merge confirmado, 5.4 bloqueada no empacotamento
+
+- **Escopo:** merge do PR #9 e início de 5.4. A solicitante operou o GitHub;
+  o agente consultou em leitura. Branch local `feat/fase-7-publicacao`, HEAD
+  `36aa484`; modelo `openai/gpt-6.2-sol`, variante não exposta.
+- **Preflight e progresso:** `scripts/preflight.sh` aprovado, SQL local
+  saudável e um aviso sobre alterações preexistentes. `scripts/progresso-apply.sh
+  fase-7-homologacao-publicacao --bloco 5 --snapshot` delimitou 5.1–5.6.
+  Progresso **27/36**: 5.1–5.3 concluídas anteriormente; 5.4–5.6 abertas.
+- **Revisão e merge:** PR #9 aberto, sem conflitos, reviews ou checks de CI
+  reportados. A proteção da `main` não exigia aprovação nem checks e permitia
+  somente `Rebase and merge`. Via `question`, a solicitante aceitou as evidências
+  locais registradas no PR (15/15 testes) para este merge e confirmou sua
+  execução. GitHub confirmou `MERGED` às `2026-11-30T22:12:52Z`; a `main` estava
+  em `bd09a1622c8cc67ac9fdf091d1b4511ee9baaadc`, com o workflow corrigido.
+- **Autorizações:** `F7_PUBLICACAO_LIBERADA` permaneceu ausente durante o merge.
+  Após autorização de 5.4 via `question`, a solicitante criou a variável com
+  valor `true`. Depois autorizou separadamente e executou um dispatch de
+  **Backend manual** na `main`, com `publicar=true` e `gates_aprovados=true`.
+- **5.4 — resultado:** [run `46525491342`](https://github.com/nataliavieirab/locadora-de-veiculos/actions/runs/46525491342),
+  tentativa 1, `workflow_dispatch` no SHA acima. A solicitante confirmou a falha
+  via `question`; o GitHub registrou `failure`. O job `empacotar` falhou no step
+  `Pacote e inventário do mesmo SHA`: o `dotnet restore --locked-mode` no runner
+  Windows retornou `NU1004` para API, Domain, Application e Infrastructure.
+  O restore pediu `win-x64`, ausente dos identificadores de runtime dos lockfiles.
+  O upload do artefato e o job `publicar` foram pulados. O run não chegou a OIDC,
+  firewall, migrations, App Settings, deploy ou health.
+- **Estado ao encerrar:** `F7_PUBLICACAO_LIBERADA=true` na última leitura.
+  Nenhuma alteração de código ou de tarefas, commit, push, nova tentativa,
+  publicação de frontend ou smoke nesta sessão. Bloco 6 não iniciado. A retomada
+  começa pelo bloqueio de restore em 5.4; frontend e smoke aguardam backend
+  publicado e verificado, com suas autorizações próprias.
+
+## Bloco 5 — 30/11/2026 — 5.2 e 5.3 concluídas
+
+- **Escopo:** somente 5.2 e 5.3 de `fase-7-homologacao-publicacao`. A solicitante
+  opera o Portal e o GitHub; o agente consulta em leitura. Branch
+  `feat/fase-7-publicacao`, HEAD `36aa484`; modelo `openai/gpt-6.2-sol`,
+  variante não exposta. Alterações locais preexistentes preservadas.
+- **Decisões confirmadas via `question`:** sufixo `f7`; em Canada Central,
+  `rg-locadora-producao`, plano `asp-locadora-f1`, Web App `locadora-api-f7`
+  (Windows F1, .NET 10 LTS, worker x64), servidor `locadora-sql-f7` e banco
+  `LocadoraDb` (oferta gratuita serverless, `useFreeLimit=true`, `AutoPause` ao
+  esgotar). Em Central US, `locadora-web-f7` (SWA Free, sem API vinculada nem
+  deploy automático). Produção permanece com publicação manual pelos workflows
+  do projeto. Reutilização aprovada do bucket privado `locadora-veiculos-dev`,
+  preservando objetos; não houve nova conferência do R2 neste recorte.
+- **5.2 — evidências:** a solicitante criou `rg-locadora-producao`. `az group show`
+  confirmou `canadacentral` e `Succeeded`. O Review do Portal mostrou Windows,
+  Free, .NET 10 LTS, Application Insights desativado, autenticação básica
+  desativada e deploy contínuo não habilitado. Esses dados eram da proposta,
+  sem comprovação de worker x64 em um recurso criado.
+- **Bloqueio inicial em Canada Central:** na criação da API, o Portal exibiu à solicitante
+  `Operation cannot be completed without additional quota`: limite/uso de
+  instâncias F1 **0/0**, necessário **1**. `az appservice list-locations --sku F1`
+  lista Canada Central, mas o catálogo não comprova cota da assinatura.
+  `az resource list` e `az deployment group list` retornaram listas vazias
+  para o grupo após o bloqueio. Nenhum recurso além do grupo havia sido criado.
+- **API em Canada East:** a solicitante pediu para tentar outra região. A
+  primeira implantação pelo Portal criou somente `locadora-api-f7`, no plano
+  existente `notekeeper/notekeeper-fullstack` (F1) e em 32 bits. A solicitante
+  criou `asp-locadora-f1`, confirmado `Ready`, Windows F1, em Canada East.
+  Como a troca direta não apresentou o plano próprio, a solicitante confirmou
+  que o Web App estava vazio e autorizou sua recriação. Ela excluiu somente
+  `locadora-api-f7` e o recriou no plano próprio. O inventário intermediário
+  confirmou que ambos os planos continuaram presentes e o Notekeeper manteve
+  um app. `az webapp show` confirmou a API `Running`, no `asp-locadora-f1` do
+  grupo da Locadora, em Canada East e com HTTPS obrigatório. Após a gravação
+  do ajuste pela solicitante, `az webapp config show` confirmou `.NET v10.0`,
+  `use32BitWorkerProcess=false` (x64 configurado) e `scmType=None`. Metadados
+  de configuração não comprovam execução do código da Locadora.
+  Políticas SCM e FTP de autenticação básica confirmadas `allow=false`.
+- **SQL:** o assistente simplificado indicava acesso geral Azure na criação
+  conjunta. A solicitante criou o servidor lógico separadamente com a opção
+  desligada e selecionou esse servidor existente na criação do banco gratuito
+  vazio. `az sql server show` confirmou `locadora-sql-f7` em Canada Central,
+  `Ready`, TLS mínimo 1.2 e acesso público `Disabled`. `az sql db show`
+  confirmou `LocadoraDb` `Online`, `GP_S_Gen5_2`, 32 GiB, backup local,
+  `useFreeLimit=true` e `freeLimitExhaustionBehavior=AutoPause`; a listagem de
+  firewall retornou zero regras. Nenhuma conexão ao banco foi aberta.
+- **SWA:** a solicitante criou `locadora-web-f7` com `Source=Other`.
+  `az staticwebapp show` confirmou `Central US`, `Free`, sem repositório
+  vinculado, `provider=None` e Enterprise-grade edge desativado. A listagem
+  ARM `linkedBackends` retornou zero; o subcomando equivalente da CLI
+  exige Standard e não foi usado como prova. O inventário final de 5.2
+  contém somente site/plano, servidor SQL/banco `LocadoraDb` e `master` de
+  sistema, e SWA. GitHub segue com os dois workflows existentes.
+- **5.3 — OIDC:** a solicitante confirmou o registro dedicado
+  `locadora-github-oidc` e criou a credencial `github-main`. Entra confirmou
+  aplicativo single tenant, service principal habilitado, sem senha ou
+  certificado, e exatamente uma credencial federada: issuer do GitHub,
+  audience `api://AzureADTokenExchange`, subject explícito/imutável do
+  repositório e de `refs/heads/main`. O formato foi conferido pela data de
+  criação do repositório, configuração padrão no GitHub e IDs públicos; o
+  [roteiro operacional](../app/docs/operacao-publicacao.md) foi atualizado.
+  Não houve troca real de token por workflow.
+- **5.3 — RBAC:** a listagem da identidade confirmou duas atribuições:
+  `Website Contributor` no site `locadora-api-f7` e `Locadora SQL Firewall`
+  no servidor `locadora-sql-f7`, este conferido pelo ID da definição. O papel
+  customizado está disponível para atribuição no grupo da Locadora e contém
+  exclusivamente `firewallRules/read`, `/write` e `/delete`, sem `DataActions`.
+- **5.3 — firewall SQL:** a API informou apenas um IPv4 de saída atual.
+  Após a configuração pela solicitante, o servidor tem acesso restrito por
+  regras (`Selected networks` no Portal, `Enabled` na API de controle),
+  TLS mínimo 1.2, uma regra `/32` igual ao IPv4 de saída atual da API,
+  nenhuma regra `0.0.0.0` e zero regras de rede virtual. Nenhuma conexão SQL
+  ou regra temporária do runner foi executada/testada.
+- **5.3 — R2:** em conferência manual via `question`, a solicitante confirmou
+  que `locadora-veiculos-dev` continua privado, com URL `r2.dev` desativada
+  e sem domínio público. Ela criou credencial S3 dedicada com `Object Read &
+  Write` limitada a esse bucket; os tokens preexistentes e os objetos foram
+  preservados. Não houve consulta direta do agente ao bucket ou teste S3.
+- **5.3 — GitHub:** os valores das seis repository variables operacionais
+  conferem com os destinos Azure e a origem HTTPS real da API. A leitura
+  final confirmou os nomes dos sete repository secrets previstos no roteiro
+  e a ausência de `F7_PUBLICACAO_LIBERADA`. A solicitante confirmou o destino,
+  TLS e credenciais distintas nas conexões, a credencial administrativa
+  somente em `LOCADORA_MANUTENCAO_CONEXAO` e o JSON de App Settings sem
+  conexão SQL. A revisão do workflow confirmou que somente a conexão runtime
+  será injetada na configuração da API. O GitHub não retorna valores dos
+  secrets; a conferência do conteúdo foi da solicitante. O usuário contido,
+  os grants SQL, a autenticação real e a aplicação dos settings ficam para
+  a execução autorizada de publicação.
+- **Verificações locais:** `scripts/preflight.sh` aprovado com um aviso sobre
+  alterações preexistentes; SQL local saudável. `scripts/progresso-apply.sh
+  fase-7-homologacao-publicacao --bloco 5` e `--snapshot` delimitaram 5.1–5.6.
+  `--conferir` aprovado antes e após verificar os recursos e a configuração:
+  de **25/36** para **27/36**, com somente **5.2 e 5.3** marcadas.
+  `openspec validate fase-7-homologacao-publicacao --strict`,
+  `git diff --check` e `scripts/verificar.sh --segredos` aprovados
+  (log do scanner: `.tmp/verificacao/20261130-160815-171173`). Sem build
+  ou testes de aplicação neste recorte operacional.
+- **Estado real:** PR #9 confirmado `OPEN`, fora de Draft, sem merge. Nenhum
+  commit, push, dispatch, publicação ou smoke. Tarefas 5.4–5.6 e bloco 6 não
+  iniciados nesta sessão. A publicação permanece bloqueada; nenhuma autorização
+  posterior foi inferida.
+
+## Retomada 5.2–5.6 — 30/11/2026 — bloqueada na criação/configuração remota
+
+- **Escopo/autorização:** pedido explícito para retomar somente 5.2–5.6 do bloco 5,
+  com Azure somente leitura para o agente e criação de recursos pela solicitante.
+  Bloco 6 não iniciado; nenhum merge autorizado.
+- **Branch/modelo:** `feat/fase-7-publicacao`, base `bd94fdc`; `openai/gpt-6.1-sol`,
+  variante não exposta. Preflight aprovado (SQL saudável; aviso do working tree
+  preexistente). Snapshot oficial do bloco 5: **25/36**, 5.2–5.6 abertas.
+- **Levantamento remoto somente leitura:** assinatura Enabled, mas nenhum recurso
+  Locadora no inventário Azure (somente Notekeeper). GitHub com **zero variables e
+  zero secrets**; dois workflows ativos. Nada foi criado/alterado.
+- **Bloqueio encontrado:** `publicar-backend.yml` na `main` era inválido para o
+  GitHub. Run `46478678568` (push, 0s) falhou com "workflow file issue" e o
+  workflow aparecia listado pelo caminho. Causa confirmada na documentação
+  oficial: `jobs.<job_id>.env` não aceita o contexto `runner`; o job `publicar`
+  usava `${{ runner.temp }}` nesse ponto.
+- **Correção entregue:** `LOCADORA_FIREWALL_DIARIO` movido para os steps `firewall`
+  e `cleanup`, onde `runner` é válido; teste de regressão acrescentado.
+  Commit `36aa484`; push da branch; **PR #9** Ready for review (não draft), label
+  `bug`, sem merge. Após o push não apareceu novo run de falha por arquivo
+  inválido; como o workflow só tem `workflow_dispatch`, arquivo válido não gera run.
+- **Verificações reais:** `test_publicacao_bloco4.py` **15/15**;
+  `scripts/verificar.sh --segredos` aprovado
+  (`.tmp/verificacao/20261130-135213-101209`); `git diff --check` aprovado.
+  Sem build, SQL, E2E, dispatch ou actionlint (ausente, não instalado).
+- **Decisões aprovadas via `question`:** esquema de nomes/região (RG
+  `rg-locadora-producao`; plano `asp-locadora-f1`; app `locadora-api-<sufixo>`;
+  servidor `locadora-sql-<sufixo>` e banco `LocadoraDb` em Canada Central; SWA
+  `locadora-web-<sufixo>` em Central US; sufixo final definido pela solicitante);
+  R2 reutiliza `locadora-veiculos-dev` privado, sem tocar objetos antigos;
+  consultas GitHub somente leitura autorizadas.
+- **Pendências:** solicitante cria os recursos e configura OIDC/RBAC/firewall/
+  secrets/variables; depois o agente confere em leitura SKU/worker x64,
+  `useFreeLimit=true`/`AutoPause`, R2 privado e ausência de regra geral. 5.4/5.5
+  exigem PR #9 integrado (autorização própria) e `F7_PUBLICACAO_LIBERADA=true`;
+  dispatch exige autorização específica. 5.6 exige smoke delimitado com dados
+  sintéticos. Nenhum aceite F7 presumido.
+- **Estado real:** 5.2–5.6 abertas; nenhum recurso/secrets/dispatch/deploy;
+  PR #9 sem merge; bloco 6 não iniciado.
+
+## Preparação local após encerramento — 30/11/2026
+
+- Solicitante autorizou explicitamente iniciar o SQL local para resolver o
+  bloqueio do ambiente antes de retomar pendências do bloco 5.
+- `scripts/preflight.sh --subir` executado: SQL iniciado/saudável, porta 1433
+  acessível, preflight aprovado com um aviso do working tree documental existente.
+  Nenhuma alteração descartada e nenhum recurso Azure consultado/alterado
+  nessa preparação.
+- Progresso permanece **25/36**; nenhuma tarefa 5.2–5.6 executada ou marcada.
+  Não houve deploy, Actions, commit, push, PR, merge, Sync ou Archive.
+- Esse preparo local não reabre o Apply encerrado: retomar somente as pendências
+  do bloco 5 em nova sessão, lendo esta retomada e delimitando o bloco pelo
+  script oficial. Preservar Azure somente leitura para o agente e obter
+  autorizações específicas posteriores. Bloco 6 não iniciado.
+
+## Bloco 5 — 30/11/2026 — encerramento parcial após levantamento 5.1
+
+- **Change / fase:** `fase-7-homologacao-publicacao` / F7, schema `prototype-first`.
+- **Branch:** `feat/fase-7-publicacao`, criada da main atualizada por fetch/ff-only,
+  SHA `bd94fdc8d2cd50898c422db5fe30ca4c66ecdb14`. PR #8 confirmado MERGED em
+  `2026-11-30T17:55:34Z`, mergeCommit igual à base. Working tree inicialmente
+  limpo; branch `feat/fase-7-homologacao-publicacao` preservada.
+- **Modelo e variante:** `openai/gpt-6.1-sol`; variante não exposta, sem troca.
+- **Progresso:** **25/36**, início 24/36; somente **5.1 concluída**. 5.2–5.6
+  abertas; bloco 6 não iniciado. Snapshot oficial delimitou 5.1–5.6; não
+  confundir encerramento desta sessão parcial com conclusão do bloco inteiro.
+- **Autorizações/decisões:** preparação Git autorizada no pedido; consultas
+  somente leitura Azure/R2/GitHub aprovadas via `question`. Navegador sem sessão
+  Azure e Cloudflare 403; solicitante não conseguiu interagir com essas abas.
+  Instalação oficial da CLI Azure autorizada e executada pela solicitante no
+  terminal após corrigir seu apt/remover Beekeeper. CLI 2.93.0 conferida pelo
+  agente. Device code recusado por Security Defaults; login normal pelo navegador
+  concluído pela solicitante, sem relaxar políticas. Não reproduzir códigos,
+  tokens, email ou identificadores de autenticação nas evidências.
+- **Restrição vigente:** a solicitante determinou que Azure seja somente consulta
+  e diagnóstico. Ela mesma criará recursos e escolherá/conferirá planos gratuitos;
+  nenhuma mutação Azure, configuração, RBAC/credencial, deploy ou Actions
+  autorizada por consequência do acesso. Primeiro executar apenas levantamento 5.1.
+- **Realizado:** inventário e catálogos Azure reais; assinatura Enabled, F1
+  Windows disponível, catálogo .NET 10, SWA Free e SQL serverless gratuito/
+  AutoPause observados no outro projeto. Recursos Notekeeper somente lidos,
+  não reutilizados/alterados. A configuração do site existente é 32 bits, não
+  prova x64 da Locadora; Microsoft documenta suporte x64/F1, futuro worker
+  precisará de configuração/prova real em 5.2/5.6.
+- **Região/cotas:** banco gratuito existente em Canada Central; documentação
+  atual vincula a região dos novos bancos gratuitos à do primeiro da assinatura.
+  Serverless GP_S_Gen5_2/AutoPause disponível nessa região. Plano API Canada
+  Central é candidato, não escolha aprovada; nomes/regiões finais pela solicitante.
+  Nenhum recurso Locadora identificado no inventário Azure. Não garantir
+  capacidade, gratuidade futura, SLA ou cota financeira com base no catálogo.
+- **R2 manual:** evidências fornecidas pela solicitante via `question`, não
+  acesso direto do agente: único bucket `locadora-veiculos-dev`, WNAM/Standard,
+  r2.dev desativado, sem domínio público/CORS/lock; somente abort de multipart
+  incompleto, prazo desconhecido, sem expiração visível de objetos concluídos.
+  Overview agregado 24/11–24/12: oito objetos/1,24 MB, A=113/B=87; Billing
+  A=105/B=77, 0 GB-months exibidos, zero unidades faturáveis, US$ 0,00.
+  Período Billing não visível; divergência registrada sem causa presumida.
+  Franquia Standard 10 GB-mês/1 milhão A/10 milhões B; excedentes cobrados.
+  Não tocar objetos antigos nem contratar serviço pago.
+- **GitHub:** repositório público/main; dois workflows manuais ativos; listagens
+  de nomes de variables/secrets vazias. Nenhum valor de segredo consultado;
+  nenhum dispatch. Runners padrão públicos gratuitos conforme documentação,
+  sem garantir orçamento/armazenamento agregado da conta.
+- **Evidência detalhada e orientações:** `app/docs/validacao-fase-7-bloco-5.md`.
+  Alterado somente esse documento, tarefas/estado da Change e esta retomada;
+  sem código da aplicação, PRD ou TDD alterados.
+- **Verificações reais:** preflight inicial aprovado, zero avisos; snapshot
+  oficial bloco 5 aprovado. Após instalação CLI, preflight repetido falhou:
+  SQL local exited/porta 1433 fechada, um aviso do working tree. Não houve
+  `--subir`, investigação por tentativa/erro nem implementação subsequente;
+  somente consolidação documental de consultas já feitas. OpenSpec Apply final
+  confirmou 5.1 done/25 de 36; `--conferir` bloco 5 aprovado, sem marcação
+  externa; validação OpenSpec strict aprovada. `git diff --check` aprovado antes
+  deste registro final. Scanner `scripts/verificar.sh --segredos` pelo
+  `verificador` aprovado, log `.tmp/verificacao/20261130-132740-89135`,
+  anterior à consolidação final documental; scanner limitado, não auditoria
+  exaustiva. Nenhum build, suíte SQL/backend/frontend/E2E ou smoke remoto rodado.
+- **Delegação:** `explorador` localizou instruções/roteiros somente leitura;
+  `verificador` executou apenas scanner oficial, sem Azure ou edição.
+- **Pendências:** validação manual do levantamento; nova sessão para retomar
+  somente o restante do bloco 5. Preflight precisa passar; iniciar SQL local
+  exige autorização própria. Solicitante cria recursos gratuitos com revisão
+  de nomes/regiões/opções, sem deploy automático ou serviços adicionais.
+  5.3 exige configuração segura por responsável/autorização própria; 5.4/5.5
+  exigem autorizações separadas de dispatch na **main**, preservando o mesmo
+  SHA exato backend/frontend. Conferir main novamente antes de operar.
+  5.6 exige smoke delimitado com dados sintéticos; nenhum aceite F7 presumido.
+- **Estado real:** sem commit, push, abertura/atualização de PR, merge, Sync,
+  Archive, recurso remoto criado/alterado ou deploy nesta sessão. Arquivos
+  locais novos de navegador em `.playwright-mcp/` preservados e não preparados
+  para commit; podem conter metadados de autenticação, não publicar. Não
+  apagar sem autorização. Não iniciar bloco 6; encerrar esta sessão aqui.
+
 ## Preparação de entrega por PR — 30/11/2026
 
 - **Escopo:** revisar/entregar blocos 1–4; **24/36**, tarefas 1.1–4.6 concluídas,
@@ -214,5 +637,5 @@
 
 1. Ler `AGENTS.md`, este arquivo e os artefatos da Change.
 2. Rodar `scripts/preflight.sh`.
-3. 3.2/4.5 foram concluídas localmente no recorte mais recente: revisar a entrega dos blocos 1–4 e preparar autorizações de commit/push/PR/merge. A prova real de fotos fica em 5.6/6.4 antes do aceite F7; não exigir dispatch Windows separado. Não presumir publicação liberada.
+3. Conferir o estado mais recente no topo. Antes de qualquer dispatch de frontend, confirmar a integração da correção, obter autorização própria e verificar o mesmo SHA do backend publicado na `main`. Não iniciar 5.6 nem o bloco 6 nesta sessão.
 4. Executar somente o bloco autorizado; não repetir testes verdes sem alteração nem assumir autorização operacional/remota.
