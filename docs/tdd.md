@@ -1,5 +1,38 @@
 # TDD — Sistema Web para Gestão de Locadoras de Veículos
 
+## DT-39 — Encerramento reduzido da entrega F7 para TCC — 01/12/2026
+
+**Aprovado via `question`:** preservar implementação, deploy e evidências e
+encerrar a change com homologação parcial. Base publicada documentada
+`9b66751e2bd759eab3ab22143721fcb5b0540420`; runs backend `46553970661` e
+frontend `46554622117`; smoke 5.6 com JPEG/PNG saneados e acesso privado.
+São evidências anteriores, não novas execuções desta revisão.
+
+Rastreabilidade: F7-PU-06/08; F7-05; J-01–05 e CA-01–12. Retirados do gate
+da change os ensaios adicionais de teclado/auditoria e listagem publicados,
+negativos/limites publicados de fotos e recuperação/retenção/expurgo reais R2.
+Não removidos do produto os requisitos correspondentes nem a política de
+30 dias, privacidade, histórico ou atomicidade. 6.3 e as provas publicadas/
+locais existentes são preservadas; 6.5/6.6 passam a consolidação e aceite
+documentais restritos. F7-05 integral permanece **não comprovado**.
+
+Riscos: cobertura publicada incompleta; provas de retenção com relógio
+controlado são locais, não expurgo R2; isolamento do harness permanece patch
+local não integrado/publicado. Mantêm-se as limitações do codec in-process
+e os gates operacionais/segurança do PRD. Os cinco objetos antigos, dados,
+banco e recursos não são alterados. Nenhum novo teste, build ou acesso remoto.
+
+Sync/Archive locais autorizados após validação documental. Encerrar a change
+não certifica v1 pronta para uso real, homologação integral ou integração por PR.
+A consolidação final em `app/docs/validacao-fase-7-bloco-6.md` e a retomada
+prevalecem sobre os estados históricos de planejamento/execução abaixo.
+
+**Fechamento local:** checklist revisado 33/33 e change arquivada em
+`openspec/changes/archive/2026-12-01-fase-7-homologacao-publicacao/`.
+Contratos atuais em `openspec/specs/operacao/publicacao/spec.md` e
+`openspec/specs/frota/fotos-privadas/spec.md`; links para a change ativa
+nos registros anteriores são referências históricas ao planejamento.
+
 **Status:** Base de design técnico da v1
 
 **Data:** 19/11/2026 (reorganização documental; versão anterior de 09/11/2026)

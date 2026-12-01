@@ -1,5 +1,15 @@
 # PRD — Vértice
 
+**Delimitação da entrega acadêmica — 01/12/2026:** a solicitante aprovou via
+`question` encerrar `fase-7-homologacao-publicacao` como entrega implementada
+e publicada para TCC, com homologação parcial e dispensa dos ensaios adicionais
+de 6.1/6.2/6.4. Isso **não remove nem declara integralmente verificados**
+RF-01–19, RNF-01–07, RN-01–09, J-01–05 ou CA-01–12. Os gates de uso real
+das seções 11/12 continuam válidos. O aceite reduzido não é homologação integral
+da v1, adequação à operação de uma locadora real ou autorização de produção.
+Provas, lacunas e dispensas: `app/docs/validacao-fase-7-bloco-6.md`,
+seção de encerramento reduzido. Nenhuma regra de negócio foi alterada.
+
 - **Status:** Validado para TDD.
 - **Data:** 2026-11-09.
 - **Origem:** pedido do usuário e decisões esclarecidas em entrevista via ferramenta `question`.

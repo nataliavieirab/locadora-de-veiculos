@@ -1,10 +1,10 @@
-# Spec Delta
+# operacao/publicacao Specification
 
 ## Purpose
 
 Publicar e operar a aplicação na superfície gratuita aprovada sem expor credenciais, misturar privilégios de execução e manutenção ou declarar homologação a partir apenas do deploy.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: F7-PU-01 — Respeitar destino e gate da oferta
 A publicação MUST usar API Windows `win-x64`, SPA em hospedagem estática gratuita e chamada HTTPS direta. A oferta Free F1 pretendida MUST ser confirmada com runtime, arquitetura e cotas antes de criar recursos. Incompatibilidade MUST interromper a publicação, sem migração automática para Linux ou plano pago.
@@ -62,15 +62,23 @@ A SPA publicada MUST chamar diretamente a API HTTPS configurada, preservando aut
 - **THEN** a SPA é carregada pelo fallback, sem converter caminho de API ou arquivo ausente em resposta de sucesso HTML da aplicação
 
 ### Requirement: F7-PU-06 — Preservar privacidade e ciclo das fotos
-A publicação MUST preservar F5-FT-01–10 com F5-FT-02/08 revisados neste delta, acesso exclusivo pela API autenticada da empresa, sem URL pública/assinada ou redirecionamento ao R2. A compatibilidade real das fotos MUST ser demonstrada na aplicação publicada antes do aceite F7, sem exigir qualificação Windows separada antes do deploy.
+A publicação MUST preservar F5-FT-01–10 com F5-FT-02/08 revisados neste delta e acesso exclusivo pela API autenticada da empresa, sem URL pública/assinada ou redirecionamento ao R2. O encerramento reduzido do TCC MUST usar a prova publicada JPEG/PNG de 5.6 e distinguir ensaios locais de provas R2. A dispensa de ensaios adicionais MUST NOT ser apresentada como homologação integral nem alterar privacidade, limites ou retenção.
 
 #### Scenario: Validar o processador na aplicação publicada
 - **WHEN** a API foi publicada e o smoke autorizado de fotos é executado com dados sintéticos próprios
-- **THEN** o smoke 5.6 registra upload e leitura autorizada de JPEG/PNG saneados, versão e ambiente, e a homologação 6.4 verifica negativos, limites e privacidade, mantendo o aceite F7 pendente se faltar prova ou houver falha, sem exigir remoção deliberada de nativos ou crash/OOM no serviço
+- **THEN** o smoke 5.6 registra upload e leitura autorizada de JPEG/PNG saneados, versão e ambiente; o encerramento reduzido reutiliza essa evidência sem declarar aprovados os negativos/limites publicados e o expurgo real R2 dispensados em 01/12/2026, nem exigir qualificação Windows separada ou ensaio destrutivo
+
+#### Scenario: Dispensar ensaios adicionais sem alterar retenção
+- **WHEN** a solicitante aprova o encerramento reduzido para TCC sem novos ensaios de fotos
+- **THEN** o registro identifica os negativos de formato/MIME e limites publicados e a recuperação/retenção/expurgo reais R2 como não executados e dispensados desta change; mantém provas locais separadas, os 30 dias mínimos, proteção de ativos/histórico e os cinco objetos antigos, sem afirmar homologação integral
 
 #### Scenario: Distinguir preparação de compatibilidade comprovada
 - **WHEN** há somente inspeção de pacote, testes Linux ou health aprovado
 - **THEN** esses resultados não são prova do processamento Windows; permanece o risco explicitamente aceito em 30/11/2026 de descobrir incompatibilidades após deploy, sem reduzir autorização, limites, retenção, histórico ou recuperação durável nem restaurar integridade JPEG estrita ou isolamento do codec
+
+#### Scenario: Restringir a retomada no ensaio protegido
+- **WHEN** o host do ensaio descobre trabalhos na inicialização, em uma operação de foto ou em passagem explícita
+- **THEN** somente chaves exatas da lista do protetor ou manifesto participam da seleção SQL antes do limite de dez; lista vazia não admite candidatos. Trabalhos externos, inclusive da mesma empresa, mantêm estado e posse sem I/O. A chave é reconferida antes da posse e no acesso ao storage. A recuperação normal permanece sem esse filtro.
 
 #### Scenario: Foto privada na superfície publicada
 - **WHEN** uma foto ativa é lida pela conta da própria empresa e tentada sem sessão, por outra empresa ou diretamente no armazenamento
@@ -93,15 +101,19 @@ A entrega MUST impedir sobreposição de migrations e publicar somente após os 
 - **AND** se não conseguir abrir a conexão, encerra sem iniciar migrations e sem expor dados da conexão
 
 ### Requirement: F7-PU-08 — Homologar além do health
-A F7 MUST ter evidências das jornadas J-01–J-05, CA-01–CA-12 e F7-01–05 na superfície publicada, com fotos, isolamento e falhas pertinentes. Health de processo ou pipeline verde MUST NOT ser apresentados como aceite integral, uso operacional autorizado ou cumprimento de metas não aprovadas.
+O encerramento da change para TCC MUST consolidar as evidências existentes de J-01–J-05, CA-01–CA-12 e F7-01–05, distinguindo cobertura publicada, local, parcial e verificações dispensadas. MUST registrar aceite humano explícito do escopo reduzido. Deploy, health, dispensa ou arquivamento MUST NOT ser apresentados como homologação integral F7/v1, uso operacional autorizado ou cumprimento de metas não aprovadas.
 
 #### Scenario: Somente health passou
 - **WHEN** o processo responde ao health mas as jornadas e dependências não foram verificadas
 - **THEN** o resultado indica somente disponibilidade do processo e mantém a homologação pendente
 
 #### Scenario: Consolidar aceite
-- **WHEN** a homologação é apresentada para aprovação
-- **THEN** o registro relaciona requisito, cenário, versão, ambiente, resultado e limitação, separando execução técnica, aceite humano e pendências anteriores a uso real
+- **WHEN** a entrega publicada é apresentada para encerramento reduzido do TCC
+- **THEN** o registro relaciona requisito, cenário, versão, ambiente, resultado e limitação, registra o aceite restrito e as verificações dispensadas, separando execução técnica, homologação integral não obtida e gates anteriores a uso real
+
+#### Scenario: Retirar verificações adicionais do gate da change
+- **WHEN** a solicitante aprova a redução de escopo em 01/12/2026
+- **THEN** as provas restantes de teclado/auditoria, campos/rótulos da listagem e fotos publicadas/R2 deixam de bloquear o encerramento documental, com as tarefas originais e lacunas preservadas como dispensadas, sem marcar ensaios não realizados como aprovados nem retirar requisitos funcionais do produto
 
 ### Requirement: F7-PU-09 — Delimitar origens de acesso ao SQL
 O acesso SQL MUST usar endpoint público com firewall por IP: saídas atuais do app e IP individual temporário do runner autorizado. MUST NOT habilitar acesso geral de serviços Azure ou de toda a internet como fallback. Falha de limpeza da regra temporária MUST ser registrada como pendência operacional e falha da execução.

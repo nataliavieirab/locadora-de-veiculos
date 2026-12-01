@@ -1,5 +1,30 @@
 # Proposal
 
+## Revisão de encerramento — 01/12/2026
+
+**Escopo e aceite reduzidos aprovados via `question`:** encerrar a entrega
+implementada e publicada para o TCC, com homologação **parcial** documentada.
+Preservar código, dados, deploy e todas as evidências. A decisão substitui
+somente o gate de homologação integral desta change, não as regras de negócio,
+segurança, retenção ou critérios de produto do PRD.
+
+Retirar as provas adicionais ainda não realizadas de 6.1/6.2/6.4: conclusão
+de cadastros/data por teclado e auditoria publicada; campos e rótulos restantes
+da listagem; negativos de formato/MIME e limites de fotos publicados; recuperação,
+retenção e expurgo reais no R2. Provas locais não passam a ser provas remotas.
+6.3 permanece concluída pelas evidências existentes. 6.5 passa a consolidar
+resultados **e lacunas dispensadas**; 6.6 registra aceite **restrito ao TCC**,
+não homologação integral F7/v1 nem autorização operacional.
+
+F7-PU-06/08 refletem este gate reduzido. Os demais contratos são preservados.
+Sincronização e arquivamento locais autorizados após validação documental;
+sem novos testes, alterações de código, banco, Azure/R2, deploy ou operação remota.
+Justificativa: priorizar a entrega acadêmica já publicada, aceitando a cobertura
+limitada explicitada em `app/docs/validacao-fase-7-bloco-6.md`.
+
+**Leitura do histórico:** os estados e exigências de homologação integral abaixo
+descrevem o plano anterior e são superados exclusivamente por esta revisão.
+
 **Revisão aprovada em 30/11/2026:** retirada a qualificação Windows separada como pré-requisito de publicação. A compatibilidade real do processamento de fotos será verificada na aplicação publicada, no smoke 5.6 e na homologação 6.4, antes do aceite F7. A solicitante aceitou descobrir incompatibilidades somente nessa etapa. Permanecem inspeção do pacote, testes locais, oferta/runtime/worker x64, privacidade e limites. Não há teste Windows aprovado por esta revisão; código/workflows ainda precisam acompanhar o plano. Os estados abaixo descrevem a rodada original; a execução posterior consta da retomada.
 
 **Estado: planejamento disponível para revisão, sem aprovação integral da Change.** Em 29/11/2026, a solicitante escolheu SkiaSharp sozinho in-process e aceitou a redução de integridade JPEG e o risco de falha nativa/pressão de memória afetar a API. Confirmou via `question` SQL contido, firewall delimitado, pacote framework-dependent, publicação manual na main e admissão antecipada com 15 s cooperativos. `design.md` e `tasks.md` estão redigidos para revisão; nenhuma tarefa executada. Nenhum Apply, deploy ou provisionamento autorizado.

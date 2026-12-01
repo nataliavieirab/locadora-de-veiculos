@@ -1,5 +1,146 @@
 # F7 — bloco 5 — evidências operacionais
 
+## 5.6 — Smoke da aplicação publicada
+
+**01/12/2026 (UTC), SHA `9b66751e2bd759eab3ab22143721fcb5b0540420`.**
+DT-34/36; F7-PU-02/05/06/08; F5-FT-02/03. Escopo: registro/login, sessão
+SQL, CORS e fotos sintéticas no ambiente publicado.
+
+- **Ambiente conferido em leitura:** `main` e os runs manuais
+  [Backend `46553970661`](https://github.com/nataliavieirab/locadora-de-veiculos/actions/runs/46553970661)
+  e [Frontend `46554622117`](https://github.com/nataliavieirab/locadora-de-veiculos/actions/runs/46554622117)
+  no mesmo SHA, ambos `success` na tentativa 1. O log do frontend referencia
+  esse run de backend. OneDeploy `a149caae1be74808b51baa3e87df0e87` ativo
+  (`status=4`) no App Service Windows `locadora-api-f7`, F1 em Canada East,
+  com .NET `v10.0`, HTTPS obrigatório e worker configurado em 64 bits.
+  Azure SQL `LocadoraDb` estava `Online`, `useFreeLimit=true` e `AutoPause`.
+  [SWA](https://yellow-ground-054423910.3.azurestaticapps.net/) em `Ready`,
+  raiz HTTP 200; `/health` da API HTTP 200. `F7_PUBLICACAO_LIBERADA=false`
+  antes e depois do smoke.
+- **Autorização:** via `question`, somente dados sintéticos de duas empresas,
+  um grupo, até dois veículos e dois objetos novos. Tratamento aprovado:
+  inativação de veículos/grupo pela API e revogação das sessões. O preflight
+  local saiu com código 1 (`.env` ausente, SQL local parado, porta 1433
+  fechada); o smoke autorizado usou os serviços publicados sem subir o SQL
+  local nem instalar dependências.
+- **Primeira tentativa (`cf84ceaf2e`, 01:57:24–01:57:30Z):** foram
+  enviados dois POSTs de registro pela SPA. A verificação local tratava
+  qualquer `Set-Cookie` como falha e interrompeu a coleta antes de registrar
+  os status. A configuração do App Service confirmou afinidade habilitada,
+  e uma leitura posterior de `/health` mostrou `ARRAffinity` e
+  `ARRAffinitySameSite`. O resultado dos POSTs permanece indeterminado:
+  `smokef7cf84ceaf2ea` e `smokef7cf84ceaf2eb` são possíveis resíduos.
+  Nenhum login, grupo, veículo ou foto foi tentado nesse lote. Uma única
+  nova tentativa com outro par recebeu autorização separada via `question`.
+
+### Resultados do lote `6f86bb531c` (02:02:09–02:02:35Z)
+
+- **Registro, login e sessão:** Chromium `159.0.8154.6`, dois contextos
+  separados, formulários reais da SPA e chamadas HTTPS diretas à API.
+  Registro **201** e login **200** para cada empresa; `GET /api/v1/session`
+  autenticado **200**, com IDs coerentes com o registro/login e empresas
+  distintas. Isso demonstra o caminho da sessão persistida pelo runtime
+  no Azure SQL. O smoke não abriu conexão administrativa nem provocou
+  indisponibilidade do banco. As respostas emitiram apenas os cookies de
+  afinidade conhecidos do App Service; o Chromium não os armazenou para a API
+  nem enviou `Cookie` nas chamadas verificadas. A autenticação usou bearer,
+  sem `Access-Control-Allow-Credentials`.
+- **CORS/preflight/ETag:** `OPTIONS` para `PUT` com `Authorization`,
+  `Content-Type`, `If-Match` e `Idempotency-Key` retornou **204** para a
+  origem do SWA, com origem exata e os métodos/cabeçalhos previstos. Para
+  `https://nao-autorizada.invalid`, retornou **204** sem cabeçalhos CORS.
+  O JavaScript no SWA leu ETags fortes no POST e no detalhe dos veículos,
+  enviou `If-Match` no upload e leu a nova versão no PUT/GET. O preflight
+  confirma a permissão de CORS da chave idempotente, sem executar um
+  comando de negócio idempotente.
+- **JPEG:** PUT/GET da empresa A **200/200**. A entrada 96 × 64 com
+  orientação EXIF `6` saiu 64 × 96, `image/jpeg`, 999 bytes. Quatro pontos
+  dos quadrantes corresponderam à imagem orientada, dentro da tolerância
+  de reencode JPEG. O EXIF, o marcador original e o nome do arquivo não
+  apareceram na saída.
+- **PNG:** PUT/GET da empresa A **200/200**. Saída 12 × 10, `image/png`,
+  127 bytes. Pixels de controle opaco, semitransparente e transparente
+  preservaram o alpha; o texto original e o nome do arquivo não apareceram
+  na saída.
+- **Integridade e privacidade das duas fotos:** bytes reencodificados,
+  dimensões/tamanho coerentes com o detalhe, campos do veículo preservados
+  e resposta binária `private, no-store`, `nosniff`, sem redirecionamento,
+  URL de storage/assinada ou nome original. A leitura anônima pela API
+  retornou **401** (`sessao_invalida`) e a da empresa B retornou **404**
+  (`cadastro_nao_encontrado`), sem bytes. Upload e leitura dos dois formatos
+  demonstram o carregamento real do processador no App Service Windows.
+- **Acesso direto ao R2:** para as duas chaves recém-criadas, o GET HTTPS
+  sem assinatura no endpoint S3 do bucket aprovado retornou
+  **400 `InvalidArgument`**, sem bytes de imagem nem redirecionamento.
+  O resultado é rejeição de protocolo, não evidência de `401`/`403` nem
+  de configuração pública. Em verificação complementar via `question`,
+  a solicitante confirmou no painel do bucket publicado
+  `locadora-veiculos-dev` que `Public Development URL` (`r2.dev`) está
+  desativada e que não há domínio personalizado ativo. A confirmação do
+  painel é da solicitante; o agente verificou diretamente apenas o endpoint
+  S3. Juntas, as evidências mostram que o GET direto testado não entregou os
+  objetos e que as duas formas de exposição pública do bucket estão
+  desativadas. O executor local terminou com código 1 porque a checagem S3
+  esperava `401` ou `403`; a confirmação complementar ocorreu depois.
+
+### Tratamento após a execução
+
+- Os veículos sintéticos `F76F86BB531CJ` e `F76F86BB531CP` e o grupo
+  `Smoke F7 6f86bb531c` foram excluídos logicamente pela API (**204**);
+  consultas posteriores aos registros e às duas fotos retornaram **404**.
+  Os objetos seguem o ciclo normal de retenção privada de 30 dias desde a
+  remoção; expurgo físico não foi verificado. As duas sessões do lote foram
+  revogadas (**204**), com reconsulta **401** usando o mesmo bearer.
+- As contas/empresas sintéticas `smokef76f86bb531ca` e `smokef76f86bb531cb`
+  permanecem porque não há exclusão pela API. Não houve acesso a objetos
+  preexistentes, exclusão direta SQL/R2, alteração manual no Azure, abertura
+  do gate ou republicação.
+- O smoke 5.6 está demonstrado pelo conjunto de evidências acima. Os limites
+  e cenários de falha de fotos, a prova de expurgo físico e o aceite de F7
+  não foram avaliados neste recorte. Bloco 6 não iniciado.
+
+## 5.5 — Frontend publicado após o PR #15
+
+- O [PR #15](https://github.com/nataliavieirab/locadora-de-veiculos/pull/15)
+  foi integrado às `2026-12-01T01:30:40Z`. A `main` passou para
+  `9b66751e2bd759eab3ab22143721fcb5b0540420`.
+- **Backend:** [run `46553970661`](https://github.com/nataliavieirab/locadora-de-veiculos/actions/runs/46553970661),
+  tentativa 1, concluído com sucesso às `01:34:59Z` no mesmo SHA.
+  SHA256 do `api.zip`:
+  `803f556f54ff96c06142a76d2c573fa0e714f99e9c4cbe3dd2370a49c5e60284`;
+  download com digest de artefato coincidente e `api.zip: OK`.
+  Migrations, grants/login contido, App Settings e cleanup passaram.
+  Em leitura independente, OneDeploy `a149caae1be74808b51baa3e87df0e87`
+  ativo (`status=4`), `/health` HTTP 200, zero regras do run e zero
+  regras gerais Azure. O gate foi fechado e confirmado às `01:35:20Z`.
+- **Frontend:** [run `46554622117`](https://github.com/nataliavieirab/locadora-de-veiculos/actions/runs/46554622117),
+  tentativa 1, concluído com sucesso às `01:37:21Z`, do mesmo SHA com
+  `backend_run_id=46553970661`. `npm ci`, build e inspeção de 34 arquivos
+  aprovados. Upload estático `daf3c2b1-1d23-4cbe-ae25-3cb6d9817ba7` concluído
+  sem Azure Functions. Em leitura do Azure, `locadora-web-f7` SWA Free,
+  ambiente de produção `default` em `Ready`, zero backends vinculados e
+  nenhum ambiente de preview listado. O provedor passou a aparecer como
+  `GitHub`, com branch `main`; na `main` constam somente os dois workflows
+  manuais da F7.
+- **URL e assets:** [site público](https://yellow-ground-054423910.3.azurestaticapps.net/)
+  respondeu HTTP 200 e entregou a SPA. Verificados 32 assets (25 módulos JS),
+  com HTTP 200 sem HTML no lugar dos assets. A origem HTTPS esperada apareceu
+  no JavaScript distribuído, sem URL de localhost ou padrões conhecidos de
+  credenciais nos arquivos textuais consultados.
+- **Rotas e API:** `/entrar`, `/registrar` e `/veiculos/123` receberam
+  `index.html` no acesso direto. No Chromium, as duas rotas públicas foram
+  abertas e recarregadas; a rota protegida redirecionou para `/entrar`.
+  `/api`, um caminho ausente sob `/api/v1/`, um JS ausente da raiz e
+  arquivos ausentes de `/fonts/` e `/assets/` responderam 404 sem a SPA.
+  Com dados sintéticos, o Chromium capturou o POST gerado pela SPA para
+  `/api/v1/session/login` diretamente na origem HTTPS aprovada, sem
+  `Cookie` nem `Authorization`. A chamada foi interceptada e respondida
+  localmente antes de chegar à API; não houve login real ou smoke 5.6.
+- **Autorização e encerramento:** merge, backend e frontend autorizados
+  separadamente via `question`. `F7_PUBLICACAO_LIBERADA=false` confirmado
+  após o frontend, com atualização às `01:37:28Z`. A `main` ainda estava
+  no SHA publicado. 5.5 concluída; 5.6 e bloco 6 não iniciados.
+
 ## 5.4 — Backend publicado
 
 - [Backend manual `46540223516`, tentativa 1](https://github.com/nataliavieirab/locadora-de-veiculos/actions/runs/46540223516):
