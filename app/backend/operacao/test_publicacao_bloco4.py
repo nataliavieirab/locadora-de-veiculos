@@ -150,13 +150,13 @@ class WorkflowsTests(unittest.TestCase):
         self.assertIn("npm run build", build["run"])
         self.assertIn("verificar-bundle.mjs", build["run"])
         upload = steps[-1]["with"]
+        self.assertEqual({"action", "app_location", "api_location", "output_location",
+                          "azure_static_web_apps_api_token", "skip_app_build"}, upload.keys())
+        self.assertEqual("upload", upload["action"])
         self.assertEqual("app/frontend/dist/frontend/browser", upload["app_location"])
         self.assertEqual("", upload["api_location"])
         self.assertEqual("", upload["output_location"])
         self.assertTrue(upload["skip_app_build"])
-        self.assertTrue(upload["skip_api_build"])
-        self.assertEqual("main", upload["production_branch"])
-        self.assertNotIn("repo_token", upload)
 
 
 class EvidenciaTests(unittest.TestCase):
