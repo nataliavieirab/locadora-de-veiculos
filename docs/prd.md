@@ -19,6 +19,8 @@ seção de encerramento reduzido. Nenhuma regra de negócio foi alterada.
 
 **Revisão de identidade — 27/11/2026:** o título e o resumo passam a nomear o produto Vértice. O texto que descreve a locadora como o negócio do administrador permanece. Esta revisão ocorre na branch `feat/fase-6-refino-visual`. Aprovação documental não comprova implementação da interface.
 
+**Redesign Vértice — planejamento de 02/12/2026:** a etapa 1 confirmou a home pública e o refinamento visual definidos abaixo. O escopo administrativo, as regras e os gates de uso real continuam vigentes. Esta revisão não registra implementação nem republicação.
+
 ## 1. Resumo executivo
 
 Vértice é o produto desta v1: um sistema web administrativo para a empresa locadora cadastrar a frota, clientes e condutores, configurar cobranças, registrar locações e concluir devoluções com cálculo discriminado. A locadora permanece o negócio administrado pelo administrador. A v1 deve reduzir inconsistências operacionais e tornar verificáveis disponibilidade, documentação e valores cobrados.
@@ -82,6 +84,8 @@ Acesso exclusivamente administrativo, com uma conta por empresa e isolamento ent
 
 **Rastreabilidade:** RF-01 a RF-19, RNF-01 a RNF-07, J-01 a J-05 e CA-01 a CA-12.
 
+**Apresentação pública — RF-20:** a home apresenta o Vértice para empresas locadoras e dá acesso aos fluxos administrativos existentes. RF-02/03 e RNF-01/02 se aplicam integralmente às áreas protegidas.
+
 ### 5.2 Itens fora do escopo da v1
 
 Reservas futuras, cancelamento, reabertura de aluguel concluído, pagamentos integrados, movimentação/devolução automática de caução, emissão fiscal, integrações com seguradoras, consultas oficiais de documentos, gestão de manutenção e documentos do veículo estão fora do escopo da v1. Múltiplos perfis e contas por empresa também estão fora do escopo da v1.
@@ -93,6 +97,8 @@ Recuperação de senha e administração da própria plataforma não foram inclu
 ### J-01 — Acessar e preparar a empresa
 
 O administrador registra usuário, e-mail e senha, criando a empresa isolada e sua única conta; entra com usuário/senha, configura grupos, planos, seguros e combustíveis. Credenciais inválidas não permitem acesso. Sem configuração necessária, a contratação é bloqueada com orientação do que falta. Logout encerra o acesso autenticado.
+
+A home é um ponto de entrada nesta jornada: o visitante pode acessar o login ou o registro existente; o administrador com sessão pode visitar a mesma home e usar o CTA para voltar ao painel.
 
 ### J-02 — Preparar cadastros
 
@@ -115,8 +121,9 @@ Consulta listas e histórico. Aluguel concluído não pode ser editado; pode ser
 ### 7.1 Acesso e empresa
 
 - **RF-01 — Registrar empresa:** registrar usuário, e-mail e senha, criando uma empresa isolada e sua única conta administrativa. Impedir cadastro que torne o login ambíguo; usuário de login deve ser único na plataforma. Não exigir dados empresariais adicionais aos definidos neste requisito.
-- **RF-02 — Autenticar e encerrar sessão:** login por usuário/senha e logout para conta autenticada. Rejeitar credenciais inválidas e impedir operações protegidas sem autenticação. Todas as funcionalidades da v1 são administrativas.
+- **RF-02 — Autenticar e encerrar sessão:** login por usuário/senha e logout para conta autenticada. Rejeitar credenciais inválidas e impedir operações protegidas sem autenticação. As operações protegidas são exclusivas da conta administrativa.
 - **RF-03 — Isolar empresas:** cadastros, preços, fotos, aluguéis, consultas e histórico de uma empresa não podem ser acessados ou vinculados por outra.
+- **RF-20 — Apresentar o produto e encaminhar ao acesso:** a raiz `/` apresenta o Vértice com ou sem sessão. “Acessar o sistema” abre o painel protegido quando há sessão ativa e o login quando não há. O acesso ao registro usa RF-01. A prévia do painel é ilustrativa, sem dados de empresas, ações operacionais ou oferta de aluguel ao consumidor.
 
 ### 7.2 Grupos e planos
 
@@ -172,6 +179,7 @@ Considere `D` diárias, `K` km rodados e `B` subtotal do plano:
 - **RNF-03 — Consistência:** criar aluguel e ocupar veículo como uma única operação de negócio; concluir e liberar veículo sem estado parcial. Repetições e concorrência não podem gerar dois aluguéis abertos ou duplicação de devolução.
   Remoção/substituição de foto e seu agendamento durável devem ser consistentes; exclusões físicas e compensações respeitam concorrência, posse do trabalho e resultado incerto. Falha deixa tarefa pendente com novas tentativas, sem perda do trabalho. Após os 30 dias há elegibilidade, não garantia de processamento pontual: indisponibilidade da aplicação ou do banco pode adiá-lo.
 - **RNF-04 — Usabilidade e acessibilidade:** interface em português, moeda BRL, campos com rótulos, operação principal por teclado, foco perceptível, erros associados aos campos e estados vazios compreensíveis; não depender apenas de cor para indicar erro/estado.
+  No redesign, aplicar esses critérios em claro e escuro, com reflow e zoom, contraste do conteúdo e dos controles, sobreposições operáveis por teclado e preferência de movimento reduzido.
 - **RNF-05 — Rastreabilidade:** registrar empresa, conta administrativa, momento e tipo de alteração crítica em preços, contratação, edição, devolução e exclusão lógica, sem inserir dados pessoais desnecessários. Mecanismo e retenção serão definidos no TDD e na preparação operacional.
   No ciclo de exclusão física/compensação das fotos, registrar tentativas e falhas de forma durável e sem segredos; falhas não encerram silenciosamente as novas tentativas. Isso não define prazo de retenção da auditoria.
 - **RNF-06 — Desempenho e disponibilidade:** metas quantitativas, volume de dados, concorrência esperada e disponibilidade a definir com contexto de uso. O TDD deve explicitar hipóteses e plano de medição, sem apresentar números arbitrários como compromissos aprovados.
@@ -193,6 +201,9 @@ Considere `D` diárias, `K` km rodados e `B` subtotal do plano:
 | CA-10 | RF-19; RNF-07 | Aluguel aberto não pode ser excluído; concluído não pode ser editado e pode ser ocultado logicamente; exclusão de cadastro sem impedimento remove-o de novas seleções, mas preserva consulta histórica e demonstrativo original. |
 | CA-11 | RNF-04–06 | Fluxos J-01 a J-04 são operáveis por teclado e campos têm rótulos/erros identificáveis; alterações críticas têm rastreabilidade sem segredos; registrar no TDD a ausência de metas quantitativas aprovadas e a forma de validá-las. |
 | CA-12 | RF-05; RF-11–13; RNF-07 | Alterar plano/seguro ou excluir cadastro após conclusão não altera demonstrativo; mudança do preço de combustível antes do retorno usa o preço vigente nesse retorno e depois preserva-o; taxa diária adicional inserida na devolução usa todas as diárias efetivas. |
+| CA-13 | RF-20, RF-01–03, RNF-01/02/04; J-01 | A raiz abre com e sem sessão, não lê dados privados e apresenta uma prévia sem ações; o CTA leva ao destino conforme a sessão, o registro continua público e a navegação direta às rotas protegidas continua passando pelos guards. |
+
+**Complemento de CA-11 — redesign Vértice:** conferir ambos os temas, teclado e foco (incluindo retorno de foco e Escape em sobreposições), contraste, movimento reduzido, zoom de 200% e reflow a 320 px CSS. Ações e textos continuam disponíveis; tabelas ou abas largas podem rolar em região própria. Os detalhes verificáveis constam nos deltas OpenSpec da change `redesign-vertice`.
 
 Os cenários são critérios futuros de aceitação, não testes executados nem evidência de produto implementado.
 
