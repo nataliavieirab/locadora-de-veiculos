@@ -107,9 +107,10 @@ except Exception:
 PY
 )"
 if command -v dotnet >/dev/null 2>&1; then
-  versao_dotnet="$(dotnet --version 2>/dev/null || echo '')"
-  if [[ -n "$versao_esperada" && "$versao_dotnet" == "$versao_esperada"* ]]; then
-    ok "SDK .NET $versao_dotnet compatível com global.json"
+  # Delega ao resolvedor do SDK a política de rollForward do backend.
+  if versao_dotnet="$(cd "$RAIZ/app/backend" && dotnet --version 2>/dev/null)" &&
+    [[ -n "$versao_esperada" && -n "$versao_dotnet" ]]; then
+    ok "SDK .NET $versao_dotnet resolvido conforme global.json ($versao_esperada)"
   else
     registrar_falha "SDK .NET $versao_dotnet incompatível com global.json ($versao_esperada)"
   fi
