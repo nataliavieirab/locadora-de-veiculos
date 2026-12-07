@@ -1,10 +1,10 @@
-<app-shell-cadastral conteudoId="conteudo-devolucao" [podeEncerrarSessao]="verificarSaida">
-  <main id="conteudo-devolucao" class="modulo-conteudo">
+<app-shell-cadastral conteudoId="conteudo-devolucao" destino="Locações / Devolução" [podeEncerrarSessao]="verificarSaida">
+  <main id="conteudo-devolucao" tabindex="-1" class="modulo-conteudo">
     <header class="cabecalho-pagina">
-      <p class="breadcrumb">Locações / Devolução</p>
       <div class="cabecalho-linha">
         <div class="cabecalho-identidade">
-          <div class="cabecalho-titulo"><svg lucideRotateCcw class="icone icone-titulo" aria-hidden="true"></svg><h1 id="titulo-devolucao" tabindex="-1">{{ finalAtual() ? 'Devolução concluída' : 'Registrar devolução' }}</h1></div>
+           <p class="cabecalho-editorial">Organização da operação</p>
+           <h1 id="titulo-devolucao" tabindex="-1">{{ finalAtual() ? 'Devolução concluída' : 'Registrar devolução' }}</h1>
           <p class="cabecalho-descricao">{{ finalAtual() ? 'Contrato encerrado com os valores efetivos preservados.' : 'Confira o retorno, revise os valores e conclua a locação com segurança.' }}</p>
         </div>
         <a routerLink="/alugueis" (click)="bloquearVolta($event)" class="botao botao-secundario devolucao-voltar"><svg lucideArrowLeft class="icone icone-acao" aria-hidden="true"></svg>Voltar para aluguéis</a>
@@ -13,7 +13,7 @@
     <app-resumo-erro identificador="erro-devolucao" [mensagem]="erro()" />
     @if (exigirRecarga()) { <button type="button" class="mb-5 rounded-lg border border-stone-400 px-4 py-3" (click)="carregar()">Recarregar contrato</button> }
     @if (incerto()) {
-      <section id="incerto-devolucao" role="alert" tabindex="-1" class="mb-6 rounded-lg border border-blue-300 bg-blue-50 p-5">
+       <section id="incerto-devolucao" role="alert" tabindex="-1" class="mb-6 rounded-lg border border-amber-700 bg-amber-50 p-5 text-amber-950">
         <h2 class="font-semibold">A devolução pode ter sido registrada.</h2>
         <p>A resposta não foi confirmada. Não inicie outra tentativa. Recarregar ou fechar perde os dados locais desta aba.</p>
         <button type="button" [disabled]="enviando()" (click)="verificar()" class="mt-4 rounded-lg bg-blue-900 px-4 py-3 font-semibold text-white">Verificar devolução</button>
@@ -37,7 +37,7 @@
       <section aria-label="Contrato preservado" class="mb-6 rounded-xl border border-stone-300 bg-white">
         <header class="flex flex-wrap justify-between gap-3 border-b border-stone-200 bg-stone-50 p-5">
           <strong class="break-all font-mono text-xs">{{ c.id }}</strong>
-          <span>{{ aberto() ? 'Em aberto' : 'Concluído · somente consulta' }} · Revisão {{ c.revisao }}</span>
+           <span class="selo" [class.selo-neutro]="!aberto()">{{ aberto() ? 'Em aberto' : 'Concluído · somente consulta' }} · Revisão {{ c.revisao }}</span>
         </header>
         <dl class="grid gap-5 p-5 md:grid-cols-3">
           <div><dt class="text-xs text-stone-600">Cliente e condutor</dt><dd class="font-semibold">{{ c.cliente.nome }} · {{ c.condutor.nome }}</dd>
@@ -85,15 +85,21 @@
               <header class="border-b border-stone-200 p-5"><h2 id="dados-retorno" class="text-lg font-semibold">01 · Dados do retorno</h2><p class="text-sm text-stone-600">Use os valores reais. O contrato e os preços mantidos não mudam.</p></header>
               <div class="grid gap-5 p-5 sm:grid-cols-2">
                 <div class="sm:col-span-2"><label for="retorno-real" class="block text-sm font-semibold">Data e hora real da devolução</label>
-                  <input id="retorno-real" type="datetime-local" [formField]="formulario.retornoLocal" aria-describedby="ajuda-retorno erro-retorno" class="mt-2 min-h-11 w-full rounded-lg border border-stone-400 px-3 py-2" />
+                    <input id="retorno-real" type="datetime-local" [formField]="formulario.retornoLocal"
+                      [attr.aria-invalid]="formulario.retornoLocal().touched() && formulario.retornoLocal().invalid()"
+                      [attr.aria-describedby]="formulario.retornoLocal().touched() && formulario.retornoLocal().invalid() ? 'ajuda-retorno erro-retorno' : 'ajuda-retorno'" class="mt-2 min-h-11 w-full rounded-lg border border-stone-400 px-3 py-2" />
                   <p id="ajuda-retorno" class="mt-1 text-xs text-stone-600">Horário de São Paulo · America/Sao_Paulo. Não pode preceder a saída.</p>
                   @if (formulario.retornoLocal().touched() && formulario.retornoLocal().invalid()) { <p id="erro-retorno" class="text-sm text-red-950">{{ mensagemCampo(formulario.retornoLocal().errors()) }}</p> }</div>
                 <div><label for="hodometro-final" class="block text-sm font-semibold">Hodômetro final (km)</label>
-                  <input id="hodometro-final" inputmode="numeric" [formField]="formulario.hodometroFinal" aria-describedby="ajuda-hodometro erro-hodometro" class="mt-2 min-h-11 w-full rounded-lg border border-stone-400 px-3 py-2" />
+                   <input id="hodometro-final" inputmode="numeric" [formField]="formulario.hodometroFinal"
+                     [attr.aria-invalid]="formulario.hodometroFinal().touched() && formulario.hodometroFinal().invalid()"
+                     [attr.aria-describedby]="formulario.hodometroFinal().touched() && formulario.hodometroFinal().invalid() ? 'ajuda-hodometro erro-hodometro' : 'ajuda-hodometro'" class="mt-2 min-h-11 w-full rounded-lg border border-stone-400 px-3 py-2" />
                   <p id="ajuda-hodometro" class="mt-1 text-xs text-stone-600">Inicial: {{ c.hodometroInicial }} km · Somente quilômetros inteiros.</p>
                   @if (formulario.hodometroFinal().touched() && formulario.hodometroFinal().invalid()) { <p id="erro-hodometro" class="text-sm text-red-950">{{ mensagemCampo(formulario.hodometroFinal().errors()) }}</p> }</div>
                 <div><label for="litros-restantes" class="block text-sm font-semibold">Litros restantes no tanque</label>
-                  <input id="litros-restantes" inputmode="decimal" [formField]="formulario.litrosRestantes" aria-describedby="ajuda-litros erro-litros" class="mt-2 min-h-11 w-full rounded-lg border border-stone-400 px-3 py-2" />
+                   <input id="litros-restantes" inputmode="decimal" [formField]="formulario.litrosRestantes"
+                     [attr.aria-invalid]="formulario.litrosRestantes().touched() && formulario.litrosRestantes().invalid()"
+                     [attr.aria-describedby]="formulario.litrosRestantes().touched() && formulario.litrosRestantes().invalid() ? 'ajuda-litros erro-litros' : 'ajuda-litros'" class="mt-2 min-h-11 w-full rounded-lg border border-stone-400 px-3 py-2" />
                   <p id="ajuda-litros" class="mt-1 text-xs text-stone-600">De 0 a {{ litros(c.veiculo.capacidadeLitros) }} L · Até três casas decimais.</p>
                   @if (formulario.litrosRestantes().touched() && formulario.litrosRestantes().invalid()) { <p id="erro-litros" class="text-sm text-red-950">{{ mensagemCampo(formulario.litrosRestantes().errors()) }}</p> }</div>
                 <p class="rounded-lg bg-stone-50 p-3 text-sm sm:col-span-2">{{ c.veiculo.combustivel }} · Capacidade contratada: {{ litros(c.veiculo.capacidadeLitros) }} L. Saída com tanque cheio. A reposição usa o preço vigente no retorno, sem taxa extra.</p>
@@ -107,7 +113,7 @@
                 } @empty { <p class="text-sm text-stone-600">Sem taxas ou seguros contratados.</p> }
                 <h3 class="border-t border-stone-200 pt-4 font-semibold">Disponível para incluir na devolução</h3>
                 @for (taxa of disponiveis(); track taxa.id) {
-                  <label class="flex flex-wrap items-center gap-3 rounded-lg border border-stone-200 p-3">
+                   <label class="opcao-selecionavel flex min-h-11 flex-wrap items-center gap-3 p-3">
                     <input type="checkbox" [checked]="taxasMarcadas().includes(taxa.id)" (change)="alternarTaxa(taxa.id, $any($event.target).checked)" />
                     <span class="grow">{{ taxa.nome }}<small class="block text-stone-600">{{ taxa.modalidade === 'Diaria' ? 'Taxa diária · todas as diárias efetivas' : 'Taxa fixa' }}</small></span>
                     <strong>{{ taxa.preco | moedaBrl }}</strong>
@@ -121,14 +127,23 @@
             @if (previaDesatualizada()) { <p class="rounded-lg bg-amber-50 p-4 text-amber-950">Dados alterados. Calcule uma nova prévia antes de confirmar.</p> }
             @if (calculando()) { <p role="status">Calculando prévia…</p> }
             @else if (previa(); as p) { <app-apuracao-devolucao [dados]="p.calculo" /> }
-            @else { <section class="rounded-xl border border-stone-300 bg-white p-5"><h2 class="text-lg font-semibold">Prévia da devolução</h2><p class="mt-4 text-sm">Informe o retorno e calcule a prévia para conferir todos os componentes.</p><p class="mt-4 border-t border-stone-200 pt-4">Garantia · caução fixa {{ c.caucao | moedaBrl }}</p><p class="text-xs text-stone-600">Separada do custo. Não soma, não abate e não é movimentada.</p></section> }
+             @else {
+               <section class="devolucao-previa-vazia rounded-xl border">
+                 <header><h2>Prévia da devolução</h2></header>
+                 <p class="text-sm">Informe o retorno e calcule a prévia para conferir todos os componentes.</p>
+                 <footer>
+                   <div><span>Garantia · caução fixa</span><strong>{{ c.caucao | moedaBrl }}</strong></div>
+                   <p class="mt-1 text-xs text-stone-600">Separada do custo. Não soma, não abate e não é movimentada.</p>
+                 </footer>
+               </section>
+             }
             <p class="text-xs text-stone-600">Calcular não conclui nem libera o veículo. Os dados e as versões dos preços são revalidados na confirmação.</p>
           </aside>
           <footer class="flex flex-wrap items-center justify-between gap-4 border-t border-stone-300 pt-5 lg:col-span-2">
             <p class="max-w-xl text-sm text-stone-600">Ao confirmar, você aceita os valores da prévia. A locação será concluída e o veículo ficará disponível no mesmo registro.</p>
             <div class="flex flex-wrap gap-3">
-              <button type="button" [disabled]="congelado() || exigirRecarga()" (click)="calcular()" class="rounded-lg border border-stone-400 bg-white px-4 py-3 font-semibold disabled:opacity-50">Calcular prévia</button>
-              <button type="submit" [disabled]="congelado() || !previa() || exigirRecarga()" class="rounded-lg bg-blue-900 px-4 py-3 font-semibold text-white disabled:opacity-50">{{ enviando() ? 'Confirmando devolução…' : 'Confirmar devolução' }}</button>
+               <button type="button" [disabled]="congelado() || exigirRecarga()" (click)="calcular()" class="botao botao-secundario">Calcular prévia</button>
+               <button type="submit" [disabled]="congelado() || !previa() || exigirRecarga()" class="botao botao-primario">{{ enviando() ? 'Confirmando devolução…' : 'Confirmar devolução' }}</button>
             </div>
           </footer>
         </form>

@@ -290,7 +290,7 @@ describe('GruposPlanosComponent', () => {
     }
   });
 
-  it('distingue plano zero de ausência e mantém ações no cabeçalho com nomes existentes', async () => {
+  it('distingue plano zero de ausência e mantém ações junto ao preço com os nomes existentes', async () => {
     const plano: Plano = { id: 'zero', grupoId: grupo.id, modalidade: 'Livre', precoDiario: '0',
       precoKm: null, franquiaDiariaKm: null, precoKmExcedente: null };
     api.listarGrupos.mockResolvedValue({ items: [{ ...grupo, planos: [plano] }], page: 1, pageSize: 20, total: 1 });
@@ -301,7 +301,7 @@ describe('GruposPlanosComponent', () => {
     expect(cards[0].classList.contains('card-nao-configurado')).toBe(true);
     expect(cards[2].querySelector('.card-badge')?.textContent).toBe('Configurado');
     expect(cards[2].querySelector('.card-preco')?.textContent).toContain('0,00');
-    expect(cards[2].querySelector('header [aria-label="Editar plano Livre"]')).not.toBeNull();
-    expect(cards[2].querySelector('header [aria-label="Excluir plano Livre"]')).not.toBeNull();
+    expect(Array.from(cards[2].querySelectorAll('.card-corpo .acoes button'), (botao) => botao.getAttribute('aria-label')))
+      .toEqual(['Editar plano Livre', 'Excluir plano Livre']);
   });
 });

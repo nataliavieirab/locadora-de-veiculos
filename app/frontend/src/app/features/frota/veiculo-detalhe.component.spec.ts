@@ -69,7 +69,7 @@ describe('VeiculoDetalheComponent', () => {
     expect(tela.querySelector('a.frota-voltar')?.getAttribute('href')).toBe('/veiculos');
     expect(tela.textContent).toContain('Veículo sem foto');
     expect(api.lerFoto).not.toHaveBeenCalled();
-    expect(tela.querySelector('.icone-titulo')?.getAttribute('aria-hidden')).toBe('true');
+    expect(tela.querySelector('main .icone-titulo')).toBeNull();
   });
 
   it('lê Blob autenticado pelo ID, nunca pelo caminho, e revoga ao mudar registro/destruir', async () => {
@@ -103,7 +103,7 @@ describe('VeiculoDetalheComponent', () => {
     await criar();
     expect(tela.textContent).toContain(status === 404 ? 'Veículo não disponível para consulta.' : 'Não foi possível confirmar');
     expect(tela.querySelector('dl')).toBeNull();
-    expect(tela.querySelector('h1 .icone-titulo, .cabecalho-titulo .icone-titulo')).not.toBeNull();
+    expect(tela.querySelector('main .icone-titulo')).toBeNull();
     expect(tela.querySelector('a.frota-voltar')).not.toBeNull();
     if (status === 503) {
       await clicarRetry();
@@ -144,7 +144,7 @@ describe('VeiculoDetalheComponent', () => {
     api.consultar.mockReturnValueOnce(new Promise(resolve => { resolver = resolve; }));
     await criar();
     expect(tela.textContent).toContain('Carregando veículo');
-    expect(tela.querySelector('.icone-titulo')).not.toBeNull();
+    expect(tela.querySelector('main .icone-titulo')).toBeNull();
     parametros.next(convertToParamMap({ id: 'veiculo-b' }));
     await fixture.whenStable();
     expect(api.consultar).toHaveBeenLastCalledWith('veiculo-b');

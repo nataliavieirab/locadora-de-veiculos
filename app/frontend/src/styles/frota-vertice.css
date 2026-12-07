@@ -1,35 +1,37 @@
 /* Composição da frota; tokens, foco, ações e movimento vêm da fundação comum. */
-:is(app-veiculos, app-veiculo-detalhe) .frota-conteudo { min-width: 0; padding: 32px; }
-app-veiculos dialog { max-width: min(560px, 100%); }
+:is(app-veiculos, app-veiculo-detalhe) .cabecalho-descricao { margin-top: 12px; }
+app-veiculos .cabecalho-linha { align-items: flex-start; }
+app-veiculos dialog { width: min(620px, 100%); max-width: 100%; }
 :is(app-veiculos, app-veiculo-detalhe) .cabecalho-linha > .botao { flex-shrink: 0; }
-.frota-filtros { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; margin-bottom: 32px; }
-.frota-campo { display: flex; flex-direction: column; gap: 8px; flex: 1 1 420px; max-width: 420px; min-width: min(100%, 280px); }
-.frota-campo select { height: 52px; padding: 0 15px; }
-.frota-filtro-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 32px; }
+.frota-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; margin-bottom: 24px; }
+.frota-campo { display: flex; flex-direction: column; gap: 8px; width: min(256px, 100%); }
+.frota-campo label { color: var(--apoio); font-size: 14px; }
+.frota-campo select { min-height: 48px; border-radius: 7px; }
+.frota-filtro-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.frota-filtro-acoes .botao { padding-inline: 16px; font-size: 14px; font-weight: 400; }
 .frota-opcao { cursor: pointer; gap: 8px; }
-.frota-opcao input { width: 16px; height: 16px; accent-color: var(--floresta); }
+.frota-opcao input { width: 18px; height: 18px; }
 .frota-opcao:has(input:checked) { background: var(--salvia); border-color: var(--controle-pressionado-borda); }
 .frota-opcao:has(input:focus-visible) { outline: var(--foco-contorno); outline-offset: 2px; box-shadow: var(--foco-halo); }
-.frota-card, .frota-detalhe-card { border: 1px solid var(--borda); border-radius: 12px; background: white; box-shadow: var(--sombra-superficie); }
+.frota-card, .frota-detalhe-card { border: 1px solid var(--borda); border-radius: 12px; background: var(--superficie); }
 .frota-card { overflow: hidden; }
 .frota-card .tabela-rolavel { border: 0; border-radius: 0; box-shadow: none; }
 app-veiculo-detalhe .estado-erro { flex-direction: column; gap: 16px; }
-.frota-card-cabecalho { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 16px; padding: 19px 23px 32px; }
+.frota-card-cabecalho { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px 16px; padding: 20px; }
 .frota-card-cabecalho :is(h2, p), .frota-rodape p { margin: 0; }
 .frota-tabela { border-collapse: collapse; width: 100%; font-size: var(--tipo-meta); }
-.frota-tabela th { padding: 10px 16px; background: #f5f6f0; color: var(--apoio-forte); font-size: var(--tipo-olho); font-weight: 700; text-transform: uppercase; text-align: left; }
-.frota-tabela td { padding: 20px 16px; border-bottom: 1px solid var(--divisoria); color: var(--apoio); vertical-align: middle; }
-.frota-tabela :is(th, td):first-child { padding-left: 23px; }
-.frota-tabela .frota-grupo th { background: #eef2e7; color: #435d4a; font-size: var(--tipo-meta); font-weight: 600; text-transform: none; }
+.frota-tabela th { padding: 16px 20px; background: var(--papel); color: var(--apoio); font-size: 12px; line-height: 16px; letter-spacing: .05em; font-weight: 500; text-transform: uppercase; text-align: left; }
+.frota-tabela td { padding: 16px 20px; border-bottom: 1px solid var(--borda); color: var(--apoio); vertical-align: middle; }
+.frota-tabela .frota-grupo th { background: var(--acento-suave); color: var(--acento); font-size: var(--tipo-meta); font-weight: 550; text-transform: none; }
 .frota-tabela .frota-id { overflow-wrap: anywhere; min-width: 120px; max-width: 190px; }
 .frota-tabela .frota-placa, .frota-marca { color: var(--floresta); font-size: var(--tipo-ui); font-weight: 500; white-space: nowrap; }
 .frota-marca { display: block; }
 .frota-acoes { display: flex; align-items: center; gap: 8px; }
-.frota-visualizar { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--borda); border-radius: 8px; background: #e1e5dd; color: var(--floresta); font-size: var(--tipo-meta); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.frota-visualizar { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--borda); border-radius: 8px; background: var(--papel); color: var(--tinta); font-size: var(--tipo-meta); font-weight: 500; text-decoration: none; white-space: nowrap; }
 .frota-visualizar svg { width: 16px; height: 16px; }
-@media (hover: hover) { .frota-visualizar:hover { background: #d3ddcb; border-color: var(--controle-hover-borda); } }
-.frota-visualizar:active { background: #c3d1b8; border-color: var(--controle-pressionado-borda); }
-.frota-rodape { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 32px 23px 20px; }
+@media (hover: hover) { .frota-visualizar:hover { background: var(--acento-suave); border-color: var(--controle-hover-borda); } }
+.frota-visualizar:active { background: var(--acento-suave); border-color: var(--controle-pressionado-borda); }
+.frota-rodape { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 20px; }
 .frota-paginacao { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; font-size: var(--tipo-meta); color: var(--apoio); }
 .frota-paginacao .botao { min-height: 44px; font-size: var(--tipo-meta); padding: 0 12px; }
 .frota-nota { margin: 24px 0 0; color: var(--apoio); }
@@ -37,18 +39,14 @@ app-veiculo-detalhe .estado-erro { flex-direction: column; gap: 16px; }
 .frota-detalhe-card { padding: 24px; min-width: 0; }
 .frota-detalhe-card h2 { margin: 0 0 24px; }
 .frota-detalhe-card dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 0; }
-.frota-detalhe-card dt { color: var(--apoio); font-size: var(--tipo-meta); font-weight: 500; }
-.frota-detalhe-card dd { margin: 8px 0 0; overflow-wrap: anywhere; }
+.frota-detalhe-card dt { color: var(--apoio); font-size: 14px; line-height: 20px; font-weight: 500; }
+.frota-detalhe-card dd { margin: 8px 0 0; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
 .frota-detalhe-card figure { margin: 0; }
 .frota-detalhe-card img { display: block; max-width: 100%; width: 100%; height: auto; border-radius: 12px; }
 .frota-detalhe-card figcaption { margin-top: 16px; color: var(--apoio); font-size: var(--tipo-meta); }
-.frota-voltar { min-width: 248px; }
-@media (max-width: 1000px) { .frota-detalhe-grade { grid-template-columns: minmax(0, 1fr); } }
+.frota-voltar { width: fit-content; max-width: 100%; }
+@media (max-width: 1023px) { .frota-detalhe-grade { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 767px) {
-  :is(app-veiculos, app-veiculo-detalhe) .frota-conteudo { padding: 24px; }
-  .frota-campo { max-width: none; flex-basis: 100%; }
-  .frota-filtro-acoes { margin-top: 0; width: 100%; }
-  .frota-acoes { flex-wrap: wrap; min-width: 130px; }
+  .frota-campo { width: 100%; }
   .frota-detalhe-card dl { grid-template-columns: minmax(0, 1fr); }
-  .frota-voltar { min-width: min(248px, 100%); }
 }

@@ -14,14 +14,14 @@ import { ContratacaoLocacaoComponent } from './contratacao-locacao.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ApuracaoDevolucaoComponent } from './apuracao-devolucao.component';
-import { LucideFileText, LucidePlus, LucidePencil, LucideX } from '@lucide/angular';
+import { LucideFileText, LucideRotateCcw, LucideArchive, LucidePlus, LucidePencil, LucideX } from '@lucide/angular';
 
 const vazioPagina = (): Pagina<ItemListaAluguel> => ({ items: [], page: 1, pageSize: 20, total: 0 });
 
 @Component({
   selector: 'app-alugueis',
   imports: [ShellCadastralComponent, MoedaBrlPipe, ResumoErroComponent, ContratacaoLocacaoComponent, ApuracaoDevolucaoComponent,
-    LucideFileText, LucidePlus, LucidePencil, LucideX],
+    LucideFileText, LucideRotateCcw, LucideArchive, LucidePlus, LucidePencil, LucideX],
   templateUrl: './alugueis.component.html',
 })
 export class AlugueisComponent implements OnInit {
@@ -32,6 +32,11 @@ export class AlugueisComponent implements OnInit {
   private readonly destruicao = inject(DestroyRef);
   private readonly estadoQuery = signal<'EmAberto' | 'Concluido' | undefined>(undefined);
   protected readonly contexto = computed(() => this.estadoQuery() ?? 'locacoes');
+  protected readonly destino = computed(() => {
+    if (this.rota.snapshot.data['nova']) return 'Operação / Locações / Nova locação';
+    if (this.rota.snapshot.paramMap.get('id')) return 'Operação / Locações / Editar locação';
+    return `Operação / ${this.contexto() === 'EmAberto' ? 'Devoluções' : this.contexto() === 'Concluido' ? 'Histórico' : 'Locações'}`;
+  });
   protected repetirCarga(): void {
     document.getElementById('titulo-alugueis')?.focus();
     void this.carregar(this.pagina().page);

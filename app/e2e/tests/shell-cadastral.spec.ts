@@ -32,22 +32,43 @@ test('shell cadastral protege rotas, navega em desktop/mobile e exige reautentic
   await conferirMetadados(page);
   await page.setViewportSize({ width: 1440, height: 844 });
   await entrar(page, usuario);
+  const acionador = page.locator('.barra .alternador');
+  await expect(acionador).toHaveAccessibleName('Recolher navegação');
+  await acionador.hover();
+  const dica = page.getByRole('tooltip');
+  await expect(dica).toBeVisible();
+  const caixaDica = (await dica.boundingBox())!;
+  const caixaBotao = (await acionador.boundingBox())!;
+  await page.mouse.move(caixaBotao.x + caixaBotao.width / 2, caixaDica.y + caixaDica.height / 2, { steps: 12 });
+  await dica.hover();
+  await expect(dica).toBeVisible();
+  await page.getByRole('heading', { name: 'Visão geral', exact: true }).hover();
+  await expect(dica).toBeHidden();
   // Medições do DOM real: não usar fixture de layout ou captura que simule o shell.
   for (const largura of [1440, 1280, 1279, 1101, 1100, 1024, 768, 767, 390, 320]) {
     await page.setViewportSize({ width: largura, height: 844 });
-    await inspecionarShell(page, usuario, largura < 1280 ? 80 : 280, largura < 1280 ? 56 : 75);
+    await inspecionarShell(page, usuario, largura < 1280 ? 80 : 280);
   }
 
   // Preferência manual da sessão prevalece sobre o breakpoint e não persiste.
   await page.setViewportSize({ width: 1440, height: 844 });
+  // Só agora gravar uma preferência, sem contaminar o ensaio dos padrões acima.
+  await acionador.hover();
+  await expect(dica).toBeVisible();
+  await acionador.click({ position: { x: 22, y: 42 } });
+  await expect(acionador).toHaveAttribute('aria-expanded', 'false');
+  await expect(acionador).toHaveAccessibleName('Expandir navegação');
+  await acionador.click({ position: { x: 22, y: 42 } });
+  await expect(acionador).toHaveAttribute('aria-expanded', 'true');
+  await expect(acionador).toHaveAccessibleName('Recolher navegação');
   await page.getByRole('button', { name: 'Recolher navegação', exact: true }).press('Enter');
-  await inspecionarShell(page, usuario, 80, 56);
+  await inspecionarShell(page, usuario, 80);
   await page.setViewportSize({ width: 1024, height: 844 });
   await page.getByRole('button', { name: 'Expandir navegação', exact: true }).press('Space');
-  await inspecionarShell(page, usuario, 280, 75);
+  await inspecionarShell(page, usuario, 280);
   await page.setViewportSize({ width: 768, height: 480 });
   await inspecionarMarca(page, true);
-  await inspecionarShell(page, usuario, 280, 75);
+  await inspecionarShell(page, usuario, 280);
   const alternador = page.getByRole('button', { name: 'Recolher navegação', exact: true });
   await alternador.focus();
   await page.keyboard.press('Space');
@@ -61,11 +82,11 @@ test('shell cadastral protege rotas, navega em desktop/mobile e exige reautentic
   await expect(page.locator('.corpo')).not.toHaveAttribute('inert');
   expect(await page.evaluate(() => document.body.style.overflow)).not.toBe('hidden');
   await page.setViewportSize({ width: 1440, height: 844 });
-  await inspecionarShell(page, usuario, 280, 75);
+  await inspecionarShell(page, usuario, 280);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const largura of [1024, 320]) {
     await page.setViewportSize({ width: largura, height: 480 });
-    await inspecionarShell(page, usuario, 280, 75);
+    await inspecionarShell(page, usuario, 280);
     expect(await page.locator('.shell').evaluate(elemento => getComputedStyle(elemento).transitionDuration)).toBe('0s');
   }
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -119,7 +140,7 @@ test('shell cadastral protege rotas, navega em desktop/mobile e exige reautentic
   await expect(page.getByRole('heading', { name: 'Preços e serviços', exact: true })).toBeVisible();
 });
 
-async function inspecionarShell(page: Page, usuario: string, lateralEsperada: number, barraEsperada: number): Promise<void> {
+async function inspecionarShell(page: Page, usuario: string, lateralEsperada: number): Promise<void> {
   const { width: largura, height: altura } = page.viewportSize()!;
   const mobile = largura < 768;
   const sidebar = page.locator('.sidebar');
@@ -137,24 +158,14 @@ async function inspecionarShell(page: Page, usuario: string, lateralEsperada: nu
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name: 'Fechar menu', exact: true })).toBeFocused();
   }
-  const lateral = mobile ? Math.min(320, largura - 40) : lateralEsperada;
-  const barra = mobile ? 71 : barraEsperada;
+  const lateral = mobile ? Math.min(280, largura * .9) : lateralEsperada;
+  const barra = 80;
   await expect.poll(async () => (await sidebar.boundingBox())?.width).toBe(lateral);
   await expect.poll(async () => (await page.locator('.barra').boundingBox())?.height).toBe(barra);
-  const logo = sidebar.locator('.logo');
   await inspecionarMarca(page, mobile || lateralEsperada === 280);
-  if (mobile || lateralEsperada === 280) {
-    await expect(logo).toBeVisible();
-    await expect(logo).toHaveAttribute('src', /\.svg$/);
-    await expect.poll(async () => (await logo.boundingBox())?.width).toBe(168);
-    await expect.poll(async () => (await logo.boundingBox())?.height).toBe(45);
-    await expect.poll(() => logo.evaluate(elemento => (elemento as HTMLImageElement).complete && (elemento as HTMLImageElement).naturalWidth > 0)).toBe(true);
-  } else {
-    await expect(logo).toBeHidden();
-    await expect(sidebar.locator('.marca-curta')).toBeVisible();
-  }
-  await expect(page.locator('.data-curta')).toHaveCSS('display', largura <= 1100 ? 'inline' : 'none');
-  await expect(page.locator('.data-extensa')).toHaveCSS('position', largura <= 1100 ? 'absolute' : 'static');
+  await expect(page.locator('.data-curta')).toBeVisible();
+  await expect(page.locator('.data-curta')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('header nav[aria-label="Contexto da página"]')).toHaveCount(1);
 
   const navegacao = sidebar.getByRole('navigation', { name: 'Navegação cadastral' });
   const configuracoes = navegacao.getByRole('button', { name: 'Configurações', exact: true });
@@ -180,7 +191,7 @@ async function inspecionarShell(page: Page, usuario: string, lateralEsperada: nu
     };
     return {
       sidebar: caixa('.sidebar'), barra: caixa('.barra'), marca: caixa('.marca'),
-      alternador: caixa('.alternador'), logo: caixa('.logo'), conta: caixa('.conta-botao'), avatar: caixa('.avatar'),
+      alternador: caixa('.barra .alternador'), conta: caixa('.conta-botao'), avatar: caixa('.avatar'),
       larguraDocumento: document.documentElement.scrollWidth, larguraJanela: window.innerWidth,
       navegacao: {
         altura: elemento.querySelector('nav')!.clientHeight,
@@ -189,7 +200,6 @@ async function inspecionarShell(page: Page, usuario: string, lateralEsperada: nu
       },
       headerPadding: getComputedStyle(elemento.querySelector('.barra')!).paddingInline,
       headerGap: getComputedStyle(elemento.querySelector('.barra-contexto')!).gap,
-      divisoria: caixa('.divisoria'),
       data: caixa('time'),
     };
   });
@@ -201,24 +211,16 @@ async function inspecionarShell(page: Page, usuario: string, lateralEsperada: nu
     description: JSON.stringify({ largura, altura, mobile, lateralEsperada: lateral, barraEsperada: barra, geometria }),
   });
   expect(geometria.larguraDocumento).toBeLessThanOrEqual(largura);
-  expect(geometria.avatar.width).toBe(28);
-  expect(geometria.avatar.height).toBe(28);
+  expect(geometria.avatar.width).toBe(36);
+  expect(geometria.avatar.height).toBe(36);
   expect(geometria.conta.height).toBe(44);
   expect(geometria.conta.width).toBeGreaterThanOrEqual(44);
   expect(geometria.conta.x + geometria.conta.width).toBeLessThanOrEqual(largura);
-  if (mobile) expect(geometria.conta.width).toBe(44);
-  expect(geometria.marca.height).toBe(mobile || lateral === 280 ? 56 : 84);
-  expect(geometria.navegacao.margem).toBe(!mobile && lateral === 280 ? '36px' : '16px');
-  expect(geometria.headerPadding).toBe(mobile ? '12px' : '24px');
-  expect(geometria.headerGap).toBe(mobile ? '8px' : '16px');
-  expect(geometria.divisoria.width).toBe(1);
-  expect(geometria.divisoria.height).toBe(24);
-  expect(geometria.data.x + geometria.data.width).toBeLessThan(geometria.divisoria.x);
-  expect(geometria.divisoria.x).toBeLessThan(geometria.conta.x);
-  if (!mobile && lateral === 280) {
-    expect(geometria.marca.y + geometria.marca.height - geometria.barra.height).toBe(1);
-    expect(geometria.alternador.x - geometria.logo.x - geometria.logo.width).toBeGreaterThan(0);
-  }
+  if (largura < 640) expect(geometria.conta.width).toBe(44);
+  expect(geometria.marca.height).toBe(mobile ? 112 : lateral === 280 ? 109 : 98);
+  expect(geometria.headerPadding).toBe(largura >= 1024 ? '36px' : '20px');
+  if (!mobile) expect(geometria.alternador.width).toBe(44);
+  expect(geometria.data.x + geometria.data.width).toBeLessThanOrEqual(largura);
   if (altura === 480) expect(geometria.navegacao.conteudo).toBeGreaterThan(geometria.navegacao.altura);
   const nomeCaptura = `shell-${largura}x${altura}-${mobile ? 'drawer-aberto' : `lateral-${lateral}`}`;
   if (([1440, 1024, 390].includes(largura) || (largura === 320 && altura === 480))
@@ -252,40 +254,28 @@ async function conferirMetadados(page: Page): Promise<void> {
   await expect(page).toHaveTitle('Vértice');
   const favicon = page.locator('link[rel="icon"]');
   await expect(favicon).toHaveCount(1);
-  await expect(favicon).toHaveAttribute('href', '/favicon-vertice.svg');
-  await expect(favicon).toHaveAttribute('type', 'image/svg+xml');
-  const resposta = await page.request.get('/favicon-vertice.svg');
+  await expect(favicon).toHaveAttribute('href', '/favicon.png');
+  await expect(favicon).toHaveAttribute('type', 'image/png');
+  const resposta = await page.request.get('/favicon.png');
   expect(resposta.ok()).toBe(true);
-  expect(resposta.headers()['content-type']).toContain('image/svg+xml');
+  expect(resposta.headers()['content-type']).toContain('image/png');
   // Decodificação do recurso, não prova de pintura da aba na interface do navegador.
   expect(await page.evaluate(async () => {
     const imagem = new Image();
     imagem.src = document.querySelector<HTMLLinkElement>('link[rel="icon"]')!.href;
     await imagem.decode();
     return [imagem.naturalWidth, imagem.naturalHeight];
-  })).toEqual([34, 34]);
+  })).toEqual([96, 96]);
 }
 
 async function inspecionarMarca(page: Page, expandida: boolean): Promise<void> {
   await conferirMetadados(page);
   const sidebar = page.locator('.sidebar');
-  const logo = sidebar.locator('.logo');
-  const simbolo = sidebar.locator('.marca-curta');
-  const visivel = expandida ? logo : simbolo;
-  await expect(expandida ? simbolo : logo).toBeHidden();
-  await expect(visivel).toBeVisible();
-  await expect(visivel).toHaveAccessibleName('Vértice — Gestão de locadoras');
-  await expect(visivel).toHaveAttribute('src', expandida ? '/logo-vertice.svg' : '/favicon-vertice.svg');
-  await expect.poll(() => visivel.evaluate(el => [el.getBoundingClientRect().width, el.getBoundingClientRect().height]))
-    .toEqual(expandida ? [168, 45] : [32, 32]);
-  expect(await visivel.evaluate(async el => {
-    const imagem = el as HTMLImageElement;
-    await imagem.decode();
-    return { natural: [imagem.naturalWidth, imagem.naturalHeight], tab: imagem.tabIndex, acao: !!imagem.closest('a,button') };
-  })).toEqual({ natural: expandida ? [168, 45] : [34, 34], tab: -1, acao: false });
-  await expect(sidebar.getByText('Gestão de locadoras', { exact: true })).toHaveCount(0);
-  await expect(sidebar.getByText('vé', { exact: true })).toHaveCount(0);
-  await expect(sidebar.getByRole('img', { name: 'Vértice — Gestão de locadoras', exact: true })).toHaveCount(1);
+  const logo = sidebar.getByRole('img', { name: 'Vértice — Gestão de locadoras', exact: true });
+  await expect(logo).toBeVisible();
+  await expect(logo.locator('svg')).toHaveAttribute('viewBox', '0 0 32 34');
+  await expect(logo).toHaveText(expandida ? 'vértice.' : '');
+  expect(await logo.evaluate(el => el.tabIndex === -1 && !el.closest('a,button'))).toBe(true);
 }
 
 async function entrar(page: Page, usuario: string): Promise<void> {

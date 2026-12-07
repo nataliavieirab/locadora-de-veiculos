@@ -24,7 +24,7 @@
           <button id="selecionar-foto" type="button" class="rounded-lg border border-stone-400 px-3 py-2 disabled:opacity-50" [disabled]="impedido()" [attr.aria-invalid]="!!erro()" [attr.aria-describedby]="erro() ? 'ajuda-foto erro-arquivo-foto' : 'ajuda-foto'" (click)="selecao.click()">{{ recurso()?.dados?.foto ? 'Selecionar outra imagem' : 'Selecionar imagem' }}</button>
         }
         @if (arquivo()) {
-          @if (!novo()) { <button id="enviar-foto" type="button" class="rounded-lg bg-blue-900 px-3 py-2 text-white disabled:opacity-50" [disabled]="impedido()" (click)="alterar()">{{ recurso()?.dados?.foto ? 'Substituir foto' : 'Enviar foto' }}</button> }
+          @if (!novo()) { <button id="enviar-foto" type="button" class="botao botao-primario" [disabled]="impedido()" (click)="alterar()">{{ recurso()?.dados?.foto ? 'Substituir foto' : 'Enviar foto' }}</button> }
           <button type="button" class="rounded-lg border border-stone-400 px-3 py-2 disabled:opacity-50" [disabled]="enviando() || salvando()" (click)="descartar()">Descartar seleção</button>
         }
         @if (recurso()?.dados?.foto && !sessaoNegada()) {

@@ -99,12 +99,12 @@ describe('PessoasComponent', () => {
 
   function conferirContexto(aba: string, titulo: string): void {
     expect(tela.querySelector('h1')?.textContent).toBe(titulo);
-    expect(tela.querySelector('.breadcrumb span')?.textContent).toBe(titulo);
+    expect(tela.querySelector('header .contexto-destino')?.textContent).toBe(`Cadastros / ${titulo}`);
     expect(tela.querySelector(`#aba-${aba}`)?.getAttribute('aria-selected')).toBe('true');
     expect(tela.querySelectorAll('[role="tab"][aria-selected="true"]')).toHaveLength(1);
     expect(tela.querySelector(`#aba-${aba}`)?.getAttribute('tabindex')).toBe('0');
     expect(tela.querySelector(`#painel-${aba}`)?.hasAttribute('hidden')).toBe(false);
-    expect(tela.querySelector('.cabecalho-titulo svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(tela.querySelector('main .icone-titulo')).toBeNull();
   }
 
   it('mantém h1 e breadcrumb na aba padrão, inclusive query inválida e ausente', async () => {

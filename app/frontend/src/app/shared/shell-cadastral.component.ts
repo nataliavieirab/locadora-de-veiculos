@@ -1,13 +1,15 @@
 import { Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { LucideDynamicIcon, LucideLayoutGrid, LucideRotateCcw, LucideHistory, LucideCarFront, LucideLayers, LucideUsers, LucideContactRound, LucideFileText, LucideSettings, LucideChevronLeft, LucideChevronDown, LucideMenu, LucideX, LucideLogOut } from '@lucide/angular';
+import { LucideDynamicIcon, LucideLayoutGrid, LucideRotateCcw, LucideHistory, LucideCarFront, LucideLayers, LucideUsers, LucideContactRound, LucideFileText, LucideSettings, LucideChevronDown, LucideMenu, LucideX, LucideLogOut } from '@lucide/angular';
 import { MemoriaSessao } from '../core/memoria-sessao';
 import { SessaoService } from '../core/sessao.service';
+import { AlternadorTemaComponent } from './alternador-tema.component';
+import { MarcaVerticeComponent } from './marca-vertice.component';
 
 @Component({
   selector: 'app-shell-cadastral',
-  imports: [RouterLink, LucideDynamicIcon],
+  imports: [RouterLink, LucideDynamicIcon, AlternadorTemaComponent, MarcaVerticeComponent],
   templateUrl: './shell-cadastral.component.html',
   host: {
     '(document:keydown)': 'tecla($event)',
@@ -20,6 +22,7 @@ import { SessaoService } from '../core/sessao.service';
 export class ShellCadastralComponent {
   readonly conteudoId = input.required<string>();
   readonly contexto = input<string | null>(null);
+  readonly destino = input('Visão geral');
   readonly podeEncerrarSessao = input<() => boolean>(() => true);
   protected readonly memoria = inject(MemoriaSessao);
   private readonly roteador = inject(Router);
@@ -44,10 +47,10 @@ export class ShellCadastralComponent {
   protected readonly encerrando = signal(false);
   protected readonly impedimento = signal<string | null>(null);
   protected readonly url = signal(this.roteador.url);
-  protected readonly dica = signal<{ texto: string; x: number; y: number } | null>(null);
-  protected readonly configPosicao = signal({ x: 88, y: 8 });
+  protected readonly dica = signal<{ texto: string; x: number; y: number; abaixo: boolean } | null>(null);
+  protected readonly configPosicao = signal({ x: 92, y: 8 });
   protected readonly agora = signal(new Date());
-  protected readonly icones = { configuracoes: LucideSettings, esquerda: LucideChevronLeft, baixo: LucideChevronDown, menu: LucideMenu, fechar: LucideX, sair: LucideLogOut };
+  protected readonly icones = { configuracoes: LucideSettings, baixo: LucideChevronDown, menu: LucideMenu, fechar: LucideX, sair: LucideLogOut };
   protected readonly grupos = [
     { nome: 'Operação', destinos: [
       { chave: 'painel', rota: '/painel', nome: 'Visão geral', query: {}, icone: LucideLayoutGrid },
@@ -72,7 +75,7 @@ export class ShellCadastralComponent {
   });
   protected readonly ativo = computed(() => {
     const arvore = this.roteador.parseUrl(this.url());
-    const caminho = this.url().split('?')[0];
+    const caminho = this.url().split(/[?#]/u, 1)[0];
     const contexto = this.contexto();
     if (caminho.startsWith('/veiculos')) return 'veiculos';
     if (caminho === '/grupos-planos') return contexto ?? (arvore.queryParams['aba'] === 'planos' ? 'planos' : 'grupos');
@@ -97,6 +100,21 @@ export class ShellCadastralComponent {
 
   constructor() {
     const destruir = inject(DestroyRef);
+    let relogio: ReturnType<typeof window.setTimeout>;
+    const atualizarData = () => this.agora.set(new Date());
+    const agendarData = () => {
+      atualizarData();
+      // Alinha ao próximo minuto, incluindo a virada do dia em São Paulo.
+      relogio = window.setTimeout(agendarData, 60_000 - Date.now() % 60_000);
+    };
+    agendarData();
+    window.addEventListener('focus', atualizarData);
+    document.addEventListener('visibilitychange', atualizarData);
+    destruir.onDestroy(() => {
+      window.clearTimeout(relogio);
+      window.removeEventListener('focus', atualizarData);
+      document.removeEventListener('visibilitychange', atualizarData);
+    });
     this.roteador.events.pipe(takeUntilDestroyed()).subscribe(evento => {
       if (evento instanceof NavigationEnd) {
         this.url.set(evento.urlAfterRedirects);
@@ -139,7 +157,16 @@ export class ShellCadastralComponent {
     this.ocultarDica();
   }
 
+  protected saltar(evento: Event): void {
+    const destino = document.getElementById(this.conteudoId());
+    if (!destino) return;
+    evento.preventDefault();
+    destino.focus();
+    destino.scrollIntoView?.();
+  }
+
   protected abrirDrawer(): void {
+    if (this.drawer()) return;
     this.contaAberta.set(false);
     this.configAberta.set(this.configAtiva());
     this.drawer.set(true);
@@ -174,6 +201,7 @@ export class ShellCadastralComponent {
     const foco = document.activeElement === document.body ? this.ultimoFoco : document.activeElement;
     const naLateral = this.lateral()?.nativeElement.contains(foco);
     const noAbrir = foco === this.abrir()?.nativeElement;
+    const noAlternador = foco === this.alternador()?.nativeElement;
     this.largura.set(window.innerWidth);
     this.ocultarDica();
     if (eraMobile !== this.mobile()) {
@@ -181,7 +209,7 @@ export class ShellCadastralComponent {
       this.contaAberta.set(false);
       this.configAberta.set(false);
       afterNextRender(() => {
-        if (this.mobile() && naLateral) this.abrir()?.nativeElement.focus();
+        if (this.mobile() && (naLateral || noAlternador)) this.abrir()?.nativeElement.focus();
         else if (!this.mobile() && (noAbrir || naLateral)) this.alternador()?.nativeElement.focus();
       }, { injector: this.injetor });
     } else if (this.configAberta()) this.posicionarConfiguracoes();
@@ -201,17 +229,25 @@ export class ShellCadastralComponent {
     this.contaAberta.set(false);
     this.configAberta.set(focar || !this.configAberta());
     this.ocultarDica();
-    this.posicionarConfiguracoes();
-    if (focar) {
+    if (this.configAberta()) {
       afterNextRender(() => {
-        if (this.configAberta()) this.configLinks()?.nativeElement.querySelector<HTMLElement>('a')?.focus();
+        if (!this.configAberta()) return;
+        this.posicionarConfiguracoes();
+        if (focar) this.configLinks()?.nativeElement.querySelector<HTMLElement>('a')?.focus();
       }, { injector: this.injetor });
     }
   }
 
   private posicionarConfiguracoes(): void {
+    if (this.expandida()) return;
     const caixa = this.configBotao()?.nativeElement.getBoundingClientRect();
-    if (caixa) this.configPosicao.set({ x: Math.max(8, Math.min(caixa.right + 12, window.innerWidth - 232)), y: Math.max(8, Math.min(caixa.top, window.innerHeight - 114)) });
+    const lateral = this.lateral()?.nativeElement.getBoundingClientRect();
+    const painel = this.configLinks()?.nativeElement;
+    if (!caixa || !lateral || !painel) return;
+    this.configPosicao.set({
+      x: Math.max(8, Math.min(lateral.right + 12, window.innerWidth - painel.offsetWidth - 8)),
+      y: Math.max(8, Math.min(caixa.top, window.innerHeight - painel.offsetHeight - 8)),
+    });
   }
 
   private revelarConfiguracao(): void {
@@ -277,12 +313,25 @@ export class ShellCadastralComponent {
     this.ocultarDica();
     this.origemDica = evento.currentTarget as HTMLElement;
     this.origemDica.setAttribute('aria-describedby', 'dica-navegacao');
-    this.dica.set({ texto, x: Math.max(8, Math.min(caixa.right + 12, window.innerWidth - 228)), y: Math.max(8, Math.min(caixa.top, window.innerHeight - 60)) });
+    this.dica.set({
+      texto,
+      abaixo: sempre,
+      x: Math.max(8, Math.min(sempre ? caixa.left : caixa.right + 12, window.innerWidth - 228)),
+      y: Math.max(8, Math.min(sempre ? caixa.bottom + 8 : caixa.top, window.innerHeight - 60)),
+    });
   }
 
   protected ocultarDica(): void {
     this.origemDica?.removeAttribute('aria-describedby');
     this.origemDica = null;
     this.dica.set(null);
+  }
+
+  protected sairDaDica(evento: MouseEvent): void {
+    const destino = evento.relatedTarget;
+    const dica = this.elemento.nativeElement.querySelector('#dica-navegacao');
+    if (destino instanceof Node && (dica?.contains(destino) || this.origemDica?.contains(destino))) return;
+    if (this.origemDica === document.activeElement) return;
+    this.ocultarDica();
   }
 }

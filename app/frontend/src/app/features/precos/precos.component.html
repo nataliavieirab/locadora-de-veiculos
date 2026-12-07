@@ -1,10 +1,11 @@
-<app-shell-cadastral conteudoId="conteudo-precos" [contexto]="aba()">
+<app-shell-cadastral conteudoId="conteudo-precos" [contexto]="aba()"
+  [destino]="'Preços e serviços / ' + (aba() === 'taxas' ? 'Taxas e serviços' : aba() === 'seguros' ? 'Seguros' : 'Combustíveis')">
     <main id="conteudo-precos" tabindex="-1" class="modulo-conteudo">
       <header class="cabecalho-pagina">
-        <p class="breadcrumb">Preços e serviços / {{ aba() === 'taxas' ? 'Taxas e serviços' : aba() === 'seguros' ? 'Seguros' : 'Combustíveis' }}</p>
         <div class="cabecalho-linha">
         <div class="cabecalho-identidade">
-          <div class="cabecalho-titulo"><svg lucideBadgeDollarSign class="icone icone-titulo" aria-hidden="true"></svg><h1 id="titulo-precos" tabindex="-1">Preços e serviços</h1></div>
+          <p class="cabecalho-editorial">Organização da operação</p>
+          <h1 id="titulo-precos" tabindex="-1">Preços e serviços</h1>
           <p class="cabecalho-descricao">Defina os valores usados nas novas contratações e futuras devoluções.</p>
         </div>
         @if (aba() === 'taxas') {
@@ -17,8 +18,6 @@
         @for (item of abas; track item) {
           <button type="button" role="tab" [id]="'aba-' + item" [attr.aria-controls]="'painel-' + item"
             [attr.aria-selected]="aba() === item" [attr.tabindex]="aba() === item ? 0 : -1"
-            class="border-b-2 border-transparent px-4 py-3 font-semibold text-stone-600"
-            [class.border-blue-900]="aba() === item" [class.text-blue-900]="aba() === item"
             (click)="mudarAba(item)" (keydown)="teclaAba($event)">{{ item === 'taxas' ? 'Taxas e serviços' : item === 'seguros' ? 'Seguros' : 'Combustíveis' }}</button>
         }
       </div>
@@ -37,7 +36,9 @@
               <button type="button" class="mt-5 rounded-lg bg-blue-900 px-5 py-3 font-semibold text-white" (click)="abrirTaxa()">Cadastrar taxa ou serviço</button>
             </section>
           } @else {
-            <div class="tabela-rolavel" role="region" tabindex="0" aria-label="Tabela de taxas e serviços, com rolagem horizontal">
+             <section class="modulo-listagem" aria-labelledby="taxas-cadastradas">
+               <h2 id="taxas-cadastradas">Taxas e serviços cadastrados</h2>
+             <div class="tabela-rolavel" role="region" tabindex="0" aria-label="Tabela de taxas e serviços, com rolagem horizontal">
               <table class="w-full min-w-2xl border-collapse text-left text-sm">
                 <caption class="sr-only">Taxas e serviços ativos da empresa</caption>
                 <thead class="bg-stone-50 text-xs text-stone-600 uppercase"><tr>
@@ -49,7 +50,7 @@
                     <tr class="border-t border-stone-200">
                       <td class="max-w-40 break-all p-4 font-mono text-xs text-stone-600">{{ taxa.id }}</td>
                       <td class="p-4 font-semibold">{{ taxa.nome }}</td><td class="p-4 font-semibold tabular-nums">{{ taxa.preco | moedaBrl }}</td>
-                      <td class="p-4">{{ taxa.modalidade === 'Fixa' ? 'Fixa' : 'Diária' }}</td>
+                       <td class="p-4"><span class="selo" [class.selo-neutro]="taxa.modalidade !== 'Fixa'">{{ taxa.modalidade === 'Fixa' ? 'Fixa' : 'Diária' }}</span></td>
                       <td class="p-4"><div class="acoes-tabela acoes-tabela-sem-quebra">
                         <button type="button" class="acao-editar" [attr.aria-label]="'Editar ' + taxa.nome" (click)="abrirTaxa(taxa)"><svg lucidePencil class="icone icone-acao" aria-hidden="true"></svg>Editar</button>
                         <button type="button" class="acao-excluir" [attr.aria-label]="'Excluir ' + taxa.nome" (click)="excluir(taxa)"><svg lucideTrash2 class="icone icone-acao" aria-hidden="true"></svg>Excluir</button>
@@ -58,7 +59,8 @@
                   }
                 </tbody>
               </table>
-            </div>
+             </div>
+             </section>
           }
           @if (pagina().total > pagina().pageSize) {
             <nav aria-label="Paginação das taxas" class="mt-6 flex items-center justify-between">
@@ -69,14 +71,14 @@
           }
         </section>
         <section id="painel-seguros" role="tabpanel" aria-labelledby="aba-seguros" class="mt-5" [hidden]="aba() !== 'seguros'">
-          <p class="mb-5 rounded-lg border border-blue-200 bg-blue-50 p-4 text-blue-950">Alterações valem para novas contratações. Os preços já contratados permanecem preservados.</p>
+           <p class="aviso mb-5">Alterações valem para novas contratações. Os preços já contratados permanecem preservados.</p>
           <app-resumo-erro identificador="erro-seguros" [mensagem]="erroSeguros()" />
           <form id="formulario-seguros" [formRoot]="formularioSeguros" novalidate class="seguros-formulario">
             @for (tipo of tiposSeguro; track tipo) {
               <app-campo-texto [identificador]="'seguro-' + tipo" [rotulo]="rotulosSeguro[tipo] + ' · por dia'" [campo]="formularioSeguros[tipo]"
                 modoEntrada="decimal" ajuda="Preço em reais. Vazio mantém o seguro não configurado; zero é um preço explícito." />
             }
-            <button type="submit" [disabled]="formularioSeguros().submitting()" class="botao botao-primario">Salvar seguros</button>
+             <button type="submit" [disabled]="formularioSeguros().submitting()" class="botao botao-primario"><svg lucideCheck [size]="16" aria-hidden="true"></svg>Salvar seguros</button>
           </form>
           <div class="configuracoes-grade">
             @for (tipo of tiposSeguro; track tipo) {
@@ -91,7 +93,7 @@
           </div>
         </section>
         <section id="painel-combustiveis" role="tabpanel" aria-labelledby="aba-combustiveis" class="mt-5" [hidden]="aba() !== 'combustiveis'">
-          <p class="mb-5 rounded-lg border border-blue-200 bg-blue-50 p-4 text-blue-950">Cada alteração cria uma nova vigência no horário do servidor. Versões anteriores não são editadas.</p>
+           <p class="aviso mb-5">Cada alteração cria uma nova vigência no horário do servidor. Versões anteriores não são editadas.</p>
           <div class="configuracoes-grade">
             @for (combustivel of combustiveis(); track combustivel.tipo) {
               <article class="card-entidade combustivel-card" [class.card-nao-configurado]="!combustivel.configurado" [attr.aria-label]="rotulosCombustivel[combustivel.tipo]">
@@ -113,7 +115,12 @@
                 <footer class="card-rodape">
                   <button type="button" class="botao card-acao-rodape" [class.card-primeira-configuracao]="!combustivel.configurado"
                     [attr.aria-label]="(combustivel.configurado ? 'Definir novo preço · ' : 'Definir primeiro preço · ') + rotulosCombustivel[combustivel.tipo]"
-                    (click)="abrirCombustivel(combustivel.tipo)">{{ combustivel.configurado ? 'Definir novo preço' : 'Definir primeiro preço' }}<svg lucideArrowRight class="icone icone-acao" aria-hidden="true"></svg></button>
+                     (click)="abrirCombustivel(combustivel.tipo)">
+                     @if (combustivel.configurado) { <svg lucidePencil [size]="18" aria-hidden="true"></svg> }
+                     @else { <svg lucidePlus [size]="18" aria-hidden="true"></svg> }
+                     {{ combustivel.configurado ? 'Definir novo preço' : 'Definir primeiro preço' }}
+                     <svg lucideArrowRight class="icone icone-acao" aria-hidden="true"></svg>
+                   </button>
                 </footer>
               </article>
             }

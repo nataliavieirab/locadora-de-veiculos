@@ -48,6 +48,7 @@ describe('ShellCadastralComponent', () => {
 
   afterEach(() => {
     fixture.destroy();
+    vi.useRealTimers();
     http.verify();
     document.body.replaceChildren();
     document.body.style.overflow = '';
@@ -63,30 +64,21 @@ describe('ShellCadastralComponent', () => {
       '/veiculos', '/grupos-planos?aba=grupos', '/clientes?aba=clientes',
       '/clientes?aba=condutores', '/grupos-planos?aba=planos', '/precos-servicos?aba=taxas',
       '/precos-servicos?aba=seguros', '/precos-servicos?aba=combustiveis']);
-    expect(tela.querySelector('.logo')?.getAttribute('src')).toBe('/logo-vertice.svg');
-    expect(tela.querySelector('.logo')?.getAttribute('width')).toBe('168');
-    expect(tela.querySelector('.logo')?.getAttribute('height')).toBe('45');
-    expect(tela.querySelector('header .alternador')).toBeNull();
+    expect(tela.querySelector('header .alternador')).not.toBeNull();
+    expect(tela.querySelectorAll('.breadcrumb')).toHaveLength(1);
+    expect(tela.querySelector('header .contexto-destino')?.textContent).toBe('Visão geral');
     http.expectNone(() => true);
   });
 
-  it.each([1440, 768, 767, 390, 320])('mantém imagens da marca sem ação/foco e sem monograma textual em %i px', async (valor) => {
+  it.each([1440, 768, 767, 390, 320])('mantém marca vetorial sem ação/foco em %i px', async (valor) => {
     await largura(valor);
     if (valor < 768) { botao('Abrir menu').click(); await estabilizar(); }
-    const logo = tela.querySelector<HTMLImageElement>('.logo')!;
-    const simbolo = tela.querySelector<HTMLImageElement>('.marca-curta')!;
-    expect(logo.getAttribute('src')).toBe('/logo-vertice.svg');
-    expect([logo.width, logo.height]).toEqual([168, 45]);
-    expect(simbolo.getAttribute('src')).toBe('/favicon-vertice.svg');
-    expect([simbolo.width, simbolo.height]).toEqual([32, 32]);
-    for (const imagem of [logo, simbolo]) {
-      expect(imagem.alt).toBe('Vértice — Gestão de locadoras');
-      expect(imagem.tabIndex).toBe(-1);
-      expect(imagem.closest('a,button')).toBeNull();
-    }
-    expect(tela.querySelector('.marca')?.textContent).not.toContain('vé');
-    expect(tela.querySelector('.marca')?.textContent).not.toContain('Gestão de locadoras');
-    // Visibilidade/dimensões renderizadas são verificadas no navegador real.
+    const logo = tela.querySelector<HTMLElement>('.sidebar [role="img"]')!;
+    expect(logo.getAttribute('aria-label')).toBe('Vértice — Gestão de locadoras');
+    expect(logo.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 32 34');
+    expect(logo.tabIndex).toBe(-1);
+    expect(logo.closest('a,button')).toBeNull();
+    expect(logo.textContent?.trim()).toBe(valor >= 1280 || valor < 768 ? 'vértice.' : '');
   });
 
   it('aplica padrões por faixa e mantém escolha manual entre rotas sem recriar botão ou apagar estado', async () => {
@@ -124,6 +116,24 @@ describe('ShellCadastralComponent', () => {
     await estabilizar();
     expect(tela.querySelector('[role="tooltip"]')).toBeNull();
     expect(document.activeElement).toBe(link);
+  });
+
+  it('permite atravessar do trilho à dica e voltar sem ocultá-la', async () => {
+    await largura(1024);
+    const link = tela.querySelector<HTMLElement>('a[href="/veiculos"]')!;
+    link.dispatchEvent(new MouseEvent('mouseenter'));
+    await estabilizar();
+    const dica = tela.querySelector<HTMLElement>('[role="tooltip"]')!;
+    link.dispatchEvent(new MouseEvent('mouseleave', { relatedTarget: dica }));
+    await estabilizar();
+    expect(tela.querySelector('[role="tooltip"]')).toBe(dica);
+    dica.dispatchEvent(new MouseEvent('mouseleave', { relatedTarget: link }));
+    await estabilizar();
+    expect(tela.querySelector('[role="tooltip"]')).toBe(dica);
+    link.dispatchEvent(new MouseEvent('mouseleave', { relatedTarget: document.body }));
+    await estabilizar();
+    expect(tela.querySelector('[role="tooltip"]')).toBeNull();
+    expect(link.hasAttribute('aria-describedby')).toBe(false);
   });
 
   it('abre drawer com foco, contém Tab/Shift+Tab e fecha por Escape/backdrop/destino limpando bloqueios', async () => {
@@ -210,6 +220,19 @@ describe('ShellCadastralComponent', () => {
     expect(tela.textContent).not.toContain('natalia');
   });
 
+  it('mantém o nome completo da conta e o destino contextual no header', async () => {
+    const username = 'administracao'.repeat(16);
+    memoria.username.set(username);
+    fixture.componentRef.setInput('destino', 'Cadastros / Veículos / FIC1A01');
+    await estabilizar();
+    expect(tela.querySelector('header .contexto-destino')?.textContent).toBe('Cadastros / Veículos / FIC1A01');
+    const conta = botao(`${username}, Administrador`);
+    conta.click();
+    await estabilizar();
+    expect(tela.querySelector('#conta-dropdown strong')?.textContent).toBe(username);
+    expect(tela.querySelector('#conta-dropdown p')?.textContent).toBe('Administrador');
+  });
+
   it('mantém seleção única por contexto/query, inclusive Vínculos no contexto de Clientes', async () => {
     for (const [url, contexto, destino] of [
       ['/alugueis', null, 'Locações'],
@@ -234,11 +257,11 @@ describe('ShellCadastralComponent', () => {
   });
 
   it('usa dia civil de São Paulo com datetime coerente e leitura extensa única', async () => {
+    fixture.destroy();
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-11-29T01:30:00Z'));
     window.dispatchEvent(new Event('resize'));
     // Uma nova instância representa a abertura da rota nesse instante.
-    fixture.destroy();
     fixture = TestBed.createComponent(ShellCadastralComponent);
     fixture.componentRef.setInput('conteudoId', 'conteudo-teste');
     tela = fixture.nativeElement;
@@ -248,7 +271,43 @@ describe('ShellCadastralComponent', () => {
     expect(tela.querySelector('.data-extensa')?.textContent).toContain('28 de novembro de 2026');
     expect(tela.querySelector('.data-curta')?.getAttribute('aria-hidden')).toBe('true');
     http.expectNone(() => true);
-    vi.useRealTimers();
+  });
+
+  it('atualiza o dia sem navegar e ao retornar à aba, descartando relógio e listeners', () => {
+    fixture.destroy();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-08T02:59:59.500Z'));
+    fixture = TestBed.createComponent(ShellCadastralComponent);
+    fixture.componentRef.setInput('conteudoId', 'conteudo-teste');
+    tela = fixture.nativeElement;
+    document.body.appendChild(tela);
+    fixture.detectChanges();
+    const alternador = botao('Recolher navegação');
+    alternador.focus();
+    expect(tela.querySelector('time')?.getAttribute('datetime')).toBe('2026-12-07');
+    vi.advanceTimersByTime(500);
+    fixture.detectChanges();
+    expect(tela.querySelector('time')?.getAttribute('datetime')).toBe('2026-12-08');
+    expect(document.activeElement).toBe(alternador);
+    expect(botao('Recolher navegação')).toBe(alternador);
+
+    vi.setSystemTime(new Date('2026-12-10T12:00:00Z'));
+    document.dispatchEvent(new Event('visibilitychange'));
+    fixture.detectChanges();
+    expect(tela.querySelector('time')?.getAttribute('datetime')).toBe('2026-12-10');
+    vi.setSystemTime(new Date('2026-12-11T12:00:00Z'));
+    window.dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    expect(tela.querySelector('time')?.getAttribute('datetime')).toBe('2026-12-11');
+    http.expectNone(() => true);
+
+    const cancelar = vi.spyOn(window, 'clearTimeout');
+    const removerJanela = vi.spyOn(window, 'removeEventListener');
+    const removerDocumento = vi.spyOn(document, 'removeEventListener');
+    fixture.destroy();
+    expect(cancelar).toHaveBeenCalled();
+    expect(removerJanela).toHaveBeenCalledWith('focus', expect.any(Function));
+    expect(removerDocumento).toHaveBeenCalledWith('visibilitychange', expect.any(Function));
   });
 
   it('bloqueia logout antes do serviço preservando memória; liberação exige nova ação explícita', async () => {

@@ -4,7 +4,11 @@ import { protegerContratacao } from './features/locacoes/proteger-contratacao.gu
 import { protegerDevolucao } from './features/locacoes/proteger-devolucao.guard';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'painel' },
+  {
+    path: '',
+    pathMatch: 'full',
+    loadComponent: () => import('./features/home/home.component').then((modulo) => modulo.HomeComponent),
+  },
   {
     path: 'entrar',
     loadComponent: () => import('./features/acesso/login.component').then((modulo) => modulo.LoginComponent),

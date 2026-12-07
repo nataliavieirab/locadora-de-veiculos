@@ -7,20 +7,33 @@
 
 /* Adaptadores dos utilitários existentes; composição das páginas fica nos seus blocos. */
 @theme inline {
-  --font-sans: 'Manrope', system-ui, sans-serif;
-  --color-blue-900: var(--floresta);
+  --font-sans: var(--fonte-ui);
+  --color-blue-900: var(--lima);
   --color-blue-950: var(--floresta);
   --color-blue-50: var(--salvia);
   --color-stone-950: var(--floresta);
   --color-stone-900: var(--floresta);
+  --color-stone-800: var(--tinta);
+  --color-stone-700: var(--apoio);
   --color-stone-600: var(--apoio-forte);
-  --color-stone-400: var(--borda);
+  --color-stone-400: var(--borda-controle);
   --color-stone-300: var(--borda);
   --color-stone-200: var(--divisoria);
   --color-stone-100: var(--papel);
   --color-stone-50: var(--papel);
+  --color-white: var(--superficie);
+  --color-blue-800: var(--acento-borda);
+  --color-blue-200: var(--acento-borda);
+  --color-green-950: var(--acento);
+  --color-green-800: var(--acento-borda);
+  --color-green-600: var(--acento-borda);
+  --color-green-50: var(--acento-suave);
+  --color-amber-950: var(--alerta);
+  --color-amber-700: var(--alerta);
+  --color-amber-50: var(--alerta-fundo);
   --color-red-950: var(--erro);
   --color-red-900: var(--erro);
   --color-red-800: var(--erro);
   --color-red-50: var(--erro-fundo);
+  --color-red-400: var(--erro);
 }

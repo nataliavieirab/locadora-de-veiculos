@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { LucideArrowLeft, LucideCarFront } from '@lucide/angular';
+import { LucideArrowLeft } from '@lucide/angular';
 import { MemoriaSessao } from '../../core/memoria-sessao';
 import { problemaCadastro } from '../../shared/erro-cadastro';
 import { ShellCadastralComponent } from '../../shared/shell-cadastral.component';
@@ -10,7 +10,7 @@ import { Veiculo, VeiculosService } from './veiculos.service';
 
 @Component({
   selector: 'app-veiculo-detalhe',
-  imports: [RouterLink, ShellCadastralComponent, LucideCarFront, LucideArrowLeft],
+  imports: [RouterLink, ShellCadastralComponent, LucideArrowLeft],
   templateUrl: './veiculo-detalhe.component.html',
 })
 export class VeiculoDetalheComponent {

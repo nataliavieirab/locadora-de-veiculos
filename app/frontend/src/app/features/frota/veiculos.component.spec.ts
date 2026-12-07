@@ -327,7 +327,7 @@ describe('VeiculosComponent', () => {
     tela.querySelector<HTMLInputElement>('#somente-disponiveis')!.click();
     await estabilizar();
     expect(tela.textContent).toContain('Carregando frota');
-    expect(tela.querySelector('.icone-titulo')).not.toBeNull();
+    expect(tela.querySelector('main .icone-titulo')).toBeNull();
     resolver(pagina([]));
     await estabilizar();
     expect(tela.textContent).toContain('Não há veículos disponíveis no contexto selecionado.');

@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { LucideBadgeDollarSign, LucideShieldCheck, LucideFuel, LucideArrowRight, LucidePencil, LucideTrash2, LucidePlus, LucideX } from '@lucide/angular';
+import { LucideCheck, LucideShieldCheck, LucideFuel, LucideArrowRight, LucidePencil, LucideTrash2, LucidePlus, LucideX } from '@lucide/angular';
 import { Component, computed, DestroyRef, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -21,7 +21,7 @@ const taxaVazia = (): DadosTaxa => ({ nome: '', preco: '', modalidade: 'Fixa' })
 @Component({
   selector: 'app-precos',
   imports: [DatePipe, FormRoot, FormField, ShellCadastralComponent, CampoTextoComponent, MoedaBrlPipe, ResumoErroComponent,
-    LucideBadgeDollarSign, LucideShieldCheck, LucideFuel, LucideArrowRight, LucidePencil, LucideTrash2, LucidePlus, LucideX],
+    LucideCheck, LucideShieldCheck, LucideFuel, LucideArrowRight, LucidePencil, LucideTrash2, LucidePlus, LucideX],
   templateUrl: './precos.component.html',
 })
 export class PrecosComponent implements OnInit {

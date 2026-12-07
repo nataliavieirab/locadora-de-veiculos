@@ -16,7 +16,7 @@ import { AlugueisService, ContratoAluguel } from './alugueis.service';
 import { EntradaConclusaoDevolucao, EntradaDevolucao, PreviaDevolucao, ResultadoDevolucao } from './devolucao.contratos';
 import { ApuracaoDevolucaoComponent } from './apuracao-devolucao.component';
 import { SessaoService } from '../../core/sessao.service';
-import { LucideRotateCcw, LucideArrowLeft, LucideX } from '@lucide/angular';
+import { LucideArrowLeft, LucideX } from '@lucide/angular';
 
 interface ModeloDevolucao { retornoLocal: string; hodometroFinal: string; litrosRestantes: string }
 
@@ -31,7 +31,7 @@ function milesimos(texto: string): bigint | null {
 @Component({
   selector: 'app-devolucao-locacao',
   imports: [ShellCadastralComponent, RouterLink, FormField, MoedaBrlPipe, ResumoErroComponent, ApuracaoDevolucaoComponent, NgTemplateOutlet,
-    LucideRotateCcw, LucideArrowLeft, LucideX],
+    LucideArrowLeft, LucideX],
   templateUrl: './devolucao-locacao.component.html',
 })
 export class DevolucaoLocacaoComponent implements OnInit {
