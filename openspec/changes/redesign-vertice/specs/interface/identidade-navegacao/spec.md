@@ -26,6 +26,10 @@ Toda rota autenticada SHALL usar o mesmo shell Vértice com sidebar e contexto d
 - **THEN** a data reflete o dia civil de São Paulo, sem usar a data do quadro nem o fuso do dispositivo
 - **AND** a leitura acessível conserva dia e data completos sem anúncio duplicado; em espaço reduzido, a composição abrevia ou reapresenta a data sem torná-la indisponível ao usuário
 
+#### Scenario: Permanecer na tela durante a virada do dia
+- **WHEN** a aba permanece na mesma rota ao mudar o dia civil de São Paulo ou volta a receber foco/visibilidade depois de suspensa
+- **THEN** o header atualiza a data sem exigir navegação, recarga ou consulta remota e sem remontar o conteúdo ou deslocar o foco
+
 #### Scenario: Encerrar acesso
 - **WHEN** o administrador aciona Sair da conta sem gate existente de saída ativo
 - **THEN** ocorre o logout existente, identidade e credenciais locais são descartadas e eventual revogação remota não confirmada mantém o aviso real
@@ -53,7 +57,7 @@ Grupos, planos, pessoas, vínculos, preços, contratação e devolução SHALL u
 
 #### Scenario: Usar cabeçalho sem linha de apoio redundante
 - **WHEN** o administrador abre rota autenticada ou alterna aba, consulta ou estado
-- **THEN** o contexto fica no breadcrumb único do header global, sem duplicata no conteúdo; o conteúdo conserva título, ícone, descrição, ações, status e avisos funcionais
+- **THEN** o contexto fica no breadcrumb único do header global, sem duplicata no conteúdo; o conteúdo conserva título, descrição, ações, status e avisos funcionais, sem ícone antes do título
 - **AND** ações de cabeçalho continuam depois do título/descrição, à direita quando houver espaço ou empilhadas à esquerda abaixo de 768 px, incluindo Voltar para aluguéis na contratação; textos e ações podem quebrar, sem altura fixa de cabeçalho de conteúdo
 
 #### Scenario: Separar o cabeçalho do conteúdo sem expandir seus intervalos internos
@@ -104,12 +108,17 @@ Grupos, planos, pessoas, vínculos, preços, contratação e devolução SHALL u
 - **THEN** encontra feedback contrastante com foco imediato, sem deslocamento ou recorte; controles bloqueados conservam comportamento desabilitado e ausência de feedback de ativação
 
 ### Requirement: F6-IN-07 — Fidelidade ao protótipo da superfície
-O redesign SHALL seguir a referência final do Figma Make nas superfícies cobertas e aplicar seus tokens, shell e primitivos às demais, cuja composição funcional MUST permanecer. Comportamento, textos funcionais, dados, validações e contratos reais prevalecem sobre o protótipo.
+O redesign SHALL reproduzir a referência visual final do Figma Make com a máxima fidelidade possível em claro e escuro e estender sua linguagem visual às demais superfícies. A composição funcional, os textos funcionais, os comportamentos, os dados, as validações e os contratos reais MUST permanecer conforme as decisões aprovadas.
 
 #### Scenario: Usar os HTMLs aprovados como referência definitiva
 - **WHEN** uma superfície redesenhada é implementada ou comparada
 - **THEN** a revisão usa os HTMLs da change de redesign, derivados do ZIP final e dos fluxos existentes; os HTMLs F6 são referência histórica de apresentação e não sobrepõem o redesign
 - **AND** o produto nunca recebe seletores de demonstração, fixtures, ações fictícias ou limitações de cobertura do ZIP
+
+#### Scenario: Verificar paridade visual antes do aceite
+- **WHEN** os HTMLs são submetidos à revisão ou a interface Angular é verificada para aceite
+- **THEN** a comparação lado a lado em viewports equivalentes e nos dois temas verifica composição, geometria, tipografia, cores semânticas, ativos, estados e responsividade contra o ZIP final nas superfícies cobertas e contra os HTMLs aprovados na implementação
+- **AND** nas superfícies sem quadro direto, verifica o reaproveitamento visual dos mesmos componentes, hierarquia e escala espacial, incluindo cores distintas para superfície, texto secundário, seleção, estado e ação destrutiva; divergências são corrigidas ou justificadas por decisão aprovada
 
 #### Scenario: Obter informação real que não consta na resposta atual
 - **WHEN** a referência exibe um exemplo sem equivalente nos dados ou contratos existentes
@@ -164,15 +173,15 @@ O redesign SHALL seguir a referência final do Figma Make nas superfícies cober
 - **THEN** vê os estados reais da Visão geral definidos em `interface/visao-geral`, incluindo carga, erro recuperável, zero e vazio; contagens usam as consultas existentes, atraso é apurado por instante, e estimativa não vira cobrança final
 
 ### Requirement: F6-IN-08 — Ícones Lucide e títulos completos
-A interface SHALL preservar o repertório de ícones de operação existente, com cor semântica do tema e hierarquia do redesign. Ícones de títulos são decorativos e a marca não é substituída por ícone de operação.
+A interface SHALL preservar os ícones das ações e os títulos completos, com cor semântica e hierarquia do redesign. Os títulos das páginas MUST seguir a referência sem ícone anterior; a marca não é substituída por ícone de operação.
 
 #### Scenario: Percorrer todas as páginas
 - **WHEN** o administrador percorre acesso, visão geral, frota, grupos/planos, pessoas, preços e fluxos de locações
-- **THEN** os ícones decorativos existentes acompanham títulos e ações com tamanho, cor e alinhamento coerentes, sem deslocar ou recortar o texto
+- **THEN** os títulos aparecem sem ícone anterior e os ícones das ações permanecem com tamanho, cor e alinhamento coerentes, sem deslocar ou recortar o texto
 
 #### Scenario: Manter ícone durante mudanças de apresentação
 - **WHEN** muda a aba, filtro ou estado da página
-- **THEN** o ícone mantém sua função visual, sem nova página ou fluxo e sem perda do layout responsivo
+- **THEN** os ícones das ações mantêm sua função visual, sem nova página ou fluxo e sem perda do layout responsivo
 
 #### Scenario: Preservar semântica e elementos não iconográficos
 - **WHEN** navega por teclado ou usa tecnologia assistiva
@@ -192,6 +201,7 @@ O shell SHALL compartilhar sidebar, header, conta e Configurações nas rotas pr
 #### Scenario: Localizar e operar o controle junto à marca
 - **WHEN** usa a sidebar expandida ou recolhida no desktop
 - **THEN** encontra um único acionador no header ao lado do contexto, com alvo de 44 px ou maior, nome de Expandir/Recolher, tooltip dispensável por Escape e `aria-expanded`/`aria-controls` coerentes; clique, Enter e Espaço conservam foco no mesmo botão
+- **AND** a aparência em repouso e em interação segue o botão de menu de três linhas do ZIP final
 
 #### Scenario: Compor marca, grupos e sublinks com o ritmo aprovado
 - **WHEN** a sidebar expandida ou o drawer é exibido
@@ -214,6 +224,7 @@ O shell SHALL compartilhar sidebar, header, conta e Configurações nas rotas pr
 #### Scenario: Identificar a conta no Header
 - **WHEN** o shell é renderizado com sessão válida
 - **THEN** o header mostra data de São Paulo, alternador de tema e conta com iniciais do usuário real; nome comprido pode truncar visualmente, preservando acesso ao nome completo e ao rótulo Administrador no dropdown e na identificação acessível
+- **AND** a conta usa a composição do ZIP final: acionador transparente de 44 px, avatar circular de 36 px com superfície e borda de acento, nome em 16/24 px e chevron discreto no desktop
 - **AND** em largura estreita a conta pode usar somente avatar sem perder o acionador de menu, o destino atual, a data ou a capacidade de mudar tema
 
 #### Scenario: Preservar o Header compacto entre larguras e modos de navegação
@@ -272,6 +283,10 @@ A home, o acesso e o shell administrativo SHALL compartilhar temas escuro e clar
 - **WHEN** muda o tema por toque, clique, Enter ou Espaço
 - **THEN** a paleta, o estado indicado e o nome acessível da ação mudam imediatamente, sem perder foco, campos, abas, filtros ou sessão, e o tema acompanha navegações na aba até recarga
 - **AND** tooltip por hover ou foco é dispensável por Escape quando apresentado e não fica recortado
+
+#### Scenario: Mover o ponteiro para a dica
+- **WHEN** a pessoa move o ponteiro do acionador para uma dica do tema ou da navegação, inclusive pelo intervalo visual entre ambos
+- **THEN** a dica permanece visível e pode ser percorrida pelo ponteiro; continua dispensável por Escape e desaparece ao sair do conjunto sem foco no acionador
 
 ### Requirement: Contraste e reflow nos dois temas
 As superfícies redesenhadas SHALL preservar leitura, foco e operação nos dois temas e no fallback opaco. Textos MUST atingir 4,5:1 (3:1 para texto grande) e limites/indicadores necessários de controles e foco, 3:1. Âmbitos: RNF-04, CA-11/13 e DT-41.
