@@ -1,5 +1,52 @@
 # Retomada — redesign-vertice
 
+## Sync e Archive para o PR #18 — 07/12/2026
+
+- **Pedido/autorização:** a solicitante informou ter revisado o PR e
+  autorizou Sync → Archive em **um novo commit no mesmo PR**, deixando
+  o merge a cargo dela. A sequência e o destino foram confirmados via
+  `question`. Não se atribui aprovação formal da plataforma a esse relato.
+- **Branch:** `feat/redesign-vertice`, sincronizada com a remota após
+  `git fetch origin`; PR #18 conferido aberto, não Draft, com base `main`.
+  Stash, `.playwright-mcp/` e os três extras do TCC preservados e excluídos.
+- **OpenSpec:** raiz local confirmada; schema `prototype-first`,
+  artefatos completos e **12/12 tarefas**. Instruções de archive sem
+  contexto/guidance adicional; instruções de specs válidas, sem regras
+  adicionais configuradas. Nenhuma instalação ou mudança de configuração.
+- **Sync concluído em `openspec/specs/`:**
+  - `acesso/sessao`: atualizado somente “Tokens ficam só na memória da
+    aba”, incluindo a visita/recarga da raiz pública; 11 requisitos
+    restantes, título, Purpose e ordem preservados.
+  - `interface/home-publica`: criada spec com os 3 requisitos ADDED e
+    Purpose copiado integralmente do delta, sem placeholder.
+  - `interface/identidade-navegacao`: atualizados F6-IN-01/02/04/06–10
+    e adicionados tema compartilhado e contraste/reflow; F6-IN-03/05,
+    título, Purpose e ordem dos requisitos existentes preservados.
+  - Comparação integral confirmou descrições/cenários dos deltas,
+    preservação dos blocos não citados e ausência de cabeçalhos de
+    operação nas specs principais.
+- **Archive concluído:** diretório inteiro movido para
+  `openspec/changes/archive/2026-12-07-redesign-vertice/`.
+  Os **20 arquivos** foram conferidos byte a byte contra o HEAD anterior,
+  incluindo `.openspec.yaml`, protótipos, tarefas e evidências; nenhum
+  arquivo perdido ou acrescentado ao conjunto movido.
+- **Verificações reais:** `openspec validate --specs --strict` após Sync
+  e `openspec validate --all --strict` após Archive: **16 aprovadas,
+  zero falhas** em cada etapa. `openspec list --json` confirmou ausência
+  de changes ativas. `git diff --check` aprovado.
+- **Entrega:** novo commit documental solicitado para o PR #18, com
+  scanner/index e estado remoto conferidos antes de concluir a operação.
+  A descrição do PR deve apontar para o caminho arquivado e registrar o
+  fechamento, preservando o template e as evidências anteriores.
+- **Limites:** sem alterações na aplicação, testes, dependências, PRD,
+  decisões técnicas ou configuração de publicação. Build/E2Es/unitários
+  não reexecutados nesta operação documental. As evidências anteriores
+  permanecem históricas; o aceite continua exclusivamente local.
+- **Próximo passo:** revisão do novo commit e merge pela solicitante.
+  Sem merge, publicação ou declaração de conclusão integral da v1.
+  Referências ao caminho ativo nos registros abaixo são históricas;
+  o caminho vigente é o archive indicado nesta seção.
+
 ## Entrega para revisão — PR #18 — 07/12/2026
 
 - **Resultado:** aceite exclusivamente local concedido via `question`;
