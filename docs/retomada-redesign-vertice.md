@@ -1,5 +1,43 @@
 # Retomada — redesign-vertice
 
+## Entrega para revisão — PR #18 — 07/12/2026
+
+- **Resultado:** aceite exclusivamente local concedido via `question`;
+  commits e push autorizados executados; PR aberto **Ready for review**:
+  https://github.com/nataliavieirab/locadora-de-veiculos/pull/18
+- **Branch/base:** `feat/redesign-vertice` → `main`.
+  `git fetch origin` confirmou 0 commits faltantes de `main` antes do push.
+- **Commits da entrega:** `dade370` (preflight), `3ce0a4f`
+  (referências/critérios), `75190dc` (interface/testes) e `7cf7718`
+  (evidências/aceite), além do planejamento anterior `d26b675`.
+  Este registro de entrega é documental, sem alteração posterior de
+  produto ou testes.
+- **Gates:** index com 83 arquivos delimitados; extras TCC e
+  `.playwright-mcp/` excluídos. Hashes dos três extras TCC preservados.
+  Scanner pré-commits aprovado em
+  `.tmp/verificacao/20261207-135239-43796/`; scanner pré-PR aprovado em
+  `.tmp/verificacao/20261207-135331-44404/`, no escopo do script.
+  Heurística complementar sem padrões selecionados de segredo;
+  `git diff --cached --check`, diff completo contra `origin/main` e
+  OpenSpec estrito aprovados. Sem repetir testes sem alteração pertinente.
+- **Rastreabilidade:** RF-20/CA-13, RNF-04/CA-11, DT-39–41 e tarefas
+  1.1–4.1, preservando contratos/regras/jornadas existentes. Resultados,
+  falhas e repetições reais detalhados abaixo e em
+  `openspec/changes/redesign-vertice/evidencias-apply.md`.
+- **Plataforma:** confirmado `OPEN`, `isDraft: false`, base/head corretos
+  e labels existentes `enhancement`, `accessibility`, `documentation`.
+  Consulta inicial informou `MERGEABLE`, nenhuma revisão e nenhum check
+  remoto reportado; isso não constitui aprovação nem sucesso de CI.
+- **Próximo passo:** revisão do PR; tratar comentários/checks reais.
+  Sync/Archive permanecem pendentes de autorização própria; merge e
+  publicação também não autorizados. A change continua ativa, 12/12.
+- **Preservação:** stash mantido; extras permanecem locais não rastreados.
+  Processos locais de inspeção têm janela de 1 h a partir da inicialização,
+  sem alterar a configuração de publicação. Nenhuma credencial exposta.
+- **Estado real:** entrega local aceita e enviada para revisão; sem
+  Sync, Archive, merge, homologação em produção ou publicação. Não declarar
+  conclusão integral da v1 ou integração na `main`.
+
 ## Aceite local concedido; preparação de entrega — 07/12/2026
 
 - Depois de disponibilizar a interface/API locais, a solicitante respondeu
