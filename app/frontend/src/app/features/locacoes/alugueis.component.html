@@ -1,13 +1,13 @@
-<app-shell-cadastral conteudoId="conteudo-alugueis" [contexto]="contexto()" [podeEncerrarSessao]="verificarSaida">
-  <main id="conteudo-alugueis" class="modulo-conteudo">
+<app-shell-cadastral conteudoId="conteudo-alugueis" [contexto]="contexto()" [destino]="destino()" [podeEncerrarSessao]="verificarSaida">
+  <main id="conteudo-alugueis" tabindex="-1" class="modulo-conteudo">
     @if (contratando()) {
       <app-contratacao-locacao [contratoEdicao]="contratoEdicao()" (voltar)="voltarLista()" (concluido)="formularioConcluido($event)" />
     } @else {
     <header class="cabecalho-pagina">
-      <p class="breadcrumb">Operação / {{ contexto() === 'EmAberto' ? 'Devoluções' : contexto() === 'Concluido' ? 'Histórico' : 'Locações' }}</p>
       <div class="cabecalho-linha">
       <div class="cabecalho-identidade">
-        <div class="cabecalho-titulo"><svg lucideFileText class="icone icone-titulo" aria-hidden="true"></svg><h1 id="titulo-alugueis" tabindex="-1">Aluguéis</h1></div>
+         <p class="cabecalho-editorial">Organização da operação</p>
+         <h1 id="titulo-alugueis" tabindex="-1">Aluguéis</h1>
         <p class="cabecalho-descricao">Acompanhe as locações em aberto e consulte os valores finais preservados.</p>
       </div>
       <button id="nova-locacao" type="button" class="botao botao-primario"
@@ -110,8 +110,8 @@
               <tr class="border-t border-stone-200">
                 <td class="p-4">
                   <strong class="block max-w-36 break-all font-mono text-xs">{{ item.id }}</strong>
-                  <span class="mt-1 inline-block rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-950">{{ rotuloEstado(item.estado) }}</span>
-                  @if (item.oculto) { <span class="mt-1 inline-block rounded-full bg-stone-100 px-2 py-0.5 text-xs font-semibold">Oculto da operação</span> }
+                   <span class="selo mt-1" [class.selo-neutro]="item.estado === 'Concluido'">{{ rotuloEstado(item.estado) }}</span>
+                   @if (item.oculto) { <span class="selo selo-neutro mt-1">Oculto da operação</span> }
                 </td>
                 <td class="p-4">
                   <strong class="block">{{ item.condutorNome }}</strong>
@@ -131,18 +131,18 @@
                 </td>
                 <td class="p-4">
                   <div class="acoes-tabela alugueis-acoes">
-                    <button type="button" class="text-blue-900 underline"
+                     <button type="button" class="alugueis-link"
                       [attr.aria-label]="'Consultar contrato ' + item.id"
-                      (click)="abrirConsulta(item, $event)">Consultar contrato</button>
+                       (click)="abrirConsulta(item, $event)"><svg lucideFileText [size]="16" aria-hidden="true"></svg>Consultar contrato</button>
                     @if (item.estado === 'EmAberto') {
-                    <button type="button" class="text-blue-900 underline" (click)="abrirDevolucao(item.id)">Registrar devolução</button>
+                     <button type="button" class="alugueis-link" (click)="abrirDevolucao(item.id)"><svg lucideRotateCcw [size]="16" aria-hidden="true"></svg>Registrar devolução</button>
                     <button type="button" class="acao-editar"
                         [attr.aria-label]="'Editar ' + item.id"
                       [disabled]="carregandoEdicao()"
                        (click)="abrirEdicao(item, $event)"><svg lucidePencil class="icone icone-acao" aria-hidden="true"></svg>Editar</button>
                     }
                     @if (item.estado === 'Concluido' && !item.oculto) {
-                      <button type="button" class="text-stone-600 underline" (click)="pedirOcultacao(item, $event)">Ocultar da operação</button>
+                       <button type="button" class="alugueis-link alugueis-ocultar" (click)="pedirOcultacao(item, $event)"><svg lucideArchive [size]="16" aria-hidden="true"></svg>Ocultar da operação</button>
                     }
                   </div>
                 </td>
@@ -190,8 +190,8 @@
       <p role="status">Carregando contrato…</p>
     } @else if (contrato(); as c) {
       <div class="flex flex-wrap items-center justify-between gap-3 text-sm">
-        <span class="rounded-full bg-blue-50 px-3 py-1 font-semibold text-blue-950">{{ rotuloEstado(c.estado) }}</span>
-        @if (c.oculto) { <span class="rounded-full bg-stone-100 px-3 py-1 font-semibold">Oculto da operação</span> }
+         <span class="selo" [class.selo-neutro]="c.estado === 'Concluido'">{{ rotuloEstado(c.estado) }}</span>
+         @if (c.oculto) { <span class="selo selo-neutro">Oculto da operação</span> }
         <span class="font-mono text-xs text-stone-600">Revisão {{ c.revisao }}</span>
       </div>
       <section aria-labelledby="dados-contrato-aluguel">

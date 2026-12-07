@@ -1,17 +1,14 @@
 <app-shell-cadastral conteudoId="conteudo-painel">
-  <main id="conteudo-painel">
+  <main id="conteudo-painel" tabindex="-1">
     <header class="cabecalho-pagina">
-      <p class="breadcrumb tipo-olho">Painel da operação / Visão geral</p>
       <div class="cabecalho-linha">
         <div class="cabecalho-identidade">
-          <div class="cabecalho-titulo">
-            <svg lucideLayoutGrid class="icone-titulo" aria-hidden="true"></svg>
-            <h1 #titulo tabindex="-1">Visão geral</h1>
-          </div>
+          <p class="editorial">Cada movimento importa</p>
+          <h1 #titulo tabindex="-1">Visão geral</h1>
           <p class="cabecalho-descricao">Sua frota em movimento, sem perder nenhum detalhe.</p>
         </div>
         <div class="cabecalho-acoes">
-          <a class="botao botao-secundario" routerLink="/alugueis" [queryParams]="{ estado: 'EmAberto' }"><svg lucideUndo2 [size]="18" aria-hidden="true"></svg>Registrar devolução</a>
+          <a class="botao botao-secundario" routerLink="/alugueis" [queryParams]="{ estado: 'EmAberto' }"><svg lucideArrowRight [size]="18" aria-hidden="true"></svg>Registrar devolução</a>
           <a class="botao botao-primario" routerLink="/alugueis/nova"><svg lucidePlus [size]="18" aria-hidden="true"></svg>Nova locação</a>
         </div>
       </div>
@@ -28,40 +25,50 @@
         <article class="superficie kpi destaque" aria-labelledby="titulo-disponiveis">
           <h2 id="titulo-disponiveis">Veículos disponíveis</h2>
           <svg lucideCarFront class="kpi-icone" [size]="22" aria-hidden="true"></svg>
-          <p class="numero">{{ painel.disponiveis }}</p><p class="legenda">Prontos para uma nova locação</p>
+          <div class="medida"><span class="numero">{{ painel.disponiveis }}</span><span class="legenda">veículos</span></div><p class="legenda">Prontos para uma nova locação</p>
         </article>
         <article class="superficie kpi" aria-labelledby="titulo-alugados">
           <h2 id="titulo-alugados">Veículos alugados</h2>
           <svg lucideFileText class="kpi-icone" [size]="22" aria-hidden="true"></svg>
-          <p class="numero">{{ painel.alugados }}</p><p class="legenda">Locações em aberto</p>
+          <div class="medida"><span class="numero">{{ painel.alugados }}</span><span class="legenda">veículos</span></div><p class="legenda">Locações em aberto</p>
         </article>
         <article class="superficie kpi" aria-labelledby="titulo-frota">
           <h2 id="titulo-frota">Total da frota</h2>
           <svg lucideLayers class="kpi-icone" [size]="22" aria-hidden="true"></svg>
-          <p class="numero">{{ painel.frota }}</p><p class="legenda">Veículos cadastrados</p>
+          <div class="medida"><span class="numero">{{ painel.frota }}</span><span class="legenda">veículos</span></div><p class="legenda">Veículos cadastrados</p>
         </article>
       </section>
       <div class="intermediario">
-        <section class="superficie disponibilidade" aria-labelledby="titulo-disponibilidade">
-          <div class="barras">
-            <div class="barras-cabecalho">
+        <section class="superficie superficie-vidro disponibilidade" aria-labelledby="titulo-disponibilidade">
               <h2 id="titulo-disponibilidade">Disponibilidade por grupo</h2>
+              <p class="legenda subtitulo">Um panorama da sua frota, agora.</p>
+            <div class="barras-totais">
               <span class="livres">{{ painel.disponiveis }} {{ painel.disponiveis === 1 ? 'disponível' : 'disponíveis' }}</span>
               <span class="alugados">{{ painel.alugados }} {{ painel.alugados === 1 ? 'alugado' : 'alugados' }}</span>
             </div>
             @for (grupo of painel.grupos; track grupo.id) {
-              <span class="grupo-nome">{{ grupo.nome }}</span>
-              <div class="trilho" aria-hidden="true"><div class="preenchimento" [style.width.%]="grupo.percentual"></div></div>
-              <span class="grupo-contagem">{{ grupo.disponiveis }} de {{ grupo.total }} disponíveis<span class="sr-only">; {{ grupo.alugados }} alugados</span></span>
+              <div class="grupo-disponibilidade">
+                <div class="grupo-rotulo">
+                  <span class="grupo-nome">{{ grupo.nome }}</span>
+                  <span class="grupo-contagem">{{ grupo.disponiveis }} de {{ grupo.total }} disponíveis<span class="sr-only">; {{ grupo.alugados }} alugados</span></span>
+                </div>
+                <div class="trilho" aria-hidden="true"><div class="preenchimento" [style.width.%]="grupo.percentual"></div></div>
+              </div>
             } @empty {
               <p class="sem-grupos">Nenhum grupo com veículos.</p>
             }
-          </div>
         </section>
-        <section class="superficie retornos" aria-labelledby="titulo-retornos">
-          <h2 id="titulo-retornos"><svg lucideClock [size]="20" aria-hidden="true"></svg>Acompanhe os retornos</h2>
-          <div class="retornos-figura"><p class="retornos-numero">{{ painel.previstosHoje.toString().padStart(2, '0') }}</p><p class="legenda">previstos para hoje</p></div>
-          <hr><p class="atrasos">{{ painel.emAtraso }} com retorno em atraso</p>
+        <section class="superficie superficie-vidro retornos" aria-labelledby="titulo-retornos">
+          <h2 id="titulo-retornos">Acompanhe os retornos</h2>
+          <p class="legenda subtitulo">Horário de Brasília · America/Sao_Paulo</p>
+          <div class="metrica">
+            <div><p>Previstos para hoje</p><p class="legenda">Organize os próximos retornos.</p></div>
+            <strong class="retornos-numero">{{ painel.previstosHoje.toString().padStart(2, '0') }}</strong>
+          </div>
+          <div class="metrica">
+            <div><p>Em atraso</p><p class="legenda">Retornos que precisam de atenção.</p></div>
+            <strong class="atrasos">{{ painel.emAtraso.toString().padStart(2, '0') }}</strong>
+          </div>
           <a class="link-texto" routerLink="/alugueis" [queryParams]="{ estado: 'EmAberto' }">Ver devoluções <svg lucideArrowRight [size]="18" aria-hidden="true"></svg></a>
         </section>
       </div>
@@ -79,7 +86,7 @@
                 @for (aluguel of painel.primeiraPagina; track aluguel.id) {
                   <tr>
                     <td>{{ aluguel.veiculoPlaca }}</td><td>{{ aluguel.condutorNome }}</td>
-                    <td class="secundaria">{{ modalidade(aluguel.planoModalidade) }}</td>
+                    <td><span class="modalidade">{{ modalidade(aluguel.planoModalidade) }}</span></td>
                     <td class="secundaria"><time [attr.datetime]="aluguel.retornoPrevistoUtc">{{ formatarSp(aluguel.retornoPrevistoUtc) }}</time>@if (aluguel.emAtraso) {<span class="atraso-linha">Em atraso</span>}</td>
                     <td><span class="valor">{{ aluguel.totalConhecido | moedaBrl }}</span><span class="valor-ajuda">Valor não final</span></td>
                   </tr>

@@ -1,10 +1,10 @@
-<app-shell-cadastral conteudoId="conteudo-veiculo-detalhe">
-  <main id="conteudo-veiculo-detalhe" class="frota-conteudo">
+<app-shell-cadastral conteudoId="conteudo-veiculo-detalhe" [destino]="'Cadastros / Veículos / ' + (veiculo()?.placa || 'Consulta')">
+  <main id="conteudo-veiculo-detalhe" tabindex="-1" class="frota-conteudo">
     <header class="cabecalho-pagina">
-      <p class="breadcrumb tipo-olho">Cadastros / Veículos / {{ veiculo()?.placa || 'Consulta' }}</p>
       <div class="cabecalho-linha">
         <div class="cabecalho-identidade">
-          <div class="cabecalho-titulo"><svg lucideCarFront class="icone icone-titulo" aria-hidden="true"></svg><h1 id="titulo-veiculo-detalhe" tabindex="-1">{{ titulo() }}</h1></div>
+          <p class="cabecalho-editorial">Organização da operação</p>
+          <h1 id="titulo-veiculo-detalhe" tabindex="-1">{{ titulo() }}</h1>
           <p class="cabecalho-descricao">Consulta somente leitura do cadastro.</p>
         </div>
         <a routerLink="/veiculos" class="botao botao-secundario frota-voltar"><svg lucideArrowLeft class="icone icone-acao" aria-hidden="true"></svg>Voltar para veículos</a>

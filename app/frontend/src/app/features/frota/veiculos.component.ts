@@ -9,7 +9,7 @@ import { ResumoErroComponent } from '../../shared/resumo-erro.component';
 import { Grupo, Pagina, Recurso } from './grupos-planos.service';
 import { Combustivel, Veiculo, VeiculosService } from './veiculos.service';
 import { FotoVeiculoComponent } from './foto-veiculo.component';
-import { LucideCarFront, LucidePlus, LucideEye, LucidePencil, LucideTrash2, LucideX } from '@lucide/angular';
+import { LucidePlus, LucideEye, LucidePencil, LucideTrash2, LucideX } from '@lucide/angular';
 
 const vazio = () => ({
   placa: '', marca: '', cor: '', modelo: '', combustivel: 'Gasolina', capacidadeLitros: '', ano: '', grupoId: '',
@@ -18,7 +18,7 @@ const vazio = () => ({
 @Component({
   selector: 'app-veiculos',
   imports: [RouterLink, ShellCadastralComponent, FormRoot, FormField, CampoTextoComponent, ResumoErroComponent, FotoVeiculoComponent,
-    LucideCarFront, LucidePlus, LucideEye, LucidePencil, LucideTrash2, LucideX],
+    LucidePlus, LucideEye, LucidePencil, LucideTrash2, LucideX],
   templateUrl: './veiculos.component.html',
 })
 export class VeiculosComponent implements OnInit {

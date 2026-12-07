@@ -98,7 +98,7 @@ describe('PainelComponent — F6-VG-01–04', () => {
     expect(el.querySelector('time[datetime="2026-11-29T02:00:00Z"]')).not.toBeNull();
     expect(el.querySelector('caption')?.textContent).toContain('estimativas, valores não finais');
     expect(el.textContent).not.toContain('***');
-    expect(el.querySelector('h1')?.previousElementSibling?.getAttribute('aria-hidden')).toBe('true');
+    expect(el.querySelector('h1')?.previousElementSibling?.textContent).toBe('Cada movimento importa');
   });
 
   it('percorre todas as páginas dos quatro conjuntos, mantendo só a primeira página da tabela na ordem da API', async () => {
@@ -133,7 +133,7 @@ describe('PainelComponent — F6-VG-01–04', () => {
     fixture.detectChanges();
     expect(el.querySelector('[role="status"]')?.textContent).toContain('Carregando');
     expect(el.querySelector('.numero')).toBeNull();
-    expect(el.querySelector('.icone-titulo')).not.toBeNull();
+    expect(el.querySelector('main h1')?.textContent).toBe('Visão geral');
     concluir(pagina(abertos, 2));
     await pronto();
     expect(el.querySelector('.retornos-numero')).not.toBeNull();
@@ -147,7 +147,7 @@ describe('PainelComponent — F6-VG-01–04', () => {
     expect(el.textContent).toContain('Nenhum grupo com veículos.');
     expect(el.textContent).toContain('Nenhuma locação em aberto.');
     expect(el.querySelector('.retornos-numero')?.textContent).toBe('00');
-    expect(el.querySelector('.atrasos')?.textContent).toContain('0 com retorno em atraso');
+    expect(el.querySelector('.atrasos')?.textContent).toBe('00');
     expect(el.querySelector('[role="alert"]')).toBeNull();
     expect(el.querySelector('.preenchimento')).toBeNull();
     expect(el.textContent).not.toMatch(/NaN|Infinity/);
@@ -173,7 +173,7 @@ describe('PainelComponent — F6-VG-01–04', () => {
     await pronto();
     expect(el.querySelector('[role="alert"]')?.textContent).toContain('Não foi possível concluir');
     expect(el.querySelector('.numero, table, .preenchimento')).toBeNull();
-    expect(el.querySelector('.icone-titulo')).not.toBeNull();
+    expect(el.querySelector('main h1')?.textContent).toBe('Visão geral');
     listarVeiculos.mockImplementation(async (page: number) => pagina(frota, page));
     const repetir = el.querySelector('main button') as HTMLButtonElement;
     repetir.focus(); repetir.click();

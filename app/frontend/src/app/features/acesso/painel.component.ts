@@ -1,6 +1,6 @@
 import { Component, DestroyRef, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { LucideArrowRight, LucideCarFront, LucideClock, LucideFileText, LucideLayers, LucideLayoutGrid, LucidePlus, LucideUndo2 } from '@lucide/angular';
+import { LucideArrowRight, LucideCarFront, LucideFileText, LucideLayers, LucidePlus } from '@lucide/angular';
 import { ShellCadastralComponent } from '../../shared/shell-cadastral.component';
 import { SessaoService } from '../../core/sessao.service';
 import { GruposPlanosService } from '../frota/grupos-planos.service';
@@ -12,8 +12,8 @@ import { coletarPaginas, comporPainel, DadosPainel } from './painel-dados';
 
 @Component({
   selector: 'app-painel',
-  imports: [ShellCadastralComponent, RouterLink, MoedaBrlPipe, LucideLayoutGrid, LucideCarFront,
-    LucideFileText, LucideLayers, LucideClock, LucidePlus, LucideUndo2, LucideArrowRight],
+  imports: [ShellCadastralComponent, RouterLink, MoedaBrlPipe, LucideCarFront,
+    LucideFileText, LucideLayers, LucidePlus, LucideArrowRight],
   templateUrl: './painel.component.html',
 })
 export class PainelComponent implements OnInit {

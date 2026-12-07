@@ -1,0 +1,90 @@
+<a href="#conteudo" class="salto">Ir para o conteúdo</a>
+<header class="eixo topo">
+  <a routerLink="/" aria-label="Vértice início" class="marca"><app-marca-vertice /></a>
+  <nav aria-label="Navegação da home">
+    <a href="#operacao">A operação</a>
+    <a href="#jornada">Como funciona</a>
+    <a href="#essencial">O essencial</a>
+  </nav>
+  <div class="topo-acoes">
+    <app-alternador-tema />
+    <a class="topo-acesso" [routerLink]="destino()">
+      Acessar o sistema <svg lucideArrowRight [size]="16" aria-hidden="true"></svg>
+    </a>
+  </div>
+</header>
+
+<main id="conteudo" tabindex="-1">
+  <section class="hero">
+    <div class="orb orb-um" aria-hidden="true"></div>
+    <div class="orb orb-dois" aria-hidden="true"></div>
+    <svg class="pistas" viewBox="0 0 1440 800" fill="none" aria-hidden="true">
+      <path d="M-240 690 345 1050c240 140 345-60 475-290L1270-30M-210 715 375 1075c240 140 345-60 475-290L1300-5M-180 740 405 1100c240 140 345-60 475-290L1330 20" stroke="currentColor" />
+      <path d="m-100 380 400-210c200-105 270-40 390 65l750 650" stroke="currentColor" />
+    </svg>
+    <div class="chamada">
+      <h1><span>Uma gestão mais inteligente</span> <em>para negócios em movimento.</em></h1>
+      <p>Frota, contratos e devoluções conectados para sua locadora seguir em frente.</p>
+      <ng-container [ngTemplateOutlet]="acoes" />
+    </div>
+    <div class="eixo palco"><app-previa-painel /></div>
+  </section>
+
+  <section id="operacao" class="operacao py-20 text-center">
+    <p class="sobretitulo">Completo no que importa</p>
+    <h2 class="mt-5 px-6">Toda a operação.<br />Um mesmo ponto de vista.</h2>
+    <p class="texto mx-auto mt-5 max-w-xl px-6 leading-7">
+      Informação que acompanha o ritmo da sua locadora. Sem caminhos paralelos, sem perder o contexto.
+    </p>
+    <div id="essencial" class="eixo mt-12 grid gap-5 text-left md:grid-cols-3">
+      @for (recurso of recursos; track recurso.titulo; let indice = $index) {
+        <article class="recurso">
+          <div class="flex items-center justify-between">
+            <svg [lucideIcon]="recurso.icone" [size]="26" [strokeWidth]="1.5" aria-hidden="true"></svg>
+            <span class="texto text-xs">0{{ indice + 1 }}</span>
+          </div>
+          <h3 class="mt-8 text-xl font-medium tracking-tight">{{ recurso.titulo }}</h3>
+          <p class="texto mt-4 text-sm leading-7">{{ recurso.texto }}</p>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section id="jornada" class="eixo py-24 text-center">
+    <p class="sobretitulo">O caminho fica mais simples</p>
+    <h2 class="mt-5">Do cadastro ao próximo destino.</h2>
+    <p class="acento mt-5">Cadastre → Alugue → Devolva</p>
+    <ol class="mt-12 grid gap-8 text-left sm:grid-cols-2 lg:grid-cols-4">
+      @for (passo of passos; track passo.titulo; let indice = $index) {
+        <li class="passo pt-5">
+          <span class="acento text-xs" aria-hidden="true">0{{ indice + 1 }} /</span>
+          <h3 class="mt-4 text-lg">{{ passo.titulo }}</h3>
+          <p class="texto mt-3 text-sm leading-6">{{ passo.texto }}</p>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <section class="final px-6 py-20 text-center">
+    <p class="sobretitulo">Seu próximo movimento</p>
+    <h2 class="mt-5">Mais clareza. Mais caminho.</h2>
+    <p class="texto mt-5">O próximo capítulo da sua operação começa no Vértice.</p>
+    <ng-container [ngTemplateOutlet]="acoes" />
+  </section>
+</main>
+
+<footer class="eixo flex flex-wrap items-center justify-between gap-6 py-9">
+  <app-marca-vertice />
+  <p class="texto text-sm">Gestão que move sua locadora.</p>
+</footer>
+
+<ng-template #acoes>
+  <div class="ctas">
+    <a class="botao botao-primario" [routerLink]="destino()">
+      Acessar o sistema <svg lucideArrowRight [size]="20" aria-hidden="true"></svg>
+    </a>
+    <a class="botao botao-secundario" routerLink="/registrar">
+      Criar conta <svg lucideArrowRight [size]="18" aria-hidden="true"></svg>
+    </a>
+  </div>
+</ng-template>

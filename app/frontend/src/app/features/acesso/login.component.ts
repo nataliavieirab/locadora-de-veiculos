@@ -1,16 +1,18 @@
 import { Component, inject, signal } from '@angular/core';
 import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
-import { LucideEye, LucideEyeOff, LucideLogIn } from '@lucide/angular';
+import { LucideArrowRight, LucideEye, LucideEyeOff } from '@lucide/angular';
 import { MENSAGEM_REVOGACAO } from '../../core/configuracao';
 import { SessaoService } from '../../core/sessao.service';
 import { ResumoErroComponent } from '../../shared/resumo-erro.component';
+import { AlternadorTemaComponent } from '../../shared/alternador-tema.component';
+import { MarcaVerticeComponent } from '../../shared/marca-vertice.component';
 import { focarResumo, mensagemCampo } from './acesso-formulario';
 import { EditorialAcessoComponent } from './editorial-acesso.component';
 
 @Component({
   selector: 'app-login',
-  imports: [FormField, FormRoot, RouterLink, LucideLogIn, LucideEye, LucideEyeOff, ResumoErroComponent, EditorialAcessoComponent],
+  imports: [FormField, FormRoot, RouterLink, LucideArrowRight, LucideEye, LucideEyeOff, ResumoErroComponent, EditorialAcessoComponent, AlternadorTemaComponent, MarcaVerticeComponent],
   templateUrl: './login.component.html',
   styleUrl: './acesso.css',
 })

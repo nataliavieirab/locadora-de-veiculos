@@ -1,15 +1,13 @@
-<a class="skip" href="#content">Ir para o conteúdo</a>
+<a class="skip" href="/registrar#content">Ir para o conteúdo</a>
 <div class="palco">
   <app-editorial-acesso [registro]="true" />
-  <div class="coluna"><div class="miolo">
-    <p class="topo">Já tem uma conta? <a routerLink="/entrar">Já tenho conta <span aria-hidden="true">→</span></a></p>
-    <main class="form" id="content">
+  <main class="coluna" id="content" tabindex="-1">
+    <div class="topo"><app-alternador-tema /></div>
+    <div class="miolo">
+      <app-marca-vertice class="marca-mobile" />
       <header>
         <p class="olho tipo-olho">Comece pela sua conta</p>
-        <div class="titulo">
-          <svg lucideUserPlus [size]="32" [strokeWidth]="1.75" class="icone icone-titulo" aria-hidden="true"></svg>
-          <h1>Crie seu espaço.</h1>
-        </div>
+        <h1>Crie seu espaço.</h1>
         <p class="sub">Cadastre sua empresa e seu acesso administrativo.</p>
       </header>
       <div class="conteudo">
@@ -19,7 +17,7 @@
         <form [formRoot]="formulario" [attr.aria-describedby]="memoria.erro() ? 'resumo-erro' : null" novalidate>
           <div class="campos">
             <div class="campo">
-              <label for="usuario">Usuário</label>
+              <div class="rotulo"><label for="usuario">Usuário</label> <span aria-hidden="true">*</span></div>
               <div class="controle">
                 <input id="usuario" type="text" autocomplete="username" placeholder="Escolha um usuário"
                   [formField]="formulario.username"
@@ -34,7 +32,7 @@
               }
             </div>
             <div class="campo">
-              <label for="email">E-mail</label>
+              <div class="rotulo"><label for="email">E-mail</label> <span aria-hidden="true">*</span></div>
               <div class="controle">
                 <input id="email" type="email" autocomplete="email" placeholder="voce@locadora.com.br"
                   [formField]="formulario.email"
@@ -49,7 +47,7 @@
               }
             </div>
             <div class="campo">
-              <label for="senha">Senha</label>
+              <div class="rotulo"><label for="senha">Senha</label> <span aria-hidden="true">*</span></div>
               <div class="controle senha">
                 <input id="senha" [type]="senhaVisivel() ? 'text' : 'password'" autocomplete="new-password" placeholder="Crie sua senha"
                   [formField]="formulario.password"
@@ -60,9 +58,10 @@
                   (click)="senhaVisivel.set(!senhaVisivel())">
                   @if (senhaVisivel()) {
                     <svg lucideEyeOff [size]="20" [strokeWidth]="1.75" aria-hidden="true"></svg>
-                  } @else {
-                    <svg lucideEye [size]="20" [strokeWidth]="1.75" aria-hidden="true"></svg>
-                  }
+                   } @else {
+                     <svg lucideEye [size]="20" [strokeWidth]="1.75" aria-hidden="true"></svg>
+                   }
+                   <span aria-hidden="true">{{ senhaVisivel() ? 'Ocultar' : 'Mostrar' }}</span>
                 </button>
               </div>
               <small id="ajuda-senha" class="campo-ajuda">Defina uma senha exclusiva para este acesso.</small>
@@ -73,11 +72,11 @@
               }
             </div>
           </div>
-          <button type="submit" class="botao botao-primario enviar">Cadastrar</button>
+          <button type="submit" class="botao botao-primario enviar">Cadastrar <svg lucideArrowRight [size]="18" aria-hidden="true"></svg></button>
         </form>
       </div>
+      <p class="nota conta-alternativa">Já faz parte da Vértice? <a routerLink="/entrar">Já tenho conta</a></p>
       <p class="nota">Uma conta administrativa por empresa.<br>Não é necessário informar CNPJ neste cadastro.</p>
-    </main>
-    <footer class="rodape"><span>Vértice · Gestão de locadoras</span><span>Português (Brasil)</span></footer>
-  </div></div>
+    </div>
+  </main>
 </div>

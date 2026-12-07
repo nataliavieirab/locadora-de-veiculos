@@ -116,24 +116,18 @@ async function voltarAoPainel(pagina: Page): Promise<void> {
 async function inspecionarPainel(pagina: Page): Promise<void> {
   const medidas = await pagina.locator('main').evaluate(main => {
     const cabecalho = main.querySelector('.cabecalho-pagina')!.getBoundingClientRect();
-    const breadcrumb = main.querySelector('.breadcrumb')!.getBoundingClientRect();
-    const titulo = main.querySelector('.cabecalho-titulo')!.getBoundingClientRect();
+    const titulo = main.querySelector('h1')!.getBoundingClientRect();
     const descricao = main.querySelector('.cabecalho-descricao')!.getBoundingClientRect();
-    const icone = main.querySelector('.icone-titulo')!;
     return {
       largura: innerWidth, overflow: document.documentElement.scrollWidth > innerWidth,
       respiro: main.querySelector('.indicadores')!.getBoundingClientRect().top - cabecalho.bottom,
-      breadcrumb: titulo.top - breadcrumb.bottom, descricao: descricao.top - titulo.bottom,
-      intervaloIcone: getComputedStyle(main.querySelector('.cabecalho-titulo')!).gap,
-      icone: { largura: icone.getBoundingClientRect().width, altura: icone.getBoundingClientRect().height, cor: getComputedStyle(icone).color },
+      descricao: descricao.top - titulo.bottom,
     };
   });
   expect(medidas.overflow).toBe(false);
-  expect(medidas.respiro).toBe(medidas.largura < 768 ? 32 : 40);
-  expect(medidas.breadcrumb).toBe(16);
+  expect(medidas.respiro).toBe(32);
   expect(medidas.descricao).toBe(8);
-  expect(medidas.intervaloIcone).toBe('16px');
-  expect(medidas.icone).toEqual({ largura: 32, altura: 32, cor: 'rgb(184, 202, 189)' });
+  await expect(pagina.locator('main .icone-titulo')).toHaveCount(0);
   await test.info().attach(`painel-${medidas.largura}-${await pagina.locator('.numero').first().innerText()}`, {
     body: await pagina.screenshot({ fullPage: true }), contentType: 'image/png',
   });
@@ -203,37 +197,32 @@ async function entrar(pagina: Page, usuario: string, senha: string): Promise<voi
 
 async function anexarAcesso(pagina: Page, tela: string): Promise<void> {
   const tamanho = pagina.viewportSize()!;
-  await expect(pagina.locator('main.form .conteudo')).toBeVisible();
+  await expect(pagina.locator('main .conteudo')).toBeVisible();
   await expect(pagina).toHaveTitle('Vértice');
-  await expect(pagina.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon-vertice.svg');
-  await expect(pagina.locator('link[rel="icon"]')).toHaveAttribute('type', 'image/svg+xml');
+  await expect(pagina.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.png');
+  await expect(pagina.locator('link[rel="icon"]')).toHaveAttribute('sizes', '96x96');
   const editorial = pagina.locator('app-editorial-acesso');
-  const logo = editorial.locator('img.marca');
+  const logo = editorial.locator('[role="img"]');
   await expect(logo).toHaveCount(1);
-  await expect(logo).toHaveAttribute('src', '/logo-vertice.svg');
-  await expect(logo).toHaveAttribute('alt', 'Vértice — Gestão de locadoras');
-  await expect(editorial.locator('.marca-sub')).toHaveCount(0);
-  expect(await logo.evaluate(async el => {
-    const imagem = el as HTMLImageElement;
-    await imagem.decode();
-    return { natural: [imagem.naturalWidth, imagem.naturalHeight], tab: imagem.tabIndex, acao: !!imagem.closest('a,button,[tabindex]') };
-  })).toEqual({ natural: [168, 45], tab: -1, acao: false });
+  await expect(logo.locator('svg')).toHaveAttribute('viewBox', '0 0 32 34');
+  expect(await logo.evaluate(el => !!el.closest('a,button,[tabindex]'))).toBe(false);
+  const marcaMobile = pagina.locator('main .marca-mobile');
   if (tamanho.width >= 768) {
     await expect(logo).toBeVisible();
     await expect(logo).toHaveAccessibleName('Vértice — Gestão de locadoras');
     await expect(editorial.getByRole('img')).toHaveCount(1);
-    await expect(logo).toHaveCSS('object-fit', 'contain');
+    await expect(marcaMobile).toBeHidden();
   } else {
     await expect(editorial).toBeHidden();
     await expect(logo).toBeHidden();
+    await expect(marcaMobile.getByRole('img', { name: 'Vértice — Gestão de locadoras' })).toBeVisible();
   }
-  await expect(pagina.locator('main.form img')).toHaveCount(0);
-  await expect(pagina.locator('.rodape')).toContainText('Vértice · Gestão de locadoras');
+  await expect(pagina.locator('main .icone-titulo')).toHaveCount(0);
   await test.info().attach(`${tela}-${tamanho.width}x${tamanho.height}`, {
     body: await pagina.screenshot({ fullPage: true, mask: [pagina.locator('#senha')] }),
     contentType: 'image/png',
   });
-  const medidas = await pagina.locator('main.form').evaluate(elemento => {
+  const medidas = await pagina.locator('main').evaluate(elemento => {
     const descricao = elemento.querySelector('.sub')?.getBoundingClientRect();
     const conteudo = elemento.querySelector('.conteudo')?.getBoundingClientRect();
     const icone = elemento.querySelector('.icone-titulo')?.getBoundingClientRect();
@@ -245,7 +234,7 @@ async function anexarAcesso(pagina: Page, tela: string): Promise<void> {
   });
   test.info().annotations.push({
     type: 'geometria-autenticacao',
-    description: JSON.stringify({ tela, ...tamanho, esperado: { descricaoAteConteudo: 32, icone: 32 }, medidas }),
+    description: JSON.stringify({ tela, ...tamanho, esperado: { descricaoAteConteudo: 28, icone: null }, medidas }),
   });
 }
 

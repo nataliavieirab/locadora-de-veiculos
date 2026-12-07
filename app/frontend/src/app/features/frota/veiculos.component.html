@@ -1,9 +1,12 @@
-<app-shell-cadastral conteudoId="conteudo-veiculos">
-    <main id="conteudo-veiculos" class="frota-conteudo">
+<app-shell-cadastral conteudoId="conteudo-veiculos" destino="Cadastros / Veículos">
+    <main id="conteudo-veiculos" tabindex="-1" class="frota-conteudo">
       <header class="cabecalho-pagina">
-        <p class="breadcrumb tipo-olho">Cadastros / Veículos</p>
         <div class="cabecalho-linha">
-          <div class="cabecalho-identidade"><div class="cabecalho-titulo"><svg lucideCarFront class="icone icone-titulo" aria-hidden="true"></svg><h1 id="titulo-veiculos" tabindex="-1">Veículos</h1></div><p class="cabecalho-descricao">Consulte e mantenha os dados dos veículos ativos da empresa.</p></div>
+          <div class="cabecalho-identidade">
+            <p class="cabecalho-editorial">Organização da operação</p>
+            <h1 id="titulo-veiculos" tabindex="-1">Veículos</h1>
+            <p class="cabecalho-descricao">Consulte e mantenha os dados dos veículos ativos da empresa.</p>
+          </div>
           <button id="novo-veiculo" type="button" aria-label="＋ Novo veículo" class="botao botao-primario" [disabled]="carregando()" (click)="abrir()"><svg lucidePlus class="icone icone-acao" aria-hidden="true"></svg>Novo veículo</button>
         </div>
       </header>

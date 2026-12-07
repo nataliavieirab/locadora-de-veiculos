@@ -1,0 +1,42 @@
+import { expect, test } from '@playwright/test';
+
+test('alternar tema pelo teclado preserva o formulário e só dura até recarregar', async ({ page }) => {
+  await page.goto('/entrar');
+  const raiz = page.locator('html');
+  const usuario = page.getByLabel('Usuário', { exact: true });
+  const alternador = page.locator('app-alternador-tema button');
+
+  await expect(raiz).toHaveAttribute('data-theme', 'dark');
+  await usuario.focus();
+  await alternador.hover();
+  const dica = page.locator('.dica-tema');
+  await expect(dica).toBeVisible();
+  const caixaDica = (await dica.boundingBox())!;
+  const caixaBotao = (await alternador.boundingBox())!;
+  await page.mouse.move(caixaBotao.x + caixaBotao.width / 2, caixaDica.y + caixaDica.height / 2, { steps: 12 });
+  await dica.hover();
+  await expect(dica).toBeVisible();
+  await usuario.press('Escape');
+  await expect(dica).toBeHidden();
+  await expect(usuario).toBeFocused();
+  await usuario.hover();
+  await usuario.fill('operacao');
+  await alternador.focus();
+  await expect(alternador).toHaveAccessibleName('Ativar tema claro');
+  await alternador.press('Enter');
+  await expect(raiz).toHaveAttribute('data-theme', 'light');
+  await expect(alternador).toHaveAccessibleName('Ativar tema escuro');
+  await expect(alternador).toBeFocused();
+  await expect(usuario).toHaveValue('operacao');
+  await expect(page.locator('.dica-tema')).toBeVisible();
+  await alternador.press('Escape');
+  await expect(page.locator('.dica-tema')).toBeHidden();
+  await expect(alternador).toBeFocused();
+  await alternador.press('Space');
+  await expect(raiz).toHaveAttribute('data-theme', 'dark');
+  await alternador.press('Enter');
+  await page.getByRole('link', { name: 'Criar empresa e conta' }).click();
+  await expect(raiz).toHaveAttribute('data-theme', 'light');
+  await page.reload();
+  await expect(raiz).toHaveAttribute('data-theme', 'dark');
+});

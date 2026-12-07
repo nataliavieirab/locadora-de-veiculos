@@ -1,0 +1,59 @@
+:host { display: block; }
+.salto {
+  position: fixed; z-index: 100; top: 8px; left: 8px; padding: 12px;
+  border-radius: 7px; background: var(--acento); color: var(--sobre-acento); transform: translateY(-150%);
+}
+.salto:focus { transform: none; }
+.eixo { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: 24px; }
+.topo {
+  position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center; height: 80px;
+}
+.marca, .topo a { display: inline-flex; align-items: center; min-height: 44px; width: max-content; }
+.topo nav { display: none; gap: 36px; color: var(--apoio); font-size: 14px; }
+.topo a:hover { text-decoration: none; }
+.topo nav a:is(:hover, :focus-visible) { color: var(--tinta); text-decoration: underline; text-underline-offset: 6px; }
+.topo-acoes { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 20px; }
+.topo .topo-acesso { gap: 16px; border-radius: 6px; padding-inline: 16px; background: var(--acento-suave); font-size: 14px; font-weight: 500; }
+.topo-acesso svg, .acento { color: var(--acento); }
+.hero { position: relative; isolation: isolate; overflow: hidden; padding: clamp(40px, 4vw, 56px) 20px 0; text-align: center; }
+.chamada { position: relative; max-width: 1040px; margin-inline: auto; }
+.hero h1 { font-size: clamp(30px, 6vw, 52px); line-height: 1.14; font-weight: 450; letter-spacing: -.04em; text-wrap: balance; }
+.hero h1 :is(span, em) { display: block; }
+.hero em { margin-top: .08em; font-family: var(--fonte-editorial); font-weight: 400; line-height: 1.08; letter-spacing: -.025em; color: var(--acento); }
+.chamada p { max-width: 560px; margin: 18px auto 0; color: var(--apoio); line-height: 1.6; text-wrap: pretty; }
+.ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
+.ctas .botao { font-size: 15px; padding-inline: 23px; gap: 22px; border-radius: 7px; }
+.ctas a:hover { text-decoration: none; }
+.hero .ctas { gap: 10px; margin-top: 20px; }
+.hero .botao { min-height: 44px; gap: 12px; padding: 9px 16px; border-radius: 6px; font-size: 14px; line-height: 24px; font-weight: 500; }
+.hero .botao svg { width: 16px; height: 16px; }
+.hero .botao-secundario { background: var(--acento-suave); }
+.orb, .pistas { position: absolute; z-index: -1; pointer-events: none; }
+.orb { background: var(--brilho); filter: blur(85px); border-radius: 50%; }
+.orb-um { width: 600px; height: 460px; right: -180px; top: 110px; transform: rotate(-40deg); opacity: .24; }
+.orb-dois { width: 440px; height: 230px; left: -240px; top: 480px; opacity: .13; }
+.pistas { inset: 0 auto auto 0; width: 100%; height: 850px; color: var(--arte); opacity: .2; }
+.palco {
+  position: relative; left: 50%; translate: -50% 0; width: calc(100% + 40px);
+  margin: clamp(40px, 4vw, 56px) 0 0; padding-bottom: clamp(44px, 5vw, 68px);
+}
+.sobretitulo { padding-inline: 24px; color: var(--acento); font-size: 12px; font-weight: 500; letter-spacing: 1.8px; text-transform: uppercase; }
+h2 { font-size: 30px; line-height: 1; font-weight: 500; letter-spacing: -.025em; text-wrap: balance; }
+.texto { color: var(--apoio); }
+.operacao, .final { border-block: 1px solid var(--borda); }
+.operacao { background: var(--superficie); }
+.recurso { padding: 28px; border: 1px solid var(--borda); border-radius: 12px; background: var(--papel); }
+.recurso svg { color: var(--acento); }
+.passo { border-top: 1px solid var(--borda); }
+.final { background: radial-gradient(ellipse at 50% 120%, color-mix(in srgb, var(--brilho) 17%, transparent), transparent 65%); }
+.final h2 { font-family: var(--fonte-editorial); font-size: 36px; font-weight: 400; }
+@media (min-width: 640px) { h2, .final h2 { font-size: 48px; } }
+@media (min-width: 1024px) { .eixo { padding-inline: 40px; } }
+@media (min-width: 1100px) { .topo nav { display: flex; } }
+@media (max-width: 639px) {
+  .topo { height: 72px; }
+  .topo .topo-acesso { display: none; }
+  .hero h1 { font-size: clamp(23px, 7.3vw, 38px); }
+  .chamada p { line-height: 1.5; }
+}

@@ -1,10 +1,10 @@
-<app-shell-cadastral conteudoId="conteudo-pessoas" [contexto]="aba()">
+<app-shell-cadastral conteudoId="conteudo-pessoas" [contexto]="aba()" [destino]="'Cadastros / ' + tituloPagina()">
     <main id="conteudo-pessoas" tabindex="-1" class="modulo-conteudo">
       <header class="cabecalho-pagina">
-        <p class="breadcrumb">Cadastros / <span>{{ tituloPagina() }}</span></p>
         <div class="cabecalho-linha">
         <div class="cabecalho-identidade">
-          <div class="cabecalho-titulo"><svg lucideUsers class="icone icone-titulo" aria-hidden="true"></svg><h1 id="titulo-pessoas" tabindex="-1">{{ tituloPagina() }}</h1></div>
+          <p class="cabecalho-editorial">Organização da operação</p>
+          <h1 id="titulo-pessoas" tabindex="-1">{{ tituloPagina() }}</h1>
           <p class="cabecalho-descricao">Mantenha os dados e vínculos necessários para as futuras locações.</p>
         </div>
         @if (aba() !== 'vinculos') {
@@ -17,18 +17,12 @@
       <div class="modulo-abas" role="tablist" aria-label="Clientes, condutores e vínculos">
         <button id="aba-clientes" type="button" role="tab" aria-controls="painel-clientes"
           [attr.aria-selected]="aba() === 'clientes'" [attr.tabindex]="aba() === 'clientes' ? 0 : -1"
-          class="border-b-2 border-transparent px-4 py-3 font-semibold text-stone-600"
-          [class.border-blue-900]="aba() === 'clientes'" [class.text-blue-900]="aba() === 'clientes'"
           (click)="mudarAba('clientes')" (keydown)="teclaAba($event)">Clientes</button>
         <button id="aba-condutores" type="button" role="tab" aria-controls="painel-condutores"
           [attr.aria-selected]="aba() === 'condutores'" [attr.tabindex]="aba() === 'condutores' ? 0 : -1"
-          class="border-b-2 border-transparent px-4 py-3 font-semibold text-stone-600"
-          [class.border-blue-900]="aba() === 'condutores'" [class.text-blue-900]="aba() === 'condutores'"
           (click)="mudarAba('condutores')" (keydown)="teclaAba($event)">Condutores</button>
         <button id="aba-vinculos" type="button" role="tab" aria-controls="painel-vinculos"
           [attr.aria-selected]="aba() === 'vinculos'" [attr.tabindex]="aba() === 'vinculos' ? 0 : -1"
-          class="border-b-2 border-transparent px-4 py-3 font-semibold text-stone-600"
-          [class.border-blue-900]="aba() === 'vinculos'" [class.text-blue-900]="aba() === 'vinculos'"
           (click)="mudarAba('vinculos')" (keydown)="teclaAba($event)">Vínculos PF–PJ</button>
       </div>
 
@@ -40,9 +34,6 @@
         @if (carregandoClientes()) { <p role="status" class="py-8 text-stone-600">Carregando clientes…</p> }
         @else if (erroLista()) { <button type="button" class="botao botao-secundario" (click)="repetirCargaClientes()">Tentar novamente</button> }
         @else {
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm text-stone-600">
-            <span>{{ clientes().total }} clientes ativos · {{ clientes().items.length }} nesta página</span>
-          </div>
           @if (clientes().items.length === 0) {
             <section class="rounded-xl border border-dashed border-stone-400 bg-white px-6 py-14 text-center">
               <h2 class="text-xl font-semibold">Nenhum cliente cadastrado</h2>
@@ -50,7 +41,9 @@
               <button type="button" class="mt-5 rounded-lg bg-blue-900 px-5 py-3 font-semibold text-white" (click)="abrirNovo()">Cadastrar cliente</button>
             </section>
           } @else {
-            <div class="tabela-rolavel" role="region" tabindex="0" aria-label="Tabela de clientes, com rolagem horizontal">
+             <section class="modulo-listagem" aria-labelledby="clientes-cadastrados">
+               <header><h2 id="clientes-cadastrados">Clientes cadastrados</h2><p>{{ clientes().total }} clientes ativos · {{ clientes().items.length }} nesta página</p></header>
+             <div class="tabela-rolavel" role="region" tabindex="0" aria-label="Tabela de clientes, com rolagem horizontal">
               <table class="w-full min-w-3xl border-collapse text-left text-sm">
                 <caption class="sr-only">Clientes ativos da empresa</caption>
                 <thead class="bg-stone-50 text-xs text-stone-600 uppercase">
@@ -70,16 +63,17 @@
                       <td class="p-4">
                         <div class="acoes-tabela">
                           <button type="button" class="acao-editar" [attr.aria-label]="'Editar ' + cliente.nome" (click)="abrirCliente(cliente)"><svg lucidePencil class="icone icone-acao" aria-hidden="true"></svg>Editar</button>
-                          <button type="button" class="acao-excluir" [attr.aria-label]="'Excluir ' + cliente.nome" (click)="excluirCliente(cliente)"><svg lucideTrash2 class="icone icone-acao" aria-hidden="true"></svg>Excluir</button>
+                           <button type="button" class="acao-excluir" [attr.aria-label]="'Excluir ' + cliente.nome" (click)="excluirCliente(cliente)"><svg lucideTrash2 class="icone icone-acao" aria-hidden="true"></svg>Excluir</button>
                         </div>
                       </td>
                     </tr>
                   }
                 </tbody>
-              </table>
-            </div>
-          }
-          @if (clientes().total > clientes().pageSize) {
+               </table>
+             </div>
+             </section>
+           }
+           @if (clientes().total > clientes().pageSize) {
             <nav aria-label="Paginação dos clientes" class="mt-6 flex items-center justify-between gap-3">
               <button type="button" class="rounded-lg border border-stone-400 bg-white px-4 py-2 disabled:opacity-50" [disabled]="clientes().page === 1" (click)="carregarClientes(clientes().page - 1)">Anterior</button>
               <p class="text-sm">Página {{ clientes().page }}</p>
@@ -100,9 +94,6 @@
         @if (carregandoCondutores()) { <p role="status" class="py-8 text-stone-600">Carregando condutores…</p> }
         @else if (erroLista()) { <button type="button" class="botao botao-secundario" (click)="repetirCargaCondutores()">Tentar novamente</button> }
         @else {
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm text-stone-600">
-            <span>{{ condutores().total }} condutores ativos · {{ condutores().items.length }} nesta página</span>
-          </div>
           @if (condutores().items.length === 0) {
             <section class="rounded-xl border border-dashed border-stone-400 bg-white px-6 py-14 text-center">
               <h2 class="text-xl font-semibold">Nenhum condutor cadastrado</h2>
@@ -110,7 +101,9 @@
               <button type="button" class="mt-5 rounded-lg bg-blue-900 px-5 py-3 font-semibold text-white" (click)="abrirNovo()">Cadastrar condutor</button>
             </section>
           } @else {
-            <div class="tabela-rolavel" role="region" tabindex="0" aria-label="Tabela de condutores, com rolagem horizontal">
+             <section class="modulo-listagem" aria-labelledby="condutores-cadastrados">
+               <header><h2 id="condutores-cadastrados">Condutores cadastrados</h2><p>{{ condutores().total }} condutores ativos · {{ condutores().items.length }} nesta página</p></header>
+             <div class="tabela-rolavel" role="region" tabindex="0" aria-label="Tabela de condutores, com rolagem horizontal">
               <table class="w-full min-w-3xl border-collapse text-left text-sm">
                 <caption class="sr-only">Condutores ativos da empresa</caption>
                 <thead class="bg-stone-50 text-xs text-stone-600 uppercase">
@@ -131,16 +124,17 @@
                       <td class="p-4">
                         <div class="acoes-tabela">
                           <button type="button" class="acao-editar" [attr.aria-label]="'Editar condutor ' + condutor.nome" (click)="abrirCondutor(condutor)"><svg lucidePencil class="icone icone-acao" aria-hidden="true"></svg>Editar</button>
-                          <button type="button" class="acao-excluir" [attr.aria-label]="'Excluir condutor ' + condutor.nome" (click)="excluirCondutor(condutor)"><svg lucideTrash2 class="icone icone-acao" aria-hidden="true"></svg>Excluir</button>
+                           <button type="button" class="acao-excluir" [attr.aria-label]="'Excluir condutor ' + condutor.nome" (click)="excluirCondutor(condutor)"><svg lucideTrash2 class="icone icone-acao" aria-hidden="true"></svg>Excluir</button>
                         </div>
                       </td>
                     </tr>
                   }
                 </tbody>
-              </table>
-            </div>
-          }
-          @if (condutores().total > condutores().pageSize) {
+               </table>
+             </div>
+             </section>
+           }
+           @if (condutores().total > condutores().pageSize) {
             <nav aria-label="Paginação dos condutores" class="mt-6 flex items-center justify-between gap-3">
               <button type="button" class="rounded-lg border border-stone-400 bg-white px-4 py-2 disabled:opacity-50" [disabled]="condutores().page === 1" (click)="carregarCondutores(condutores().page - 1)">Anterior</button>
               <p class="text-sm">Página {{ condutores().page }}</p>

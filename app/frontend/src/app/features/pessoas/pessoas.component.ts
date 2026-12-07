@@ -1,6 +1,6 @@
 import { Component, computed, DestroyRef, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { LucideUsers, LucidePencil, LucideTrash2, LucidePlus, LucideX } from '@lucide/angular';
+import { LucidePencil, LucideTrash2, LucidePlus, LucideX } from '@lucide/angular';
 import { ActivatedRoute, Router } from '@angular/router';
 import { form, FormField, FormRoot, maxLength, required, validate } from '@angular/forms/signals';
 import { ShellCadastralComponent } from '../../shared/shell-cadastral.component';
@@ -53,7 +53,7 @@ const condutorVazio = (): ModeloCondutor => ({
 @Component({
   selector: 'app-pessoas',
   imports: [FormRoot, FormField, ShellCadastralComponent, CampoTextoComponent, ResumoErroComponent,
-    LucideUsers, LucidePencil, LucideTrash2, LucidePlus, LucideX],
+    LucidePencil, LucideTrash2, LucidePlus, LucideX],
   templateUrl: './pessoas.component.html',
 })
 export class PessoasComponent implements OnInit {

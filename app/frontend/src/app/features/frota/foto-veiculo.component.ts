@@ -196,7 +196,9 @@ export class FotoVeiculoComponent {
         ? 'Não foi possível processar ou enviar a foto. Processamento ou armazenamento temporariamente indisponível. A foto atual e o cadastro foram preservados. Tente novamente.'
         : status === 403 ? 'Acesso negado para alterar a foto.'
         : 'Imagem inválida. Selecione JPEG ou PNG estático, até 5 MiB e 16 megapixels.');
-      await this.falhar(mensagem);
+      // No cadastro inicial, o pai anuncia o resultado parcial e conduz o foco.
+      if (criado) this.erro.set(mensagem);
+      else await this.falhar(mensagem);
       return false;
     } finally {
       if (geracao === this.geracao) { this.enviando.set(false); this.ocupado.emit(false); }

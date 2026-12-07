@@ -1,10 +1,10 @@
-<app-shell-cadastral conteudoId="conteudo-grupos" [contexto]="aba()">
-    <main id="conteudo-grupos" class="modulo-conteudo">
+<app-shell-cadastral conteudoId="conteudo-grupos" [contexto]="aba()" [destino]="aba() === 'planos' ? 'Cadastros / Planos' : 'Cadastros / Grupos'">
+    <main id="conteudo-grupos" tabindex="-1" class="modulo-conteudo">
       <header class="cabecalho-pagina">
-        <p class="breadcrumb">Cadastros / {{ aba() === 'planos' ? 'Planos' : 'Grupos' }}</p>
         <div class="cabecalho-linha">
           <div class="cabecalho-identidade">
-            <div class="cabecalho-titulo"><svg lucideLayers class="icone icone-titulo" aria-hidden="true"></svg><h1 id="titulo-grupos" tabindex="-1">Grupos e planos</h1></div>
+            <p class="cabecalho-editorial">Organização da operação</p>
+            <h1 id="titulo-grupos" tabindex="-1">Grupos e planos</h1>
             <p class="cabecalho-descricao">Organize a frota em grupos e defina como cada modalidade será cobrada.</p>
           </div>
           <button id="novo-grupo" type="button" class="botao botao-primario" (click)="abrirGrupo()"><svg lucidePlus class="icone icone-acao" aria-hidden="true"></svg> Novo grupo</button>
@@ -15,11 +15,9 @@
       <div role="tablist" aria-label="Conteúdo de grupos e planos" class="modulo-abas">
         <button id="aba-grupos" role="tab" type="button" aria-controls="painel-grupos"
           [attr.aria-selected]="aba() === 'grupos'" [attr.tabindex]="aba() === 'grupos' ? 0 : -1"
-          class="rounded-t-lg px-5 py-3 font-semibold text-stone-700" [class.bg-white]="aba() === 'grupos'"
           (click)="mudarAba('grupos')" (keydown)="teclaAba($event)">Grupos</button>
         <button id="aba-planos" role="tab" type="button" aria-controls="painel-planos"
           [attr.aria-selected]="aba() === 'planos'" [attr.tabindex]="aba() === 'planos' ? 0 : -1"
-          class="rounded-t-lg px-5 py-3 font-semibold text-stone-700" [class.bg-white]="aba() === 'planos'"
           (click)="mudarAba('planos')" (keydown)="teclaAba($event)">Planos</button>
       </div>
       @if (carregando()) { <p role="status" class="py-8 text-stone-600">Carregando grupos e planos…</p> }
@@ -78,40 +76,47 @@
               <h2 class="text-xl font-semibold">Planos por grupo</h2>
               <p class="mt-2 text-stone-600">Selecione um grupo desta página para revisar as três modalidades.</p>
               <label for="grupo-planos" class="mt-5 block text-sm font-semibold">Grupo</label>
-              <select id="grupo-planos" class="mt-2 w-full max-w-sm rounded-lg border border-stone-400 bg-white px-3 py-2.5"
-                [value]="selecionado()" (change)="selecionarGrupo($event)">
+              <select id="grupo-planos" class="mt-2" [value]="selecionado()" (change)="selecionarGrupo($event)">
                 @for (opcao of pagina().items; track opcao.id) { <option [value]="opcao.id">{{ opcao.nome }}</option> }
               </select>
-              <div class="mt-6 grade-cards">
+              <div class="mt-6 planos-grade">
                 @for (modalidade of modalidades; track modalidade) {
-                  <article class="card-entidade" [class.card-nao-configurado]="!planoDoGrupo(grupo, modalidade)">
+                  @let plano = planoDoGrupo(grupo, modalidade);
+                  <article class="card-entidade" [class.card-nao-configurado]="!plano">
                     <header class="card-cabecalho">
-                      <div class="card-identidade"><span class="card-icone">
-                        @switch (modalidade) {
-                          @case ('Diario') { <svg lucideCalendarDays aria-hidden="true"></svg> }
-                          @case ('Controlado') { <svg lucideGauge aria-hidden="true"></svg> }
-                          @default { <svg lucideInfinity aria-hidden="true"></svg> }
-                        }
-                      </span><h3 class="card-titulo">{{ rotulos[modalidade] }}</h3></div>
-                      @if (planoDoGrupo(grupo, modalidade); as plano) {
-                        <div class="acoes">
+                      <div class="card-identidade">
+                        <span class="card-icone">
+                          @switch (modalidade) {
+                            @case ('Diario') { <svg lucideCalendarDays aria-hidden="true"></svg> }
+                            @case ('Controlado') { <svg lucideGauge aria-hidden="true"></svg> }
+                            @default { <svg lucideInfinity aria-hidden="true"></svg> }
+                          }
+                        </span>
+                        <div>
+                          <h3 class="card-titulo">{{ rotulos[modalidade] }}</h3>
+                          @if (plano) { <p class="card-meta">{{ plano.id }}</p> }
+                        </div>
+                      </div>
+                    </header>
+                    <div class="card-corpo">
+                      @if (plano) {
+                        <span class="card-badge">Configurado</span>
+                        <p class="card-preco">{{ plano.precoDiario | moedaBrl }} <span class="card-unidade">/ dia</span></p>
+                        @if (modalidade === 'Diario') { <p class="mt-2 text-sm">{{ plano.precoKm! | moedaBrl }} por km</p> }
+                        @if (modalidade === 'Controlado') { <p class="mt-2 text-sm">{{ plano.franquiaDiariaKm }} km por dia · {{ plano.precoKmExcedente! | moedaBrl }} excedente</p> }
+                        <div class="acoes mt-4">
                           <button type="button" class="acao-editar" [attr.aria-label]="'Editar plano ' + rotulos[modalidade]" (click)="abrirPlano(grupo, modalidade)"><svg lucidePencil class="icone icone-acao" aria-hidden="true"></svg>Editar valores</button>
                           <button type="button" class="acao-excluir" [attr.aria-label]="'Excluir plano ' + rotulos[modalidade]" (click)="excluirPlano(plano)"><svg lucideTrash2 class="icone icone-acao" aria-hidden="true"></svg>Excluir</button>
                         </div>
+                      } @else {
+                        <p class="card-badge card-badge-ausente">Não configurado</p>
                       }
-                    </header>
-                    <div class="card-corpo">
-                    @if (planoDoGrupo(grupo, modalidade); as plano) {
-                      <span class="card-badge">Configurado</span>
-                      <p class="card-meta">{{ plano.id }}</p>
-                      <p class="mt-4 card-preco">{{ plano.precoDiario | moedaBrl }} <span class="card-unidade">/ dia</span></p>
-                      @if (modalidade === 'Diario') { <p class="mt-2 text-sm">{{ plano.precoKm! | moedaBrl }} por km</p> }
-                      @if (modalidade === 'Controlado') { <p class="mt-2 text-sm">{{ plano.franquiaDiariaKm }} km por dia · {{ plano.precoKmExcedente! | moedaBrl }} excedente</p> }
-                    } @else {
-                      <p class="card-badge card-badge-ausente">Não configurado</p>
-                      <button type="button" class="mt-5 botao configurar-plano" [attr.aria-label]="'Configurar plano ' + rotulos[modalidade]" (click)="abrirPlano(grupo, modalidade)">Configurar plano</button>
-                    }
                     </div>
+                    @if (!plano) {
+                      <footer class="card-rodape">
+                        <button type="button" class="botao configurar-plano card-acao-rodape" [attr.aria-label]="'Configurar plano ' + rotulos[modalidade]" (click)="abrirPlano(grupo, modalidade)">Configurar plano</button>
+                      </footer>
+                    }
                   </article>
                 }
               </div>
@@ -129,7 +134,7 @@
     </main>
 </app-shell-cadastral>
 
-<dialog #editor aria-labelledby="titulo-editor-grupos" (cancel)="cancelarEditor($event)" (close)="editorFechado()"
+<dialog #editor id="editor" aria-labelledby="titulo-editor-grupos" (cancel)="cancelarEditor($event)" (close)="editorFechado()"
   (keydown)="teclaEditor($event)"
   class="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-lg border-l border-stone-300 bg-white p-0 text-stone-950 shadow-xl backdrop:bg-stone-950/40">
   <header class="flex items-start justify-between gap-4 border-b border-stone-300 px-6 py-5">

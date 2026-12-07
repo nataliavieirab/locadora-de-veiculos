@@ -16,7 +16,7 @@ import { AlugueisService, ContratoAluguel, EntradaContratacao, EstimativaContrat
 import { Recurso } from '../frota/grupos-planos.service';
 import { SessaoService } from '../../core/sessao.service';
 import { MoedaBrlPipe as FormatadorBrl } from '../../shared/moeda-brl.pipe';
-import { LucideFilePlusCorner, LucideArrowLeft } from '@lucide/angular';
+import { LucideArrowLeft } from '@lucide/angular';
 
 interface ModeloContratacao {
   clienteId: string;
@@ -43,7 +43,7 @@ function respostaIncerta(erro: unknown): boolean {
 
 @Component({
   selector: 'app-contratacao-locacao',
-  imports: [FormRoot, FormField, RouterLink, MoedaBrlPipe, ResumoErroComponent, LucideFilePlusCorner, LucideArrowLeft],
+  imports: [FormRoot, FormField, RouterLink, MoedaBrlPipe, ResumoErroComponent, LucideArrowLeft],
   templateUrl: './contratacao-locacao.component.html',
 })
 export class ContratacaoLocacaoComponent implements OnInit {
